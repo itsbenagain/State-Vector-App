@@ -58,7 +58,7 @@
 
     @media (max-width: 1024px) {
       .board {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
@@ -456,6 +456,50 @@
 
     .onboarding-overlay.hidden {
       display: none;
+    }
+
+    .sb-dialog {
+      z-index: 10050;
+    }
+
+    .sb-dialog-box {
+      max-width: 440px;
+    }
+
+    .sb-dialog-body {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #c8cde2;
+      margin: 8px 0 12px;
+      white-space: pre-line;
+    }
+
+    .sb-dialog-input {
+      width: 100%;
+      box-sizing: border-box;
+      background: rgba(5, 8, 20, 0.85);
+      border: 1px solid rgba(143, 181, 255, 0.4);
+      border-radius: 8px;
+      color: #e7f4ff;
+      padding: 8px 10px;
+      font: inherit;
+      margin-bottom: 12px;
+    }
+
+    .sb-dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .sb-dialog .btn-primary.danger {
+      background: linear-gradient(135deg, #ff6b6b, #ff3d7f);
+      color: #fff;
+    }
+
+    .sb-dialog .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .onboarding-modal {
@@ -1593,31 +1637,6 @@
       cursor: pointer;
     }
 
-    .sample-loc {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .sample-loc input {
-      flex: 1 1 180px;
-      min-width: 0;
-      background: rgba(5, 8, 20, 0.8);
-      border: 1px solid rgba(143, 181, 255, 0.35);
-      border-radius: 8px;
-      color: #e7f4ff;
-      padding: 6px 9px;
-      font: inherit;
-      font-size: 0.8rem;
-    }
-
-    .sample-or {
-      font-size: 0.74rem;
-      color: #8a93b4;
-    }
-
     .sample-note {
       font-size: 0.74rem;
       color: #aab3d0;
@@ -2479,6 +2498,19 @@
   <!-- END CUSTOM BOARD BUILDER -->
 
   <!-- SPREADSHEET IMPORT -->
+  <!-- In-app dialog (browser confirm/prompt popups are blocked inside some embeds and previews) -->
+  <div id="sbDialog" class="onboarding-overlay sb-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="sbDialogTitle">
+    <div class="onboarding-modal sb-dialog-box">
+      <div id="sbDialogTitle" class="onboarding-title"></div>
+      <div id="sbDialogBody" class="sb-dialog-body"></div>
+      <input id="sbDialogInput" class="sb-dialog-input hidden-el" type="text" autocomplete="off" spellcheck="false" />
+      <div class="sb-dialog-actions">
+        <button type="button" id="sbDialogCancel" class="btn-secondary">Cancel</button>
+        <button type="button" id="sbDialogOk" class="btn-primary">OK</button>
+      </div>
+    </div>
+  </div>
+
   <div id="importOverlay" class="onboarding-overlay hidden">
     <div class="onboarding-modal builder-modal">
       <div class="onboarding-header">
@@ -2512,21 +2544,12 @@
         <div class="import-samples">
           <div class="ig-title">No file handy? Try a sample</div>
           <div class="sample-btns">
-            <button type="button" class="sample-btn" data-sample="live">
-              <b>Weather where you are</b><span>3 years of daily weather for your area and 8 places around it: 44 sliders, fetched fresh</span>
-            </button>
             <button type="button" class="sample-btn" data-sample="aus">
               <b>Australian weather</b><span>20 columns: highs, lows and rain across 7 cities, 2016 to 2019 (built in, works offline)</span>
             </button>
             <button type="button" class="sample-btn" data-sample="planted">
               <b>Practice data</b><span>A year of made-up data with hidden patterns to find (answer key included)</span>
             </button>
-          </div>
-          <div id="sampleLoc" class="sample-loc hidden-el">
-            <button type="button" id="sampleGeo" class="btn-secondary">📍 Use my location</button>
-            <span class="sample-or">or</span>
-            <input id="sampleCity" type="text" placeholder="Type a city, like Rochester NY" autocomplete="off" />
-            <button type="button" id="sampleCityGo" class="btn-primary">Get weather</button>
           </div>
           <div id="sampleNote" class="sample-note"></div>
         </div>
@@ -4809,7 +4832,9 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, rhythms, couplings C<sub>nm</sub>,
       try { return localStorage.getItem(key); } catch { return null; }
     }
 
+    let factoryResetting = false;   // once a factory reset starts, nothing may write data back
     function safeSet(key, value) {
+      if (factoryResetting) return false;
       try { localStorage.setItem(key, value); return true; } catch { return false; }
     }
 
@@ -5245,14 +5270,69 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, rhythms, couplings C<sub>nm</sub>,
       tick();
     }
 
+    // In-app dialog. Resolves true (OK) or false (Cancel / Esc / click outside).
+    // opts: { title, body, ok, cancel (false = no Cancel button), danger, typeToConfirm }
+    function sbDialog(opts) {
+      return new Promise(resolve => {
+        const wrap = document.getElementById("sbDialog");
+        const okBtn = document.getElementById("sbDialogOk");
+        const cancelBtn = document.getElementById("sbDialogCancel");
+        const input = document.getElementById("sbDialogInput");
+        setText("sbDialogTitle", opts.title || "");
+        setText("sbDialogBody", opts.body || "");
+        okBtn.textContent = opts.ok || "OK";
+        okBtn.classList.toggle("danger", !!opts.danger);
+        cancelBtn.textContent = opts.cancel || "Cancel";
+        cancelBtn.classList.toggle("hidden-el", opts.cancel === false);
+        const need = opts.typeToConfirm || "";
+        input.classList.toggle("hidden-el", !need);
+        input.value = "";
+        input.placeholder = need ? `Type ${need}` : "";
+        const check = () => { okBtn.disabled = !!need && input.value.trim().toUpperCase() !== need.toUpperCase(); };
+        check();
+        const done = (val) => {
+          wrap.classList.add("hidden");
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          input.removeEventListener("input", check);
+          wrap.removeEventListener("click", onBackdrop);
+          document.removeEventListener("keydown", onKey, true);
+          resolve(val);
+        };
+        const onOk = () => { if (!okBtn.disabled) done(true); };
+        const onCancel = () => done(false);
+        const onBackdrop = (e) => { if (e.target === wrap) done(false); };
+        const onKey = (e) => {
+          if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); }
+          else if (e.key === "Enter" && !okBtn.disabled) { e.preventDefault(); e.stopPropagation(); done(true); }
+        };
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+        input.addEventListener("input", check);
+        wrap.addEventListener("click", onBackdrop);
+        document.addEventListener("keydown", onKey, true);
+        wrap.classList.remove("hidden");
+        setTimeout(() => (need ? input : (opts.danger ? cancelBtn : okBtn)).focus(), 30);
+      });
+    }
+
+    function sbNotice(title, body) {
+      return sbDialog({ title, body, ok: "OK", cancel: false });
+    }
+
     // Custom boards: wipe the logged entries, keep the sliders and their setup
-    function handleClearHistory() {
+    async function handleClearHistory() {
       if (isClassic()) return;
       const b = activeBoard;
       const n = stateHistory.length;
-      if (!n) { alertish(`"${b.name}" has no entries yet.`); return; }
-      if (!confirm(`Clear all ${n.toLocaleString()} entries on "${b.name}"?\n\nThe sliders and their names and ranges stay; ` +
-        `the learned patterns start over. Export CSV first if you want to keep the data. This can't be undone.`)) return;
+      if (!n) { sbNotice("Nothing to clear", `"${b.name}" has no entries yet.`); return; }
+      const ok = await sbDialog({
+        title: "Clear history?",
+        body: `This deletes all ${n.toLocaleString()} entries on "${b.name}". The sliders and their names and ranges stay, ` +
+          `and the learned patterns start over.\n\nExport CSV first if you want to keep the data. This can't be undone.`,
+        ok: "Clear history", danger: true
+      });
+      if (!ok) return;
       try {
         localStorage.removeItem(entriesKey(b));
         localStorage.removeItem(lastKey(b));
@@ -5262,23 +5342,36 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, rhythms, couplings C<sub>nm</sub>,
 
     // Everything back to a fresh install on this device, except what was bought
     // (and the unlock/trial status, so a reset can't restart the trial)
-    function handleFactoryReset() {
-      const typed = prompt("Factory reset deletes every board, all entries (Classic included), targets, layouts and settings " +
-        "on this device. Purchased sliders and boards are kept.\n\nExport anything you want to keep first.\n\nType RESET to continue:");
-      if (typed == null) return;
-      if (typed.trim().toUpperCase() !== "RESET") { alertish("Nothing was deleted (RESET wasn't typed)."); return; }
-      const keep = new Set([ENT_KEY, UNLOCK_KEY, TRIAL_START_KEY, OWNER_KEY, MANUAL_LOCK_KEY]);
+    async function handleFactoryReset() {
+      const ok = await sbDialog({
+        title: "Factory reset?",
+        body: "This deletes all of your custom boards, their entries, targets and layouts, and the sample board. " +
+          "Classic and its history stay exactly as they are.\n\n" +
+          (STORE.paymentsLive ? "Purchased sliders and boards are kept." : "Sliders and boards added during the free preview are removed too.") +
+          " Export anything you want to keep first.\n\nType RESET to confirm.",
+        ok: "Factory reset", danger: true, typeToConfirm: "RESET"
+      });
+      if (!ok) return;
+      factoryResetting = true;                    // stop auto-saves from writing the old data back
+      // Kept: Classic (its history, check-ins and layout), the unlock/trial status, and
+      // real purchases. Free-preview "purchases" aren't real, so they go.
+      const keep = new Set([UNLOCK_KEY, TRIAL_START_KEY, OWNER_KEY, MANUAL_LOCK_KEY,
+        CHECKIN_KEY, REVIEW_AUTO_KEY, NOTICE_DISMISS_KEY, ONBOARDING_FLAG_KEY, "stateBoardDeepOpen_v1"]);
+      if (STORE.paymentsLive) keep.add(ENT_KEY);
+      const isClassicKey = (k) => /^fieldBoard/.test(k) || /_classic$/.test(k);
       try {
         const keys = [];
         for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
         keys.forEach(k => {
-          if (k && !keep.has(k) && /^(sb|stateBoard|fieldBoard)/.test(k)) localStorage.removeItem(k);
+          if (k && !keep.has(k) && !isClassicKey(k) && /^(sb|stateBoard)/.test(k)) localStorage.removeItem(k);
         });
       } catch { /* ignore */ }
-      location.reload();
+      sessionSet("sbJustReset", "1");
+      try { location.reload(); } catch { /* ignore */ }
+      // Some embeds block reloading: say so instead of leaving old data on screen
+      setTimeout(() => sbNotice("Factory reset done",
+        "Your custom boards were deleted (Classic was kept). Refresh the page to finish (nothing will be saved until you do)."), 800);
     }
-
-    function alertish(msg) { alert(msg); }
 
     // Restart time axis, keep current configuration
     function handleRestartClock() {
@@ -7300,7 +7393,10 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
       const now = Date.now();
       const windowMs = activeWindowKey === "all" ? Infinity : (WINDOW_MS[activeWindowKey] || WINDOW_MS["10m"]);
-      const startTime = now - windowMs;
+      // Classic is live, so windows count back from now. Custom data can be old
+      // (an imported file), so windows count back from its newest entry instead.
+      const anchor = classic ? now : stateHistory[stateHistory.length - 1].t;
+      const startTime = anchor - windowMs;
 
       // Points inside the window, plus (Classic) the last state before it, so a
       // line that hasn't changed in a while still shows across the whole window.
@@ -7652,7 +7748,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
     function persistEntries() {
       if (!safeSet(entriesKey(activeBoard), encodeEntries(stateHistory))) {
-        alert("Your browser's storage for StateBoard is full, so this entry couldn't be saved. " +
+        sbNotice("Storage full", "Your browser's storage for StateBoard is full, so this entry couldn't be saved. " +
           "Clearing old entries on a board will free up space.");
         return false;
       }
@@ -8040,6 +8136,12 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       initTarget();
       initLayout();
       document.getElementById("exportBtn").addEventListener("click", exportCSV);
+      if (sessionGet("sbJustReset") === "1") {
+        try { sessionStorage.removeItem("sbJustReset"); } catch { /* ignore */ }
+        setTimeout(() => sbNotice("Factory reset done",
+          "Your custom boards are back to a fresh start: My Board is a blank 12-slider board. Classic and its history were kept" +
+          (STORE.paymentsLive ? ", and so were your purchases." : ".")), 400);
+      }
     }
 
     // ---- Board builder -------------------------------------------------------
@@ -8178,9 +8280,10 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       });
       document.getElementById("builderCancel").addEventListener("click", closeBuilder);
       document.getElementById("builderSave").addEventListener("click", saveBuilder);
-      document.getElementById("builderDelete").addEventListener("click", () => {
+      document.getElementById("builderDelete").addEventListener("click", async () => {
         const b = builderDraft.board;
-        if (!confirm(`Delete "${b.name}" and all of its entries? This can't be undone.`)) return;
+        if (!await sbDialog({ title: "Delete board?", body: `Delete "${b.name}" and all of its entries? This can't be undone.`,
+          ok: "Delete board", danger: true })) return;
         try { localStorage.removeItem(entriesKey(b)); } catch { /* ignore */ }
         try { localStorage.removeItem(lastKey(b)); } catch { /* ignore */ }
         boards = boards.filter(x => x.id !== b.id);
@@ -8188,9 +8291,10 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         closeBuilder();
         setActiveBoard("classic");
       });
-      document.getElementById("builderClear").addEventListener("click", () => {
+      document.getElementById("builderClear").addEventListener("click", async () => {
         const b = builderDraft.board;
-        if (!confirm(`Clear all entries on "${b.name}"? The board's setup stays. This can't be undone.`)) return;
+        if (!await sbDialog({ title: "Clear entries?", body: `Clear all entries on "${b.name}"? The board's setup stays. This can't be undone.`,
+          ok: "Clear entries", danger: true })) return;
         try { localStorage.removeItem(entriesKey(b)); } catch { /* ignore */ }
         closeBuilder();
         setActiveBoard(b.id);
@@ -8506,148 +8610,15 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     }
 
     // ---- Sample data for trying the app --------------------------------------
-    // "Weather where you are" comes from Open-Meteo's historical archive (free, no key,
-    // CC BY 4.0). It pulls your spot plus 8 points about 250 km away in each compass
-    // direction, so the app can discover weather moving across your region. Your location
-    // is rounded to about 10 km, only sent to Open-Meteo, and never stored.
+    // Two built-in samples (no network needed). Samples are free and go on their own
+    // board; the biggest one is 20 columns, which is the most a free user can try.
     const SAMPLE_NOTES = {
       aus: "Real daily highs, lows and rainfall for 7 Australian cities from Perth to Brisbane, 2016 to 2019 (Bureau of Meteorology). " +
         "Weather tends to travel west to east, so watch the Relationships panel for links like Adelaide → Melbourne.",
       planted: "Hidden in this data, for you to check the app against: Ad Spend → IG Reach → Website Visits → Email Signups " +
         "(each a day or two later), Sleep → next-day Mood, Practice → Skill, gig nights lifting Revenue, weekly rhythms, " +
-        "a 45-day cycle in Streams, and Temperature, which is connected to nothing.",
-      live: ""
+        "a 45-day cycle in Streams, and Temperature, which is connected to nothing."
     };
-    const RING = [["N", 0], ["NE", 45], ["E", 90], ["SE", 135], ["S", 180], ["SW", 225], ["W", 270], ["NW", 315]];
-    const RING_KM = 250;
-
-    function isoDay(d) {
-      const p = (x) => String(x).padStart(2, "0");
-      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-    }
-
-    function useImperial() {
-      const loc = (navigator.language || "en-US");
-      return /-(US|LR|MM)$/i.test(loc) || loc === "en";
-    }
-
-    async function findCity(name) {
-      const url = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=" +
-        encodeURIComponent(name.replace(/,/g, " ").trim());
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const json = await res.json();
-      const r = json.results && json.results[0];
-      if (!r) return null;
-      return { lat: r.latitude, lon: r.longitude, label: r.name + (r.admin1 ? ", " + r.admin1 : "") };
-    }
-
-    function myLocation() {
-      return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) return reject(new Error("no geolocation"));
-        navigator.geolocation.getCurrentPosition(
-          (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, label: "your location" }),
-          (err) => reject(err), { timeout: 15000, maximumAge: 3600000 });
-      });
-    }
-
-    async function fetchAreaWeather(place) {
-      const lat0 = Math.round(place.lat * 10) / 10, lon0 = Math.round(place.lon * 10) / 10;
-      const points = [["Here", lat0, lon0]];
-      RING.forEach(([name, bearing]) => {
-        const rad = bearing * Math.PI / 180;
-        const lat = Math.max(-85, Math.min(85, lat0 + (RING_KM / 111) * Math.cos(rad)));
-        let lon = lon0 + (RING_KM / (111 * Math.max(0.2, Math.cos(lat0 * Math.PI / 180)))) * Math.sin(rad);
-        if (lon > 180) lon -= 360;
-        if (lon < -180) lon += 360;
-        points.push([name, Math.round(lat * 100) / 100, Math.round(lon * 100) / 100]);
-      });
-      const imp = useImperial();
-      const T = imp ? "F" : "C", P = imp ? "in" : "mm", W = imp ? "mph" : "km/h";
-      const end = new Date(); end.setDate(end.getDate() - 6);       // the archive runs a few days behind
-      const start = new Date(end); start.setDate(start.getDate() - 1094);
-      const daily = ["temperature_2m_max", "temperature_2m_min", "precipitation_sum", "wind_speed_10m_max",
-        "apparent_temperature_max", "apparent_temperature_min", "snowfall_sum", "precipitation_hours",
-        "wind_gusts_10m_max", "sunshine_duration", "daylight_duration", "shortwave_radiation_sum"];
-      const url = "https://archive-api.open-meteo.com/v1/archive" +
-        "?latitude=" + points.map(c => c[1]).join(",") +
-        "&longitude=" + points.map(c => c[2]).join(",") +
-        "&start_date=" + isoDay(start) + "&end_date=" + isoDay(end) +
-        "&daily=" + daily.join(",") + "&timezone=auto" +
-        (imp ? "&temperature_unit=fahrenheit&precipitation_unit=inch&wind_speed_unit=mph" : "");
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      let json = await res.json();
-      if (!Array.isArray(json)) json = [json];
-      if (json.length !== points.length) throw new Error("unexpected reply");
-
-      // Columns: 4 basics for every point, plus 8 extras for "Here"
-      const cols = [];
-      const hours = (v) => v == null ? null : Math.round(v / 36) / 100;   // seconds → hours
-      points.forEach(([name], k) => {
-        const d = json[k].daily;
-        const tag = name === "Here" ? "Here" : `${name} ${RING_KM}km`;
-        cols.push([`${tag} High (${T})`, d.temperature_2m_max]);
-        cols.push([`${tag} Low (${T})`, d.temperature_2m_min]);
-        cols.push([`${tag} Rain+Snow (${P})`, d.precipitation_sum]);
-        cols.push([`${tag} Wind (${W})`, d.wind_speed_10m_max]);
-        if (name === "Here") {
-          cols.push([`Here Feels-like High (${T})`, d.apparent_temperature_max]);
-          cols.push([`Here Feels-like Low (${T})`, d.apparent_temperature_min]);
-          cols.push([`Here Snowfall (${imp ? "in" : "cm"})`, d.snowfall_sum]);
-          cols.push(["Here Hours of Rain/Snow", d.precipitation_hours]);
-          cols.push([`Here Wind Gusts (${W})`, d.wind_gusts_10m_max]);
-          cols.push(["Here Sunshine (h)", (d.sunshine_duration || []).map(hours)]);
-          cols.push(["Here Daylight (h)", (d.daylight_duration || []).map(hours)]);
-          cols.push(["Here Solar Energy (MJ/m²)", d.shortwave_radiation_sum]);
-        }
-      });
-      const usable = cols.filter(([, arr]) => Array.isArray(arr) && arr.some(v => v != null));
-      const days = json[0].daily.time;
-      const lines = ["Date," + usable.map(c => c[0]).join(",")];
-      days.forEach((day, i) => {
-        const vals = usable.map(c => c[1][i]);
-        if (vals.filter(v => v == null).length > vals.length / 2) return;   // day not filled in yet
-        lines.push(day + "," + vals.map(v => v == null ? "" : Math.round(v * 100) / 100).join(","));
-      });
-      if (lines.length < 30) throw new Error("not enough days");
-      return { csv: lines.join("\n"), count: usable.length };
-    }
-
-    async function loadAreaWeather(getPlace) {
-      if (!importState) return;
-      const note = document.getElementById("sampleNote");
-      const btns = document.querySelectorAll(".sample-btn, #sampleGeo, #sampleCityGo");
-      note.className = "sample-note";
-      note.textContent = "Finding your area…";
-      btns.forEach(b => { b.disabled = true; });
-      let place, data;
-      try {
-        try { place = await getPlace(); } catch (err) {
-          throw new Error(err && err.code === 1
-            ? "Location permission was declined. Type a city instead."
-            : "Couldn't get your location here. Type a city instead.");
-        }
-        if (!place) throw new Error("Couldn't find that place. Try adding the state or country, like \"Rochester NY\".");
-        note.textContent = `Fetching 3 years of weather around ${place.label}…`;
-        try { data = await fetchAreaWeather(place); } catch {
-          throw new Error("Couldn't reach the weather service (you may be offline or it may be blocked). " +
-            "The Australian weather sample is built in and works offline.");
-        }
-      } catch (err) {
-        note.className = "sample-note bad";
-        note.textContent = err.message;
-        return;
-      } finally {
-        btns.forEach(b => { b.disabled = false; });
-      }
-      if (!importState) return;                                        // closed while loading
-      const name = "Weather near " + (place.label === "your location" ? "you" : place.label.split(",")[0]);
-      SAMPLE_NOTES.live = `Real daily weather for ${place.label} and 8 points about ${RING_KM} km away in each direction, ` +
-        `${data.count} variables over the last 3 years, through about a week ago. Weather travels across a region, ` +
-        `so look for links like West → Here → East. Load it again any time for the newest days. Weather data by Open-Meteo.com (CC BY 4.0).`;
-      showSample("live", data.csv, name);
-    }
 
     function showSample(kind, csv, name) {
       importState.sample = kind;
@@ -8666,20 +8637,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       if (importState) { importState.sample = null; importState.sampleName = null; }
       setText("sampleNote", "");
       document.querySelectorAll(".sample-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("sampleLoc").classList.add("hidden-el");
     }
 
     function loadSample(kind) {
       if (!importState) return;
       document.querySelectorAll(".sample-btn").forEach(b => b.classList.toggle("active", b.dataset.sample === kind));
-      const loc = document.getElementById("sampleLoc");
-      loc.classList.toggle("hidden-el", kind !== "live");
-      if (kind === "live") {
-        setText("sampleNote", "Pick where: your device's location, or any city in the world. Only the rough area (about 10 km) is sent to the free Open-Meteo weather service, and nothing is saved.");
-        document.getElementById("sampleNote").className = "sample-note";
-        setTimeout(() => document.getElementById("sampleCity").focus(), 30);
-        return;
-      }
       const csv = document.getElementById(kind === "aus" ? "sampleAus" : "samplePlanted").textContent.trim();
       showSample(kind, csv, kind === "aus" ? "Australian weather" : "Practice data");
     }
@@ -8890,7 +8852,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       runImport();
     }
 
-    function runImport() {
+    async function runImport() {
       const a = importState && importState.analysis;
       if (!a || a.error || !importState.selected.size || !a.timeCol || !a.timeOk) return;
       const isSample = !!importState.sample;
@@ -8906,10 +8868,14 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       } else if (board.demo) {
         return;
       }
-      if (!isSample && stateHistory.length &&
-        !confirm(`Replace "${board.name}" (its sliders and ${stateHistory.length} entries) with this data? This can't be undone.`)) {
+      if (!isSample && stateHistory.length && !await sbDialog({
+        title: "Replace this board's data?",
+        body: `Importing replaces "${board.name}" (its sliders and ${stateHistory.length.toLocaleString()} entries) with this data. ` +
+          `Export CSV first if you want to keep it. This can't be undone.`,
+        ok: "Replace and import", danger: true })) {
         return;
       }
+      if (!importState) return;
 
       const chosen = a.numeric.filter(c => importState.selected.has(c.index));
       const sliders = chosen.map((c, i) => sliderForColumn(c, "v" + (i + 1)));
@@ -8982,15 +8948,6 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       document.getElementById("importTemplate").addEventListener("click", downloadTemplate);
       document.querySelectorAll(".sample-btn").forEach(b =>
         b.addEventListener("click", () => loadSample(b.dataset.sample)));
-      document.getElementById("sampleGeo").addEventListener("click", () => loadAreaWeather(myLocation));
-      const city = document.getElementById("sampleCity");
-      const goCity = () => {
-        const q = city.value.trim();
-        if (!q) { city.focus(); return; }
-        loadAreaWeather(() => findCity(q));
-      };
-      document.getElementById("sampleCityGo").addEventListener("click", goCity);
-      city.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); goCity(); } });
 
       document.getElementById("importFile").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
@@ -9873,7 +9830,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         rows = stateHistory.filter((p, i) => i === 0 || !statesEqual(p.state, stateHistory[i - 1].state));
       }
       if (!rows.length) {
-        alert(isClassic() ? "There's no history to export yet." : "There are no entries to export yet. Log an entry or import data first.");
+        sbNotice("Nothing to export", isClassic() ? "There's no history to export yet." : "There are no entries to export yet. Log an entry or import data first.");
         return;
       }
       const withNotes = rows.some(p => p.note);
