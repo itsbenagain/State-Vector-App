@@ -1597,6 +1597,145 @@
       body[data-board="classic"][data-tab="analysis"] .panel [data-section="history"] { display: block; }
     }
 
+    .tp-dim {
+      color: #a8a189;
+      font-size: 0.92em;
+    }
+
+    .target-plan .tp-detail i {
+      font-style: normal;
+      color: #ffd54f;
+    }
+
+    .relations {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.84rem;
+      color: #d3d7ee;
+    }
+
+    .rel-summary {
+      color: #c9ffe6;
+      font-size: 0.82rem;
+    }
+
+    .rel-empty {
+      color: #9aa2c2;
+      font-size: 0.82rem;
+    }
+
+    .rel-row {
+      display: grid;
+      grid-template-columns: 1fr 70px 64px;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .rel-row b,
+    .rel-list b {
+      color: #e7f4ff;
+      font-weight: 600;
+    }
+
+    .rel-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .rel-bar span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .rel-val {
+      font-size: 0.7rem;
+      color: #9da5c4;
+      text-align: right;
+    }
+
+    .rel-list {
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .relations .tp-dim {
+      color: #8f96b5;
+    }
+
+    .relations .tp-note {
+      color: #7f87a6;
+      font-size: 0.72rem;
+    }
+
+    @media (max-width: 480px) {
+      .rel-row {
+        grid-template-columns: 1fr 50px;
+      }
+      .rel-row .rel-val {
+        display: none;
+      }
+    }
+
+    /* Minimize: a collapsed section shows only its title row */
+    .block-min {
+      position: absolute;
+      top: -3px;
+      right: 22px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 7px;
+      background: none;
+      color: #5d6480;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .block-min:hover,
+    .block-min:focus-visible {
+      color: #c3ceff;
+      background: rgba(170, 202, 255, 0.1);
+      outline: none;
+    }
+
+    .panel > .panel-section.collapsed > *:not(:first-child):not(.block-handle):not(.block-min) {
+      display: none !important;
+    }
+
+    .panel > .panel-section.collapsed {
+      opacity: 0.8;
+    }
+
+    .panel > .panel-section > .panel-section-title,
+    .panel > .panel-section > .state-header,
+    .panel > .panel-section > .history-header-row {
+      padding-right: 50px;
+    }
+
+    @media (max-width: 768px) {
+      .block-min {
+        width: 32px;
+        height: 30px;
+        top: -6px;
+        right: 26px;
+      }
+      .panel > .panel-section > .panel-section-title,
+      .panel > .panel-section > .state-header,
+      .panel > .panel-section > .history-header-row {
+        padding-right: 62px;
+      }
+    }
+
     .target-btn {
       border-color: rgba(255, 213, 79, 0.6);
       color: #fff1c1;
@@ -2249,12 +2388,6 @@
 
       <div class="panel-section" data-section="field">
         <div class="state-header">
-          <div class="panel-section-title" id="fieldBoardTitle">Unified Consciousness Field Board</div>
-        </div>
-      </div>
-
-      <div class="panel-section" data-section="field">
-        <div class="state-header">
           <div class="panel-section-title">State Vector</div>
           <div class="state-label-line">
             x = x*(t) <span>(current configuration)</span>
@@ -2276,8 +2409,8 @@
 K(Δt) = κ₀e<sup>−αΔt</sup> + κ₁cos(ωΔt)e<sup>−βΔt</sup>
 Ψ<sub>future</sub> = α(t<sub>c</sub>) Ψ<sub>old</sub> + (1 − α(t<sub>c</sub>)) Ψ<sub>new</sub>,   α = e<sup>−βΔt<sub>c</sub></sup>·S
 D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) + r(S<sub>n</sub> − κ<sub>n</sub>)   Γ = d/dt |Ψ<sub>c</sub>|²
-Ψ<sub>new</sub> = x + λ(M − x) + v·v<sub>A</sub> + μ·A[Ψ*(t, 1/z)],   M = ∫K(t−τ)Ψ(τ)dτ / ∫K
-λ, v, μ, D and the kernel's α, ω are learned from the history</pre>
+Ψ<sub>new,n</sub> = x<sub>n</sub> + λ<sub>n</sub>(M<sub>n</sub> − x<sub>n</sub>) + v<sub>n</sub>·v<sub>A</sub> + μ<sub>n</sub>·A[Ψ*(t, 1/z)] + Σ<sub>m</sub> C<sub>nm</sub>(x<sub>m</sub> − M<sub>m</sub>)(t − ℓ)
+M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, rhythms, couplings C<sub>nm</sub>, D and α, ω are learned from the history</pre>
       </div>
 
       <div class="panel-section" data-section="field">
@@ -2331,6 +2464,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
           <div class="pill" title="D̂ = σ: the typical unexplained miss (share of range); sets the cone"><span class="label greek">D spread</span><span class="value" id="lrnD">—</span></div>
           <div class="pill" title="How much better the forecast is than guessing 'no change', on unseen entries"><span class="label">Skill</span><span class="value" id="lrnSkill">—</span></div>
           <div class="pill" title="Share of unseen entries that landed inside the ±σ cone (well calibrated ≈ 68%)"><span class="label">Cone fit</span><span class="value" id="lrnCover">—</span></div>
+          <div class="pill" title="How much the learned relationships between variables improve forecasts, on unseen entries"><span class="label greek">Σ C links</span><span class="value" id="lrnLinks">—</span></div>
         </div>
         <div id="mirrorTest" class="ucf-forecast" style="margin-top:4px"></div>
         <div id="kernelLine" class="unity-label"></div>
@@ -2343,7 +2477,16 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       <div class="panel-section" data-section="analysis">
         <div class="panel-section-title">Field Analysis</div>
         <div id="ai-analysis" class="ai-analysis"></div>
-        <div id="targetPlan" class="target-plan hidden-el"></div>
+      </div>
+
+      <div class="panel-section hidden-el" data-section="analysis">
+        <div class="panel-section-title tp-title-row">Target</div>
+        <div id="targetPlan" class="target-plan"></div>
+      </div>
+
+      <div class="panel-section" data-section="analysis">
+        <div class="panel-section-title">Learned relationships</div>
+        <div id="relationsBody" class="relations"></div>
       </div>
 
       <div class="panel-section" data-section="history">
@@ -3405,6 +3548,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       renderUCF(params);
       updateAIAnalysis(smoothedState, params);
       renderTargetPlan(params);
+      renderRelations();
       renderTimestamp();
       renderHistory();
       updateLogButton();
@@ -3693,6 +3837,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
           <div class="an-row"><span class="an-label">How well it knows you</span><span id="anKnow"></span></div>
           <div class="an-row"><span class="an-label">What it learned</span><span id="anLearn"></span></div>
           <div class="an-row"><span class="an-label">Mirror test</span><span id="anMirror"></span></div>
+          <div class="an-row"><span class="an-label">Relationships</span><span id="anRel"></span></div>
         </div>
         <div class="an-metrics">
           <div id="anMetrics"></div>
@@ -3871,6 +4016,7 @@ S=${S.toFixed(2)}   γ=${u.gammaMem.toFixed(2)}   |v_A|=${u.vA.toFixed(2)}   Γ=
       setText("anKnow", knowText);
       setText("anLearn", learnedSummary(u));
       setText("anMirror", mirrorTestText(u.learned));
+      setText("anRel", relationsSummary(u));
 
       // ---- The deeper layer (original field reading)
       const q = (v) => Math.round(v * 10) / 10;
@@ -4300,7 +4446,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       return stateHistory.map((p, i) => ({
         key: "e" + i,
         t: unitMs ? ((p.t - t0) / unitMs) * DAY_MS : i * DAY_MS,
-        state: toUnit5State(p.state)
+        state: toUnit5State(p.state),
+        note: p.note || ""
       }));
     }
 
@@ -4316,7 +4463,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const minDt = isClassic() ? 1 : 0.05;
       for (let i = 1; i < T; i++) dt[i] = Math.max(minDt, (series[i].t - series[i - 1].t) / DAY_MS);
       dt[0] = 1;
-      return { X, dt, T, N };
+      const shift = DIM_IDS.map(id => mirrorShift(id));
+      return { X, dt, T, N, shift };
     }
 
     // ---- Memory: M = ∫K(t−τ)Ψ(τ)dτ / ∫K, computed exactly by recursion -------
@@ -4349,9 +4497,22 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
     // ---- The terms of the forecast step ----------------------------------------
     // pull = M − x, drift = x − M_prev, A = mirror asymmetry (see header)
-    function mirrorAsym(x, M) {
-      const z1 = x + 1, m1 = M + 1;          // +1 so 0 has a ratio (scale is 0–5)
-      const xm = (m1 * m1) / z1 - 1;          // the mirror image: ratio z → 1/z
+    // The ratio z = value / pattern is measured around each variable's TRUE zero
+    // (its real units), not the 0–5 display scale, so an inversion like
+    // 5,000 → 2,000 (pattern 3,162) is seen as the ratio flip it really is.
+    // s = where real zero sits on the 0–5 scale, shifted by a tiny margin so a
+    // value of exactly 0 still has a ratio. Variables that go negative (no true
+    // zero) and Classic's 0–5 self-ratings keep a +1 shift.
+    function mirrorShift(id) {
+      const d = DIM_MAP[id];
+      if (!d || isClassic() || d.min < 0) return 1;
+      return (d.min / (d.max - d.min)) * 5 + 0.05;
+    }
+
+    function mirrorAsym(x, M, s = 1) {
+      const z1 = x + s, m1 = M + s;
+      if (z1 <= 0 || m1 <= 0) return 0;
+      const xm = (m1 * m1) / z1 - s;          // the mirror image: ratio z → 1/z
       const a = (xm - x) - 2 * (M - x);       // inversion beyond ordinary pull-back
       return Math.max(-5, Math.min(5, a));
     }
@@ -4362,24 +4523,27 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         x,
         pull: m - x,
         drift: i > 0 ? x - M[n][i - 1] : 0,
-        asym: mirrorAsym(x, m)
+        asym: mirrorAsym(x, m, A.shift ? A.shift[n] : 1)
       };
     }
 
     function freshForecast(p, t) {
-      return clamp05(t.x + p.lam * t.pull + p.v * t.drift + p.mu * t.asym);
+      return clamp05(t.x + p.lam * t.pull + p.v * t.drift + p.mu * t.asym + (p.c0 || 0));
     }
 
     // ---- Fit λ̂, v̂, μ̂ by least squares on steps [from, to) ---------------------
+    // Features: pull, drift, [mirror], baseline. The baseline (intercept) soaks up
+    // any constant lean, so the mirror coefficient only measures the inversion shape.
     function fitCoefs(A, M, from, to, useMirror) {
-      const k = useMirror ? 3 : 2;
-      const G = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0];
+      const k = useMirror ? 4 : 3;
+      const G = Array.from({ length: k }, () => new Array(k).fill(0));
+      const b = new Array(k).fill(0);
       let rows = 0;
       const stride = Math.max(1, Math.floor((to - from) * A.N / 60000)); // cap work on huge data
       for (let i = Math.max(1, from); i < Math.min(to, A.T - 1); i += stride) {
         for (let n = 0; n < A.N; n++) {
           const t = termsAt(A, M, n, i);
-          const f = [t.pull, t.drift, t.asym];
+          const f = useMirror ? [t.pull, t.drift, t.asym, 1] : [t.pull, t.drift, 1];
           const y = A.X[n][i + 1] - t.x;
           for (let r = 0; r < k; r++) {
             b[r] += f[r] * y;
@@ -4392,7 +4556,9 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       for (let r = 0; r < k; r++) G[r][r] += UCF.RIDGE;
       const sol = solveSmall(G, b, k);
       if (!sol) return null;
-      return { lam: sol[0], v: sol[1], mu: useMirror ? sol[2] : 0 };
+      return useMirror
+        ? { lam: sol[0], v: sol[1], mu: sol[2], c0: sol[3] }
+        : { lam: sol[0], v: sol[1], mu: 0, c0: sol[2] };
     }
 
     function solveSmall(G, b, k) {
@@ -4495,7 +4661,311 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       return { alpha: best.alpha, omega: best.omega, period, learned: true };
     }
 
+    // ---- Edit 2: per-variable models, rhythms, relationships, events ---------
+    //  Every variable gets its own coefficients (λₙ, vₙ, μₙ, plus its own rhythm
+    //  if it has one), gently pulled toward the board-wide values so small data
+    //  stays stable. Then the engine looks for relationships between variables:
+    //  does one variable being above/below its pattern tend to come before
+    //  another one moving, 1–3 steps later? Those are the coupling terms
+    //  Σ Cₙₘ(xₘ − Mₘ)(t − ℓ) in the forecast step. A relationship is only kept
+    //  if it improves forecasts on held-out data and points the same way in
+    //  both halves of the training data.
+    //
+    //  Data is split three ways so nothing grades itself:
+    //    [0, 50%)   fit       [50%, 70%)  choose rhythms + relationships
+    //    [70%, 100%) test (the skill, mirror and relationship numbers)
+    //  and then everything is refit on all of it for the live forecast.
+    // -------------------------------------------------------------------------
+    const LINKS = {
+      LAGS: [0, 1, 2],        // feature at t − ℓ predicts the change into t + 1 → "ℓ+1 steps later"
+      MIN_STEPS: 40,          // history needed before relationships are searched
+      MAX_STEPS: 4000,        // most recent steps used for the search (speed)
+      MIN_GAIN: 0.02,         // must cut held-out error by at least 2% to be used
+      SHOW_GAIN: 0.04,        // shown as a relationship if it cuts error by 4%+ …
+      SHOW_STD: 0.12,         // … and its effect is a meaningful size (standardized)
+      PER_TARGET: 4,          // at most this many incoming relationships per variable
+      ASSOC_MIN_R: 0.35,      // same-step "moves together" threshold
+      EVENT_MIN_COUNT: 3,
+      EVENT_MIN_EFFECT: 0.6   // in standard deviations
+    };
+
+    // Own-model features for variable n at step i: [pull, drift, mirror, rhythm]
+    function ownFeat(A, M, n, i, P) {
+      const x = A.X[n][i], m = M[n][i];
+      return [
+        m - x,
+        i > 0 ? x - M[n][i - 1] : 0,
+        mirrorAsym(x, m, A.shift ? A.shift[n] : 1),
+        P && i + 1 - P >= 0 ? A.X[n][i + 1 - P] - m : 0,
+        1
+      ];
+    }
+
+    // Fit one variable's own coefficients on [from, to), shrunk toward `prior`
+    function fitOwn(A, M, n, from, to, P, useMirror, prior) {
+      const k = 5;
+      const G = Array.from({ length: k }, () => new Array(k).fill(0));
+      const b = new Array(k).fill(0);
+      let rows = 0;
+      for (let i = Math.max(1, from); i < Math.min(to, A.T - 1); i++) {
+        const f = ownFeat(A, M, n, i, P);
+        if (!useMirror) f[2] = 0;
+        const y = A.X[n][i + 1] - A.X[n][i];
+        for (let r = 0; r < k; r++) {
+          b[r] += f[r] * y;
+          for (let c = 0; c < k; c++) G[r][c] += f[r] * f[c];
+        }
+        rows++;
+      }
+      const pr = [prior.lam, prior.v, useMirror ? prior.mu : 0, 0, prior.c0 || 0];
+      const tau = Math.max(5, rows * 0.15); // stronger pull toward the board-wide values on small data
+      for (let r = 0; r < k; r++) { G[r][r] += tau; b[r] += tau * pr[r]; }
+      // Inactive features: pin to 0
+      const pin = (j) => {
+        for (let r = 0; r < k; r++) { G[r][j] = 0; G[j][r] = 0; }
+        G[j][j] = 1; b[j] = 0;
+      };
+      if (!useMirror) pin(2);
+      if (!P) pin(3);
+      const sol = solveSmall(G, b, k);
+      if (!sol) return { lam: pr[0], v: pr[1], mu: pr[2], seas: 0, c0: pr[4], P: 0 };
+      return { lam: sol[0], v: sol[1], mu: useMirror ? sol[2] : 0, seas: P ? sol[3] : 0, c0: sol[4], P: P || 0 };
+    }
+
+    function ownPred(A, M, n, i, c) {
+      const f = ownFeat(A, M, n, i, c.P);
+      return c.lam * f[0] + c.v * f[1] + c.mu * f[2] + c.seas * f[3] + (c.c0 || 0);
+    }
+
+    // Rhythm for a single variable (period in steps), or 0
+    function detectPeriodVar(A, n) {
+      const start = Math.max(1, A.T - UCF.ACF_MAX_STEPS);
+      const len = A.T - start;
+      const maxLag = Math.min(UCF.ACF_MAX_LAG, Math.floor(len / 3));
+      if (maxLag < 3) return 0;
+      const d = new Float64Array(len);
+      let mean = 0;
+      for (let i = 0; i < len; i++) { d[i] = A.X[n][start + i] - A.X[n][start + i - 1]; mean += d[i]; }
+      mean /= len;
+      let den = 0;
+      for (let i = 0; i < len; i++) { d[i] -= mean; den += d[i] * d[i]; }
+      if (den <= 0) return 0;
+      const acf = new Float64Array(maxLag + 2);
+      for (let lag = 2; lag <= maxLag; lag++) {
+        let s = 0;
+        for (let i = lag; i < len; i++) s += d[i] * d[i - lag];
+        acf[lag] = s / den;
+      }
+      let best = 0, bestLag = 0;
+      const peaks = [];
+      for (let lag = 2; lag <= maxLag; lag++) {
+        const peak = acf[lag] >= acf[lag - 1] && (lag === maxLag || acf[lag] >= acf[lag + 1]);
+        if (peak) peaks.push(lag);
+        if (peak && acf[lag] > best) { best = acf[lag]; bestLag = lag; }
+      }
+      if (best < 0.2) return 0;
+      // A rhythm also echoes at 2×, 3×, 7× its period; prefer the shortest strong one
+      for (const lag of peaks) {
+        if (acf[lag] >= 0.75 * best && bestLag % lag === 0) return lag;
+      }
+      return bestLag;
+    }
+
+    // Sum of squared next-step errors for variable n over [from, to), own model + links
+    function sseVar(A, M, n, from, to, c, links) {
+      let s = 0, cnt = 0;
+      for (let i = Math.max(3, from); i < Math.min(to, A.T - 1); i++) {
+        let p = A.X[n][i] + ownPred(A, M, n, i, c);
+        if (links) links.forEach(L => { p += L.b * (A.X[L.m][i - L.lag] - M[L.m][i - L.lag]); });
+        p = clamp05(p);
+        const e = A.X[n][i + 1] - p;
+        s += e * e; cnt++;
+      }
+      return { s, cnt };
+    }
+
+    // Find relationships into each variable. Own models fitted on [from, mid),
+    // candidates scored on [mid, to). Returns links per target n.
+    function searchLinks(A, M, own, from, mid, to) {
+      const N = A.N;
+      const res = []; // residuals of the own model
+      for (let n = 0; n < N; n++) {
+        const r = new Float64Array(A.T);
+        for (let i = Math.max(3, from); i < Math.min(to, A.T - 1); i++) {
+          r[i] = A.X[n][i + 1] - clamp05(A.X[n][i] + ownPred(A, M, n, i, own[n]));
+        }
+        res.push(r);
+      }
+      const dev = A.X.map((x, m) => {
+        const d = new Float64Array(A.T);
+        for (let i = 0; i < A.T; i++) d[i] = x[i] - M[m][i];
+        return d;
+      });
+      const start = Math.max(3, from);
+      const half = Math.floor((start + mid) / 2);
+      const out = [];
+      for (let n = 0; n < N; n++) {
+        const r = res[n];
+        const cands = [];
+        for (let m = 0; m < N; m++) {
+          if (m === n) continue;
+          const d = dev[m];
+          let best = null;
+          LINKS.LAGS.forEach(lag => {
+            let srf = 0, sff = 0, srf1 = 0, sff1 = 0;
+            for (let i = start; i < mid; i++) {
+              const f = d[i - lag];
+              srf += r[i] * f; sff += f * f;
+              if (i < half) { srf1 += r[i] * f; sff1 += f * f; }
+            }
+            if (sff < 1e-9 || sff1 < 1e-9 || sff - sff1 < 1e-9) return;
+            const b = srf / sff, b1 = srf1 / sff1, b2 = (srf - srf1) / (sff - sff1);
+            if (Math.sign(b1) !== Math.sign(b) || Math.sign(b2) !== Math.sign(b)) return;
+            let s0 = 0, s1 = 0;
+            for (let i = mid; i < Math.min(to, A.T - 1); i++) {
+              const e1 = r[i] - b * d[i - lag];
+              s0 += r[i] * r[i]; s1 += e1 * e1;
+            }
+            if (s0 <= 0) return;
+            const gain = 1 - s1 / s0;
+            if (gain > LINKS.MIN_GAIN && (!best || gain > best.gain)) best = { m, lag, b, gain };
+          });
+          if (best) cands.push(best);
+        }
+        cands.sort((a, b) => b.gain - a.gain);
+        out.push(cands.slice(0, LINKS.PER_TARGET));
+      }
+      return out;
+    }
+
+    // Fit link coefficients for target n jointly, on own-model residuals over [from, to)
+    function fitLinkCoefs(A, M, n, c, picks, from, to) {
+      const k = picks.length;
+      if (!k) return [];
+      const G = Array.from({ length: k }, () => new Array(k).fill(0));
+      const b = new Array(k).fill(0);
+      let rows = 0;
+      for (let i = Math.max(3, from); i < Math.min(to, A.T - 1); i++) {
+        const r = A.X[n][i + 1] - (A.X[n][i] + ownPred(A, M, n, i, c));
+        const f = picks.map(L => A.X[L.m][i - L.lag] - M[L.m][i - L.lag]);
+        for (let p = 0; p < k; p++) {
+          b[p] += f[p] * r;
+          for (let q = 0; q < k; q++) G[p][q] += f[p] * f[q];
+        }
+        rows++;
+      }
+      const tau = Math.max(1, rows * 0.02);
+      for (let p = 0; p < k; p++) G[p][p] += tau;
+      const sol = solveSmall(G, b, k);
+      return sol ? picks.map((L, p) => ({ m: L.m, lag: L.lag, b: sol[p], gain: L.gain })) : [];
+    }
+
+    // Same-step co-movement: changes that happen together
+    function findAssociations(A) {
+      const N = A.N, T = A.T;
+      if (T < LINKS.MIN_STEPS) return [];
+      const start = Math.max(1, T - LINKS.MAX_STEPS);
+      const dx = A.X.map(x => {
+        const d = new Float64Array(T);
+        for (let i = start; i < T; i++) d[i] = x[i] - x[i - 1];
+        return d;
+      });
+      const half = Math.floor((start + T) / 2);
+      const corr = (a, b, s, e) => {
+        let ma = 0, mb = 0, n = e - s;
+        for (let i = s; i < e; i++) { ma += a[i]; mb += b[i]; }
+        ma /= n; mb /= n;
+        let sab = 0, saa = 0, sbb = 0;
+        for (let i = s; i < e; i++) {
+          const x = a[i] - ma, y = b[i] - mb;
+          sab += x * y; saa += x * x; sbb += y * y;
+        }
+        return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : 0;
+      };
+      const out = [];
+      for (let a = 0; a < N; a++) {
+        for (let b = a + 1; b < N; b++) {
+          const r = corr(dx[a], dx[b], start, T);
+          if (Math.abs(r) < LINKS.ASSOC_MIN_R) continue;
+          const r1 = corr(dx[a], dx[b], start, half), r2 = corr(dx[a], dx[b], half, T);
+          if (Math.sign(r1) !== Math.sign(r) || Math.sign(r2) !== Math.sign(r)) continue;
+          out.push({ a, b, r });
+        }
+      }
+      out.sort((x, y) => Math.abs(y.r) - Math.abs(x.r));
+      return out.slice(0, 20);
+    }
+
+    // Events: rows that carry the same note (e.g. "Gig night"), and how each
+    // variable tends to sit relative to its pattern on those rows
+    function findEvents(series, A, M) {
+      const counts = new Map();
+      series.forEach(p => { if (p.note) counts.set(p.note, (counts.get(p.note) || 0) + 1); });
+      const out = [];
+      const T = A.T;
+      counts.forEach((count, label) => {
+        if (count < LINKS.EVENT_MIN_COUNT || count > T * 0.5) return;
+        const effects = [];
+        for (let n = 0; n < A.N; n++) {
+          let sa = 0, saa = 0, se = 0, ne = 0;
+          for (let i = 0; i < T; i++) {
+            const d = A.X[n][i] - M[n][i];
+            sa += d; saa += d * d;
+            if (series[i].note === label) { se += d; ne++; }
+          }
+          const mean = sa / T, sd = Math.sqrt(Math.max(1e-9, saa / T - mean * mean));
+          const es = (se / ne - mean) / sd;
+          if (Math.abs(es) >= LINKS.EVENT_MIN_EFFECT) effects.push({ n, es });
+        }
+        effects.sort((x, y) => Math.abs(y.es) - Math.abs(x.es));
+        if (effects.length) out.push({ label, count, effects: effects.slice(0, 4) });
+      });
+      out.sort((x, y) => y.count - x.count);
+      return out.slice(0, 8);
+    }
+
     // ---- The full learn + test + assimilate pass --------------------------------
+    let modelCache = { key: null, model: null }; // structure re-chosen when history grows ~10%
+
+    function buildModel(A, M, cfg) {
+      const T = A.T, N = A.N;
+      const prior = fitCoefs(A, M, 0, T, true) || { lam: UCF.DEFAULT.lam, v: UCF.DEFAULT.v, mu: 0 };
+      if (T < UCF.MIN_LEARN) {
+        return { prior, own: Array.from({ length: N }, () => ({ ...prior, seas: 0, P: 0 })), links: Array.from({ length: N }, () => []), periods: new Array(N).fill(0), mirrors: new Array(N).fill(true), fitted: false };
+      }
+      const off = Math.max(0, T - LINKS.MAX_STEPS);
+      const c1 = off + Math.floor((T - off) * 0.5);
+      const c2 = off + Math.floor((T - off) * 0.7);
+
+      // 1. Per-variable rhythms, kept only if they help on the choosing window
+      const priorSel = fitCoefs(A, M, off, c1, true) || prior;
+      const periods = [];
+      const mirrors = [];
+      const ownSel = [];
+      const helps = (a, b) => a > 0 && 1 - b / a > 0.01;
+      for (let n = 0; n < N; n++) {
+        // Mirror: kept for this variable only if it improves the choosing window
+        const noM = fitOwn(A, M, n, off, c1, 0, false, priorSel);
+        const withM = fitOwn(A, M, n, off, c1, 0, true, priorSel);
+        const useM = helps(sseVar(A, M, n, c1, c2, noM).s, sseVar(A, M, n, c1, c2, withM).s);
+        let pick = useM ? withM : noM;
+        // Rhythm: same rule
+        const P = detectPeriodVar(A, n);
+        if (P && P < (c1 - off) / 2) {
+          const withP = fitOwn(A, M, n, off, c1, P, useM, priorSel);
+          if (sseVar(A, M, n, c1, c2, pick).s > 0 && 1 - sseVar(A, M, n, c1, c2, withP).s / sseVar(A, M, n, c1, c2, pick).s > 0.03) pick = withP;
+        }
+        mirrors.push(useM);
+        periods.push(pick.P);
+        ownSel.push(pick);
+      }
+
+      // 2. Relationships, chosen on the window after the fit
+      const linkSel = T >= LINKS.MIN_STEPS ? searchLinks(A, M, ownSel, off, c1, c2) : ownSel.map(() => []);
+
+      return { prior, periods, mirrors, linkSel, c1, c2, off, fitted: true };
+    }
+
     function runUCF() {
       const last = stateHistory.length ? stateHistory[stateHistory.length - 1] : null;
       const cacheKey = activeBoard.id + ":" + boardRev + ":" + stateHistory.length + ":" +
@@ -4514,59 +4984,113 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       }
 
       const A = toArrays(series);
+      const N = A.N;
 
-      // 1. Memory settings (re-tuned when the history has grown ~10%)
+      // Memory settings + model structure (re-chosen when history grows ~10%)
       const tuneKey = activeBoard.id + ":" + boardRev + ":" + Math.floor(Math.log(Math.max(1, n)) / Math.log(1.1));
       let cfg;
       if (tuneCache.key === tuneKey && tuneCache.cfg) cfg = tuneCache.cfg;
-      else { cfg = tuneConfig(A); tuneCache = { key: tuneKey, cfg }; }
+      else { cfg = tuneConfig(A); tuneCache = { key: tuneKey, cfg }; modelCache = { key: null, model: null }; }
       const M = kernelMemory(A, cfg.alpha, cfg.omega);
+      let model;
+      if (modelCache.key === tuneKey && modelCache.model) model = modelCache.model;
+      else { model = buildModel(A, M, cfg); modelCache = { key: tuneKey, model }; }
+      const fitted = model.fitted;
 
-      // 2. Honest test on the last 30%, with coefficients fitted only before it
+      // ---- Honest test on the last 30%: refit on [0, 70%) with the chosen structure
       let test = null;
-      if (n >= UCF.MIN_LEARN) {
-        const cut = Math.floor(n * 0.7);
-        const pFull = fitCoefs(A, M, 0, cut, true);
-        const pNoMirror = fitCoefs(A, M, 0, cut, false);
-        if (pFull && pNoMirror) {
-          const sFull = scoreCoefs(A, M, pFull, cut, n);
-          const sNoMirror = scoreCoefs(A, M, pNoMirror, cut, n);
-          const sNaive = scoreCoefs(A, M, null, cut, n);
-          const sigTrain = scoreCoefs(A, M, pFull, 0, cut).q68;
-          // Cone coverage: share of unseen misses inside ±σ (a calibrated cone ≈ 68%)
-          let inside = 0, cnt = 0;
-          for (let i = Math.max(1, cut); i < n - 1; i++) {
-            for (let k = 0; k < A.N; k++) {
-              const e = A.X[k][i + 1] - freshForecast(pFull, termsAt(A, M, k, i));
-              if (Math.abs(e) <= sigTrain) inside++;
-              cnt++;
-            }
+      if (fitted) {
+        const cut = model.c2, from = model.off;
+        const pTrain = fitCoefs(A, M, from, cut, true) || model.prior;
+        const pTrainNoMir = fitCoefs(A, M, from, cut, false) || { ...model.prior, mu: 0 };
+        let sFull = 0, sNoMir = 0, sOwnOnly = 0, sNaive = 0, cnt = 0;
+        const mirrorByVar = {};
+        let inside = 0, insideCnt = 0;
+        const absTrain = [];
+        for (let k = 0; k < N; k++) {
+          const own = fitOwn(A, M, k, from, cut, model.periods[k], model.mirrors[k], pTrain);
+          const ownNM = fitOwn(A, M, k, from, cut, model.periods[k], false, pTrainNoMir);
+          const ownM = fitOwn(A, M, k, from, cut, model.periods[k], true, pTrain);
+          const lk = fitLinkCoefs(A, M, k, own, model.linkSel[k], from, cut);
+          const lkNM = fitLinkCoefs(A, M, k, ownNM, model.linkSel[k], from, cut);
+          const lkM = fitLinkCoefs(A, M, k, ownM, model.linkSel[k], from, cut);
+          const a = sseVar(A, M, k, cut, n, own, lk);
+          const b = sseVar(A, M, k, cut, n, ownNM, lkNM);
+          const mOn = sseVar(A, M, k, cut, n, ownM, lkM);
+          const o = sseVar(A, M, k, cut, n, own, null);
+          sFull += a.s; sNoMir += b.s; sOwnOnly += o.s; cnt += a.cnt;
+          // Per-variable mirror test on unseen data: mirror forced on vs off
+          mirrorByVar[DIM_IDS[k]] = b.s > 0 ? 1 - Math.sqrt(mOn.s / b.s) : 0;
+          for (let i = Math.max(3, cut); i < n - 1; i++) sNaive += (A.X[k][i + 1] - A.X[k][i]) ** 2;
+          // cone size from training misses
+          for (let i = Math.max(3, from); i < cut; i += Math.max(1, Math.floor((cut - from) * N / 40000))) {
+            let p = A.X[k][i] + ownPred(A, M, k, i, own);
+            lk.forEach(L => { p += L.b * (A.X[L.m][i - L.lag] - M[L.m][i - L.lag]); });
+            absTrain.push(Math.abs(A.X[k][i + 1] - clamp05(p)));
           }
-          if (sFull.n) {
-            test = {
-              steps: n - 1 - cut,
-              rmseModel: sFull.rmse,
-              rmseNoMirror: sNoMirror.rmse,
-              rmseNaive: sNaive.rmse,
-              skill: sNaive.rmse > 0 ? 1 - sFull.rmse / sNaive.rmse : 0,
-              mirrorGain: sNoMirror.rmse > 0 ? 1 - sFull.rmse / sNoMirror.rmse : 0,
-              coverage: cnt ? inside / cnt : null
-            };
+        }
+        absTrain.sort((x, y) => x - y);
+        const q68 = absTrain[Math.floor(absTrain.length * 0.68)] || 0;
+        // Coverage: recount with the training cone size now that it's known
+        inside = 0; insideCnt = 0;
+        for (let k = 0; k < N; k++) {
+          const own = fitOwn(A, M, k, from, cut, model.periods[k], model.mirrors[k], pTrain);
+          const lk = fitLinkCoefs(A, M, k, own, model.linkSel[k], from, cut);
+          for (let i = Math.max(3, cut); i < n - 1; i++) {
+            let p = A.X[k][i] + ownPred(A, M, k, i, own);
+            lk.forEach(L => { p += L.b * (A.X[L.m][i - L.lag] - M[L.m][i - L.lag]); });
+            insideCnt++;
+            if (Math.abs(A.X[k][i + 1] - clamp05(p)) <= q68) inside++;
           }
+        }
+        if (cnt) {
+          const rm = (s) => Math.sqrt(s / cnt);
+          test = {
+            steps: n - 1 - Math.max(3, cut),
+            rmseModel: rm(sFull), rmseNoMirror: rm(sNoMir), rmseOwnOnly: rm(sOwnOnly), rmseNaive: rm(sNaive),
+            skill: sNaive > 0 ? 1 - Math.sqrt(sFull / sNaive) : 0,
+            mirrorGain: sNoMir > 0 ? 1 - Math.sqrt(sFull / sNoMir) : 0,
+            linkGain: sOwnOnly > 0 ? 1 - Math.sqrt(sFull / sOwnOnly) : 0,
+            mirrorByVar,
+            coverage: insideCnt ? inside / insideCnt : null
+          };
         }
       }
 
-      // 3. Final coefficients from all the history
-      let coefs = n >= UCF.MIN_LEARN ? fitCoefs(A, M, 0, n, true) : null;
-      const learnedCoefs = !!coefs;
-      if (!coefs) coefs = { lam: UCF.DEFAULT.lam, v: UCF.DEFAULT.v, mu: UCF.DEFAULT.mu };
+      // ---- Final coefficients from all the history
+      const prior = model.prior;
+      const own = [], links = [];
+      for (let k = 0; k < N; k++) {
+        const c = fitted ? fitOwn(A, M, k, 0, n, model.periods[k], model.mirrors[k], prior) : { ...prior, seas: 0, P: 0 };
+        own.push(c);
+        links.push(fitted ? fitLinkCoefs(A, M, k, c, model.linkSel[k], 0, n) : []);
+      }
       let sigma0 = UCF.DEFAULT.sigma;
-      if (learnedCoefs) {
-        const q = scoreCoefs(A, M, coefs, 0, n).q68;
+      if (fitted) {
+        const abs = [];
+        const stride = Math.max(1, Math.floor(n * N / 60000));
+        for (let k = 0; k < N; k++) {
+          for (let i = 3; i < n - 1; i += stride) {
+            let p = A.X[k][i] + ownPred(A, M, k, i, own[k]);
+            links[k].forEach(L => { p += L.b * (A.X[L.m][i - L.lag] - M[L.m][i - L.lag]); });
+            abs.push(Math.abs(A.X[k][i + 1] - clamp05(p)));
+          }
+        }
+        abs.sort((x, y) => x - y);
+        const q = abs[Math.floor(abs.length * 0.68)];
         if (Number.isFinite(q)) sigma0 = Math.max(0.05, q);
       }
 
-      // 4. Assimilation loop (S, κₙ, cone, unity, Γ, fusion) with the learned step
+      const stepPred = (k, i) => {
+        let p = A.X[k][i] + ownPred(A, M, k, i, own[k]);
+        links[k].forEach(L => {
+          const j = i - L.lag;
+          if (j >= 0) p += L.b * (A.X[L.m][j] - M[L.m][j]);
+        });
+        return clamp05(p);
+      };
+
+      // ---- Assimilation loop (S, κₙ, cone, unity, Γ, fusion) with the learned step
       let cone = 1;
       let sEma = null;
       let psiC = 0.5, psiCPrev = 0.5;
@@ -4588,7 +5112,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
             Sd[id] = Math.exp(-(e * e) / (2 * sigma * sigma));
             sum += Sd[id];
           });
-          const S = sum / DIM_IDS.length;
+          const S = sum / N;
           cone = Math.min(UCF.CONE_MAX, cone * (1 + UCF.C_SENS * (1 - S)));
           cone = 1 + (cone - 1) * UCF.CONE_RELAX;
           DIM_IDS.forEach(id => { kappa[id] += UCF.KAPPA_RATE * (Sd[id] - kappa[id]); });
@@ -4602,7 +5126,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         }
 
         const fresh = {};
-        DIM_IDS.forEach((id, k) => { fresh[id] = freshForecast(coefs, termsAt(A, M, k, i)); });
+        DIM_IDS.forEach((id, k) => { fresh[id] = stepPred(k, i); });
         if (pred && lastS != null) {
           alpha = Math.exp(-UCF.FUSION_BETA * dtc) * lastS;
           const next = {};
@@ -4613,52 +5137,91 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         }
       }
 
-      // 5. Summary of the last step
+      // ---- Summary of the last step
       const iL = n - 1;
-      const memory = {}, memoryPrev = {}, drift = {}, contrib = {};
+      const memory = {}, memoryPrev = {}, drift = {}, contrib = {}, perVar = {}, rhythms = {};
+      const typicalGap = (() => {
+        const g = Array.from(A.dt.slice(1)).sort((a, b) => a - b);
+        return g[Math.floor(g.length / 2)] || 1;
+      })();
       DIM_IDS.forEach((id, k) => {
         const t = termsAt(A, M, k, iL);
+        const c = own[k];
         memory[id] = M[k][iL];
         memoryPrev[id] = iL > 0 ? M[k][iL - 1] : M[k][iL];
         drift[id] = t.drift;
-        contrib[id] = { lam: coefs.lam * t.pull, v: coefs.v * t.drift, mu: coefs.mu * t.asym };
+        let lk = 0;
+        links[k].forEach(L => { const j = iL - L.lag; if (j >= 0) lk += L.b * (A.X[L.m][j] - M[L.m][j]); });
+        contrib[id] = { lam: c.lam * t.pull, v: c.v * t.drift, mu: c.mu * t.asym, links: lk };
+        perVar[id] = { lam: c.lam, v: c.v, mu: c.mu, c0: c.c0 || 0, seas: c.seas, P: c.P, mirror: fitted ? model.mirrors[k] : null };
+        if (c.P) rhythms[id] = { steps: c.P, units: c.P * typicalGap };
       });
-      const meanAbs = DIM_IDS.reduce((s, id, k) => s + Math.abs(A.X[k][iL] - memory[id]), 0) / DIM_IDS.length;
-      const vA = Math.sqrt(DIM_IDS.reduce((s, id) => s + drift[id] * drift[id], 0) / DIM_IDS.length);
-      const recent = errors.slice(-DIM_IDS.length * 14);
+
+      // Relationships for display: strength = share of the target's own unexplained
+      // movement the link accounts for (held-out), direction = sign of the coupling
+      const sd = (arr) => {
+        let m = 0; for (let i = 0; i < arr.length; i++) m += arr[i]; m /= arr.length;
+        let s = 0; for (let i = 0; i < arr.length; i++) s += (arr[i] - m) ** 2;
+        return Math.sqrt(s / Math.max(1, arr.length));
+      };
+      const linkList = [];
+      if (fitted) {
+        const devSd = A.X.map((x, m) => { const d = new Float64Array(n); for (let i = 0; i < n; i++) d[i] = x[i] - M[m][i]; return sd(d); });
+        const chgSd = A.X.map(x => { const d = new Float64Array(Math.max(1, n - 1)); for (let i = 1; i < n; i++) d[i - 1] = x[i] - x[i - 1]; return sd(d); });
+        links.forEach((lk, k) => lk.forEach(L => {
+          linkList.push({
+            from: DIM_IDS[L.m], to: DIM_IDS[k], steps: L.lag + 1, b: L.b, gain: L.gain,
+            std: chgSd[k] > 0 ? (L.b * devSd[L.m]) / chgSd[k] : 0
+          });
+        }));
+        // Keep only the notable ones for display (weak links still help the forecast)
+        for (let i = linkList.length - 1; i >= 0; i--) {
+          if (linkList[i].gain < LINKS.SHOW_GAIN || Math.abs(linkList[i].std) < LINKS.SHOW_STD) linkList.splice(i, 1);
+        }
+        linkList.sort((a, b) => b.gain - a.gain);
+      }
+      const linkedPair = new Set(linkList.flatMap(l => [l.from + ">" + l.to, l.to + ">" + l.from]));
+      const assoc = fitted
+        ? findAssociations(A).map(x => ({ a: DIM_IDS[x.a], b: DIM_IDS[x.b], r: x.r }))
+            .filter(x => !linkedPair.has(x.a + ">" + x.b))
+        : [];
+      const events = fitted && !isClassic()
+        ? findEvents(series, A, M).map(e => ({ label: e.label, count: e.count, effects: e.effects.map(f => ({ id: DIM_IDS[f.n], es: f.es })) }))
+        : [];
+
+      const meanAbs = DIM_IDS.reduce((s, id, k) => s + Math.abs(A.X[k][iL] - memory[id]), 0) / N;
+      const vA = Math.sqrt(DIM_IDS.reduce((s, id) => s + drift[id] * drift[id], 0) / N);
+      const recent = errors.slice(-N * 14);
       const eta = recent.length ? Math.sqrt(recent.reduce((s, e) => s + e * e, 0) / recent.length) : 0;
-      const kappaMean = DIM_IDS.reduce((s, id) => s + kappa[id], 0) / DIM_IDS.length;
+      const kappaMean = DIM_IDS.reduce((s, id) => s + kappa[id], 0) / N;
       const halfLife = Math.log(2) / cfg.alpha;
 
       const result = {
         ready: n >= UCF.MIN_DAYS && sHistory.length >= 2,
         days: n,
         needed: Math.max(0, UCF.MIN_DAYS - n),
-        kappa,
-        kappaMean,
-        cone,
+        kappa, kappaMean, cone,
         sigma: sigma0 * cone,
-        S: lastS,
-        Sd: lastSd,
+        S: lastS, Sd: lastSd,
         psi: sEma == null ? 0.5 : sEma,
         psiC: sEma == null ? 0.5 : 1 - sEma,
-        Gamma,
-        alpha,
+        Gamma, alpha,
         gammaMem: Math.max(0, Math.min(1, 1 - meanAbs / 2)),
-        vA,
-        drift,
-        memory,
-        memoryPrev,
-        eta,
+        vA, drift, memory, memoryPrev, eta,
         forecast: pred,
         sHistory,
         learned: {
-          fitted: learnedCoefs,
-          lam: coefs.lam, v: coefs.v, mu: coefs.mu,
+          fitted,
+          lam: prior.lam, v: prior.v, mu: prior.mu,   // board-wide values
+          perVar,
           sigma: sigma0,
           kAlpha: cfg.alpha, kOmega: cfg.omega, halfLife,
           period: cfg.period,
           rhythmUnits: cfg.omega > 0 ? (2 * Math.PI) / cfg.omega : null,
+          rhythms,
+          links: linkList,
+          assoc,
+          events,
           contrib,
           test
         }
@@ -4666,6 +5229,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       ucfCache = { key: cacheKey, result };
       return result;
     }
+
 
     // ---- Display of the adaptive loop -------------------------------------
     let ucfBuilt = null; // which board the κ grid was built for
@@ -4708,21 +5272,49 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         return `Mirror test: needs ${UCF.MIN_LEARN} ${unitWord(2)} of history (the last 30% is held back as an unseen test).`;
       }
       const t = L.test;
-      const pct = Math.abs(t.mirrorGain * 100);
-      const verdict = t.mirrorGain > 0.005
-        ? `the mirror term improved forecasts by ${pct.toFixed(1)}%`
+      const pv = L.perVar || {};
+      const kept = DIM_IDS.filter(id => pv[id] && pv[id].mirror).map(labelOf);
+      const by = t.mirrorByVar || {};
+      const fmt = (id) => `${labelOf(id)} (${by[id] > 0 ? "+" : "−"}${Math.abs(by[id] * 100).toFixed(1)}%)`;
+      const helped = DIM_IDS.filter(id => by[id] > 0.005).sort((a, b) => by[b] - by[a]);
+      const hurt = DIM_IDS.filter(id => by[id] < -0.005).sort((a, b) => by[a] - by[b]);
+      const overall = t.mirrorGain > 0.005
+        ? `improves the overall forecast by ${(t.mirrorGain * 100).toFixed(1)}%`
         : t.mirrorGain < -0.005
-          ? `the mirror term made forecasts ${pct.toFixed(1)}% worse`
-          : "the mirror term made no measurable difference";
-      return `Mirror test on ${t.steps} unseen ${unitWord(t.steps)}: ${verdict} ` +
-        `(error ${t.rmseModel.toFixed(3)} with it vs ${t.rmseNoMirror.toFixed(3)} without; "no change" guess ${t.rmseNaive.toFixed(3)}).`;
+          ? `makes the overall forecast ${(-t.mirrorGain * 100).toFixed(1)}% worse`
+          : "makes no measurable overall difference";
+      return `On ${t.steps} unseen ${unitWord(t.steps)}: ` +
+        (kept.length ? `the mirror term was kept for ${kept.join(", ")} and ${overall}.` : "the mirror term wasn't kept for any variable.") +
+        (helped.length ? ` Tested on each variable, it helped ${helped.slice(0, 4).map(fmt).join(", ")}` : " Tested on each variable, it helped none") +
+        (hurt.length ? `; it hurt ${hurt.slice(0, 3).map(fmt).join(", ")}.` : ".");
     }
 
     function kernelText(L) {
       if (!L) return "";
-      const rhythm = L.rhythmUnits ? `rhythm every ${spanText(L.rhythmUnits)}` : "no repeating rhythm found";
+      const rh = Object.keys(L.rhythms || {});
+      const rhythm = rh.length
+        ? `rhythms in ${rh.slice(0, 3).map(id => `${labelOf(id)} (every ${spanText(L.rhythms[id].units)})`).join(", ")}${rh.length > 3 ? ` +${rh.length - 3}` : ""}`
+        : (L.rhythmUnits ? `shared rhythm every ${spanText(L.rhythmUnits)}` : "no repeating rhythm found");
       return `K(Δt): memory half-life ${spanText(L.halfLife)}, ${rhythm}` +
         (L.fitted ? "" : ` · starting values until ${UCF.MIN_LEARN} ${unitWord(2)} of history`);
+    }
+
+    function relationsSummary(u) {
+      const L = u && u.learned;
+      if (!L || !L.fitted || u.days < LINKS.MIN_STEPS) {
+        return `Appear after ${LINKS.MIN_STEPS} ${unitWord(2)} of history.`;
+      }
+      if (!L.links.length && !L.assoc.length) return "No reliable connections between variables found yet.";
+      const bits = L.links.slice(0, 2).map(l =>
+        `${l.b > 0 ? "higher" : "lower"} ${labelOf(l.from)} tends to come before ${labelOf(l.to)} rising (${l.steps} ${l.steps === 1 ? "step" : "steps"} later)`);
+      if (!bits.length && L.assoc.length) {
+        const a = L.assoc[0];
+        bits.push(`${labelOf(a.a)} and ${labelOf(a.b)} move ${a.r > 0 ? "together" : "in opposite directions"}`);
+      }
+      const more = L.links.length + L.assoc.length - bits.length;
+      let t = bits.join("; ");
+      t = t.charAt(0).toUpperCase() + t.slice(1);
+      return t + (more > 0 ? `. ${more} more in Learned relationships.` : ".");
     }
 
     function fmtSigned(v, digits) {
@@ -4797,10 +5389,12 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         setText("lrnD", Math.round((L.sigma / 5) * 100) + "%");
         setText("lrnSkill", L.test ? (L.test.skill >= 0 ? "+" : "−") + Math.abs(Math.round(L.test.skill * 100)) + "%" : "—");
         setText("lrnCover", L.test && L.test.coverage != null ? Math.round(L.test.coverage * 100) + "%" : "—");
+        setText("lrnLinks", L.test && L.test.linkGain != null
+          ? `${L.links.length} · ${L.test.linkGain >= 0 ? "+" : "−"}${Math.abs(L.test.linkGain * 100).toFixed(1)}%` : "—");
         setText("mirrorTest", mirrorTestText(L));
         setText("kernelLine", kernelText(L));
       } else {
-        ["lrnLam", "lrnV", "lrnMu", "lrnD", "lrnSkill", "lrnCover"].forEach(id => setText(id, "—"));
+        ["lrnLam", "lrnV", "lrnMu", "lrnD", "lrnSkill", "lrnCover", "lrnLinks"].forEach(id => setText(id, "—"));
         setText("mirrorTest", "");
         setText("kernelLine", "");
       }
@@ -4818,7 +5412,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         const opNeg = (c, d) => `${c >= 0 ? "−" : "+"} ${Math.abs(c).toFixed(d)}`;
         paramsEl.textContent =
           `i ∂Ψ/∂t = − ${(L.sigma / 5).toFixed(3)}·${(u.cone ?? 1).toFixed(2)} ∇†∇Ψ ${op(L.lam, 3)}/|z|²·Ψ ${op(L.mu, 3)} Ψ*(t,1/z)` +
-          ` + ${g.toFixed(2)} ∫K(t−τ)Ψ dτ ${opNeg(L.v, 2)}i·v_A·∇Ψ + Σκₙ(${km.toFixed(2)})OₙΨ` +
+          ` + ${g.toFixed(2)} ∫K(t−τ)Ψ dτ ${opNeg(L.v, 2)}i·v_A·∇Ψ + Σκₙ(${km.toFixed(2)})OₙΨ + ΣCₙₘ[${L.links.length} links]` +
           ` − i(${fmtSigned(G, 3)})Ψ + η(${eta.toFixed(2)})`;
       } else if (paramsEl && params) {
         const { D, lambda, mu } = params;
@@ -5186,10 +5780,12 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
     function encodeEntries(list) {
       const ids = DIM_IDS.slice();
-      return JSON.stringify({
+      const out = {
         ids,
         rows: list.map(p => [p.t, ...ids.map(id => (p.state[id] ?? null))])
-      });
+      };
+      if (list.some(p => p.note)) out.notes = list.map(p => p.note || "");
+      return JSON.stringify(out);
     }
 
     function decodeEntries(raw) {
@@ -5201,7 +5797,9 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       parsed.ids.forEach((id, i) => { col[id] = i + 1; });
       const out = [];
       let prev = null;
-      for (const row of parsed.rows) {
+      const notes = Array.isArray(parsed.notes) ? parsed.notes : null;
+      for (let ri = 0; ri < parsed.rows.length; ri++) {
+        const row = parsed.rows[ri];
         if (!Array.isArray(row)) continue;
         const t = Number(row[0]);
         if (!Number.isFinite(t)) continue;
@@ -5211,7 +5809,9 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           // A new slider with no past data carries the previous value forward
           state[id] = v == null ? (prev ? prev[id] : defaultVal(id)) : clampVal(id, v);
         });
-        out.push({ t, state });
+        const entry = { t, state };
+        if (notes && notes[ri]) entry.note = String(notes[ri]).slice(0, 60);
+        out.push(entry);
         prev = state;
       }
       out.sort((a, b) => a.t - b.t);
@@ -5324,7 +5924,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         const x5 = toUnit5(id, state[id]);
         const M = u.memory && u.memory[id] != null ? u.memory[id] : x5;
         const dr = u.drift && u.drift[id] != null ? u.drift[id] : 0;
-        const c = { lam: lambda * (M - x5), v: v * dr, mu: mu * mirrorAsym(x5, M) };
+        const c = { lam: lambda * (M - x5), v: v * dr, mu: mu * mirrorAsym(x5, M, mirrorShift(id)) };
         contrib[id] = c;
         tot.lam += Math.abs(c.lam); tot.v += Math.abs(c.v); tot.mu += Math.abs(c.mu);
       });
@@ -5376,21 +5976,24 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       if (!L.fitted) {
         return `Using starting values until there are ${UCF.MIN_LEARN} ${unitWord(2)} of history to learn from.`;
       }
+      // Pull and drift overlap (both compare to the pattern), so the combined
+      // return rate is roughly λ − v
+      const eff = L.lam - L.v;
       const parts = [];
-      if (L.lam > 0.02) parts.push(`values move about ${Math.round(Math.min(1, L.lam) * 100)}% of the way back to their pattern each step`);
-      else if (L.lam < -0.02) parts.push("values tend to keep moving away from their pattern");
+      if (eff > 0.03) parts.push(`values move about ${Math.round(Math.min(1, eff) * 100)}% of the way back toward their pattern each step`);
+      else if (eff < -0.03) parts.push("values tend to keep moving away from their pattern");
       else parts.push("values don't measurably return to their pattern");
-      if (L.v > 0.05) parts.push("recent direction carries forward");
-      else if (L.v < -0.05) parts.push("recent moves tend to reverse");
-      if (L.rhythmUnits) parts.push(`it repeats every ${spanText(L.rhythmUnits)}`);
+      const rh = Object.keys(L.rhythms || {});
+      if (rh.length) parts.push(`${rh.length === 1 ? labelOf(rh[0]) + " repeats" : rh.length + " variables repeat"} on a rhythm`);
       parts.push(`memory half-life ${spanText(L.halfLife)}`);
       let text = parts.join("; ") + ".";
       text = text.charAt(0).toUpperCase() + text.slice(1);
       if (L.test) {
         const sk = Math.round(L.test.skill * 100);
         text += sk > 0
-          ? ` On unseen ${unitWord(2)} it beats a "no change" guess by ${sk}%.`
-          : ` On unseen ${unitWord(2)} it doesn't beat a "no change" guess yet (${sk}%).`;
+          ? ` On unseen ${unitWord(2)} it beats a "no change" guess by ${sk}%`
+          : ` On unseen ${unitWord(2)} it doesn't beat a "no change" guess yet (${sk}%)`;
+        text += L.test.linkGain > 0.005 ? `, and relationships between variables add ${(L.test.linkGain * 100).toFixed(1)}%.` : ".";
       }
       return text;
     }
@@ -5409,6 +6012,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
             <div class="an-row"><span class="an-label">How well it knows this data</span><span id="anKnow"></span></div>
             <div class="an-row"><span class="an-label">What it learned</span><span id="anLearn"></span></div>
             <div class="an-row"><span class="an-label">Mirror test</span><span id="anMirror"></span></div>
+            <div class="an-row"><span class="an-label">Relationships</span><span id="anRel"></span></div>
             <div class="an-row"><span class="an-label">What's moving each one</span><span id="anRoles"></span></div>
           </div>
           <div class="an-metrics">
@@ -5507,6 +6111,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       // What the learned equation says
       setText("anLearn", learnedSummary(u));
       setText("anMirror", mirrorTestText(u.learned));
+      setText("anRel", relationsSummary(u));
 
       // Which term is moving each variable right now (also shown on each slider)
       const tagOf = (id) => {
@@ -5576,7 +6181,6 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       toggle("editBoardBtn", !classic);
       toggle("importBtn", !classic);
 
-      setText("fieldBoardTitle", classic ? "Unified Consciousness Field Board" : activeBoard.name);
       setText("footerNote", classic
         ? "Move the sliders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field."
         : `Set the sliders, then Log entry. The ${DIM_IDS.length}-variable state vector drives (D, λ, μ), and the adaptive loop learns from every entry. ` +
@@ -5918,7 +6522,15 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         (col.nums < col.filled || TIME_HEADER.test(col.header))) || null;
 
       const numeric = cols.filter(col => col !== timeCol && col.filled && col.nums / col.filled >= 0.9);
-      const skipped = cols.filter(col => col !== timeCol && !numeric.includes(col) && col.filled);
+      let skipped = cols.filter(col => col !== timeCol && !numeric.includes(col) && col.filled);
+      // A text column with repeated labels ("Gig night", "Release") becomes event notes
+      let noteCol = null;
+      skipped.forEach(col => {
+        const vals = new Set();
+        data.forEach(r => { const v = String(r[col.index] ?? "").trim(); if (v) vals.add(v); });
+        if (vals.size >= 1 && vals.size <= 40 && vals.size < col.filled && (!noteCol || col.filled > noteCol.filled)) noteCol = col;
+      });
+      skipped = skipped.filter(col => col !== noteCol);
 
       if (!numeric.length) return { error: "Couldn't find any number columns in that data." };
 
@@ -5936,7 +6548,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         data = data.slice(-MAX_IMPORT_ROWS);
       }
 
-      return { headers, data, cols, numeric, skipped, timeCol, truncated, hasHeader };
+      return { headers, data, cols, numeric, skipped, timeCol, noteCol, truncated, hasHeader };
     }
 
     // Pick a Δt unit that makes the typical gap between rows about 1
@@ -6028,6 +6640,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       bits.push(a.timeCol
         ? `time from <b>${escapeHtml(a.timeCol.header)}</b>`
         : "no date column, so each row will be one step");
+      if (a.noteCol) bits.push(`event notes from <b>${escapeHtml(a.noteCol.header)}</b>`);
       let html = "Found " + bits.join(" · ") + ".";
       if (a.skipped.length) {
         html += ` Skipping text column${a.skipped.length === 1 ? "" : "s"}: ${a.skipped.map(c => escapeHtml(c.header)).join(", ")}.`;
@@ -6136,7 +6749,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         nextId: sliders.length + 1,
         timeMode: a.timeCol ? pickTimeUnit(times) : "sequence"
       };
-      const payload = JSON.stringify({ ids, rows });
+      const payloadObj = { ids, rows };
+      if (a.noteCol) payloadObj.notes = a.data.map(r => String(r[a.noteCol.index] ?? "").trim().slice(0, 60));
+      const payload = JSON.stringify(payloadObj);
       if (!safeSet(entriesKey(board), payload)) {
         document.getElementById("importError").textContent =
           "That's more data than this browser can store. Try fewer rows or columns.";
@@ -6574,18 +7189,17 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     }
 
     // =========================================================================
-    //  TARGET CALCULATOR
-    //  Enter the configuration you want; the learned equation works out:
-    //   • what to set each variable to NOW so the next entry lands on target
-    //     (it solves the forecast step backwards, pull + drift + mirror included)
-    //   • whether it gets there on its own (the forecast run forward)
-    //   • how hard it is to hold there (the pattern's pull against it)
-    //  Classic also gets "biggest levers": the single moves that change
-    //  coherence and tension the most.
-    //  Until the relationships layer exists, each variable is solved on its own.
+    //  TARGET (descriptive)
+    //  Nothing here tells you what to set. For each variable you'd like to see
+    //  at a target, it describes what the learned history shows:
+    //   • where it's heading on its own course
+    //   • what tends to come before it rising or falling (learned relationships),
+    //     and roughly how much each one matters compared with the others
+    //   • what moves together with it, and which events coincide with it
+    //  These are associations in the data, checked on entries the model never
+    //  saw. They can point toward causes but can't prove them.
     // =========================================================================
     let targets = {};          // { id: value } for the active board
-    let previewUndo = null;    // slider values before "Preview" (custom boards)
 
     function targetKey() { return "sbTarget_" + activeBoard.id; }
 
@@ -6599,7 +7213,6 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           });
         }
       } catch { targets = {}; }
-      previewUndo = null;
     }
 
     function saveTargets() {
@@ -6608,34 +7221,18 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
 
     const hasTargets = () => Object.keys(targets).length > 0;
 
-    // ---- Equation helpers ---------------------------------------------------
-    function stepCoefs(u) {
-      const L = u && u.learned;
-      return L ? { lam: L.lam, v: L.v, mu: L.mu } : { lam: UCF.DEFAULT.lam, v: UCF.DEFAULT.v, mu: UCF.DEFAULT.mu };
-    }
-
-    // One forecast step for one variable (0–5 scale), given its memory now and before
+    // One step of a variable's own learned course (0–5 scale)
     function stepOnce(c, x, M, Mprev) {
-      return freshForecast(c, { x, pull: M - x, drift: x - Mprev, asym: mirrorAsym(x, M) });
+      return freshForecast(c, { x, pull: M - x, drift: x - Mprev, asym: mirrorAsym(x, M, c.shift ?? 1) });
     }
 
-    // Solve the step backwards: which value now lands closest to target next entry?
-    function solveLanding(c, t5, M, Mprev) {
-      let best = 0, bestErr = Infinity;
-      for (let i = 0; i <= 500; i++) {
-        const x = (i / 500) * 5;
-        const err = Math.abs(stepOnce(c, x, M, Mprev) - t5);
-        if (err < bestErr - 1e-9 || (Math.abs(err - bestErr) < 1e-9 && Math.abs(x - t5) < Math.abs(best - t5))) {
-          best = x; bestErr = err;
-        }
-      }
-      return { x5: best, miss: bestErr };
-    }
-
-    // Run the forecast forward with no input: where does it go on its own?
-    function naturalPath(u, c, id, x5, steps) {
+    // Its own course, run forward with nothing else changing
+    function naturalPath(u, id, x5, steps) {
       const L = u.learned;
-      const w = 1 - Math.exp(-(L ? L.kAlpha : UCF.DEFAULT.alpha)); // memory update per step
+      const pv = L && L.perVar && L.perVar[id];
+      const c = pv ? { lam: pv.lam, v: pv.v, mu: pv.mu, c0: pv.c0 || 0, shift: mirrorShift(id) }
+                   : { lam: UCF.DEFAULT.lam, v: UCF.DEFAULT.v, mu: 0, shift: mirrorShift(id) };
+      const w = 1 - Math.exp(-(L ? L.kAlpha : UCF.DEFAULT.alpha));
       let M = u.memory && u.memory[id] != null ? u.memory[id] : x5;
       let Mprev = u.memoryPrev && u.memoryPrev[id] != null ? u.memoryPrev[id] : M;
       let x = x5;
@@ -6650,10 +7247,51 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       return path;
     }
 
-    // ---- The plan -----------------------------------------------------------
+    const stepWord = (n) => (isClassic() ? (n === 1 ? "check-in" : "check-ins") : (n === 1 ? "step" : "steps"));
+    const strengthWord = (gain) => (gain >= 0.4 ? "strong" : gain >= 0.15 ? "moderate" : "mild");
+
+    // What the learned history says about one variable
+    function insightsFor(u, id) {
+      const L = u && u.learned;
+      const out = { rises: [], falls: [], together: [], events: [] };
+      if (!L) return out;
+      (L.links || []).filter(l => l.to === id).forEach(l => {
+        // l.b > 0: the source sitting ABOVE its pattern comes before this rising
+        const item = { from: l.from, steps: l.steps, gain: l.gain, std: Math.abs(l.std), higher: l.b > 0 };
+        out.rises.push(item);
+        out.falls.push({ ...item, higher: !item.higher });
+      });
+      // What this variable itself tends to lead (useful context: moving it moves these)
+      out.leads = (L.links || []).filter(l => l.from === id).map(l => ({ to: l.to, steps: l.steps, gain: l.gain, same: l.b > 0 }));
+      (L.assoc || []).forEach(a => {
+        if (a.a === id || a.b === id) out.together.push({ other: a.a === id ? a.b : a.a, r: a.r });
+      });
+      (L.events || []).forEach(e => e.effects.forEach(f => {
+        if (f.id === id) out.events.push({ label: e.label, es: f.es, count: e.count });
+      }));
+      out.rises.sort((a, b) => b.gain - a.gain);
+      out.falls.sort((a, b) => b.gain - a.gain);
+      return out;
+    }
+
+    function influenceText(list) {
+      return list.slice(0, 3).map(x =>
+        `${x.higher ? "higher" : "lower"} ${escapeHtml(labelOf(x.from))} ` +
+        `<span class="tp-dim">(${x.steps} ${stepWord(x.steps)} later, ${strengthWord(x.gain)})</span>`).join(", ");
+    }
+
+    // "A matters about 2× as much as B" for the top two influences
+    function importanceText(list) {
+      if (list.length < 2) return "";
+      const [a, b] = list;
+      if (!(b.std > 0)) return "";
+      const ratio = a.std / b.std;
+      if (ratio < 1.4) return ` ${escapeHtml(labelOf(a.from))} and ${escapeHtml(labelOf(b.from))} matter about equally.`;
+      return ` ${escapeHtml(labelOf(a.from))} matters about ${ratio >= 3 ? Math.round(ratio) : ratio.toFixed(1)}× as much as ${escapeHtml(labelOf(b.from))}.`;
+    }
+
     function planTargets() {
       const u = runUCF();
-      const c = stepCoefs(u);
       const raw = rawState || {};
       const TOL = 0.1; // within 2% of the range counts as "on target"
       const rows = [];
@@ -6663,130 +7301,149 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const tgt = targets[id];
         const x5 = toUnit5(id, cur), t5 = toUnit5(id, tgt);
         const M = u.memory && u.memory[id] != null ? u.memory[id] : x5;
-        const Mprev = u.memoryPrev && u.memoryPrev[id] != null ? u.memoryPrev[id] : M;
-        const gap5 = t5 - x5;
-        const on = Math.abs(gap5) <= TOL;
-        const land = solveLanding(c, t5, M, Mprev);
-        const path = naturalPath(u, c, id, x5, 60);
+        const path = naturalPath(u, id, x5, 60);
         let reachIn = null;
         for (let k = 0; k < path.length; k++) {
           if (Math.abs(path[k] - t5) <= TOL) { reachIn = k + 1; break; }
         }
         rows.push({
-          id, cur, tgt, gap5, on,
-          landRaw: clampVal(id, fromUnit5(id, land.x5)),
-          landMiss: land.miss,
+          id, cur, tgt,
+          gap5: t5 - x5,
+          on: Math.abs(t5 - x5) <= TOL,
           reachIn,
           settle: clampVal(id, fromUnit5(id, path[path.length - 1])),
-          holdPull: Math.abs(c.lam * (M - t5)) / 5,      // share of range per step
-          pattern: clampVal(id, fromUnit5(id, M))
+          pattern: clampVal(id, fromUnit5(id, M)),
+          awayFromPattern: Math.abs(t5 - M) > 0.25
         });
       });
       rows.sort((a, b) => Math.abs(b.gap5) - Math.abs(a.gap5));
       return { rows, u };
     }
 
-    // Classic (and custom boards with better/worse sliders): single biggest levers
-    function biggestLevers() {
+    // Classic: which areas the hand-tuned coherence/tension readings respond to most
+    function sensitivity() {
       const raw = rawState;
-      if (!raw) return null;
-      const judgedCustom = !isClassic() && DIM_IDS.some(id => DIM_MAP[id].dir !== 0);
-      if (!isClassic() && !judgedCustom) return null;
-      const calc = (st) => (isClassic() ? computeClassicParameters(st, st) : computeGenericParameters(st));
-      const base = calc(raw);
-      const moves = [];
+      if (!raw || !isClassic()) return null;
+      const base = computeClassicParameters(raw, raw);
+      const coh = [], ten = [];
       DIM_IDS.forEach(id => {
-        const d = DIM_MAP[id];
+        let dc = 0, dt = 0;
         [1, -1].forEach(sign => {
-          const nv = clampVal(id, raw[id] + sign * d.step * (isClassic() ? 1 : Math.max(1, Math.round((d.max - d.min) / d.step / 5))));
+          const nv = clampVal(id, raw[id] + sign);
           if (nv === raw[id]) return;
-          const p = calc({ ...raw, [id]: nv });
-          moves.push({ id, nv, dCoh: p.coherencePercent - base.coherencePercent, dTen: p.tensionScale - base.tensionScale });
+          const p = computeClassicParameters({ ...raw, [id]: nv }, { ...raw, [id]: nv });
+          dc = Math.max(dc, Math.abs(p.coherencePercent - base.coherencePercent));
+          dt = Math.max(dt, Math.abs(p.tensionScale - base.tensionScale));
         });
+        coh.push({ id, d: dc });
+        ten.push({ id, d: dt });
       });
-      const coh = moves.filter(m => m.dCoh > 0).sort((a, b) => b.dCoh - a.dCoh).slice(0, 2);
-      const ten = moves.filter(m => m.dTen < 0).sort((a, b) => a.dTen - b.dTen).slice(0, 2);
-      return { coh, ten };
+      coh.sort((a, b) => b.d - a.d);
+      ten.sort((a, b) => b.d - a.d);
+      return { coh: coh.slice(0, 3), ten: ten.slice(0, 3) };
     }
 
     function renderTargetPlan() {
       const box = document.getElementById("targetPlan");
+      const section = box ? box.closest(".panel-section") : null;
       if (!box) return;
 
-      // Target markers on the slider cards
       DIM_IDS.forEach(id => setText(id + "-target", targets[id] != null ? "target " + fmtVal(id, targets[id]) : ""));
 
-      const levers = biggestLevers();
-      if (!hasTargets() && !levers) {
-        box.classList.add("hidden-el");
+      const sens = sensitivity();
+      if (!hasTargets() && !sens) {
+        if (section) section.classList.add("hidden-el");
         return;
       }
-      box.classList.remove("hidden-el");
+      if (section) section.classList.remove("hidden-el");
 
       const { rows, u } = hasTargets() ? planTargets() : { rows: [], u: null };
+      const fitted = !!(u && u.learned && u.learned.fitted);
+      const histN = u ? u.days : 0;
       const parts = [];
-      parts.push(`<div class="tp-title">Target plan</div>`);
 
       if (rows.length) {
-        const onCount = rows.filter(r => r.on).length;
-        const selfCount = rows.filter(r => !r.on && r.reachIn).length;
-        const avgGap = Math.round(avgOf(rows.map(r => Math.abs(r.gap5) / 5)) * 100);
-        parts.push(`<div class="tp-summary">${rows.length} of ${DIM_IDS.length} variables have a target · average gap ${avgGap}% of range · ` +
-          `${onCount} on target · ${selfCount} will get there on their own.</div>`);
+        const onRows = rows.filter(r => r.on);
+        const offRows = rows.filter(r => !r.on);
+        const avgGap = Math.round(avgOf(offRows.map(r => Math.abs(r.gap5) / 5)) * 100);
+        parts.push(`<div class="tp-summary">${rows.length} of ${DIM_IDS.length} variables have a target · ` +
+          (offRows.length ? `${offRows.length} away from it, average gap ${avgGap}% of range` : "all on target") + ".</div>");
 
-        const step = isClassic() ? "check-in" : "entry";
-        const steps = isClassic() ? "check-ins" : "entries";
-        rows.slice(0, 10).forEach(r => {
+        offRows.slice(0, 8).forEach(r => {
+          const up = r.gap5 > 0;
           const name = escapeHtml(labelOf(r.id));
-          if (r.on) {
-            parts.push(`<div class="tp-row ok"><b>${name}: on target ✓</b>` +
-              `<span class="tp-detail">${escapeHtml(fmtVal(r.id, r.cur))} vs target ${escapeHtml(fmtVal(r.id, r.tgt))}` +
-              (r.holdPull > 0.005 ? `. Holding it here pushes against a pull of ~${Math.round(r.holdPull * 100)}% of range per ${step}.` : ".") +
-              `</span></div>`);
-            return;
+          const lines = [];
+          lines.push(`<b>${name}: ${escapeHtml(fmtVal(r.id, r.cur))} now, target ${escapeHtml(fmtVal(r.id, r.tgt))} (${up ? "up" : "down"})</b>`);
+
+          if (!fitted) {
+            lines.push(`<span class="tp-detail">Gap: ${escapeHtml(fmtVal(r.id, Math.abs(r.tgt - r.cur)))} ${up ? "up" : "down"}.` +
+              (histN >= 3 ? ` Its recent pattern sits at ${escapeHtml(fmtVal(r.id, r.pattern))}.` : "") + `</span>`);
+          } else {
+            const ins = insightsFor(u, r.id);
+            const toward = up ? ins.rises : ins.falls;
+            const against = up ? ins.falls : ins.rises;
+            // Its own course
+            lines.push(`<span class="tp-detail"><i>Its own course:</i> ` +
+              (r.reachIn
+                ? `drifting toward the target, about ${r.reachIn} ${stepWord(r.reachIn)} away at this pace.`
+                : `settles near ${escapeHtml(fmtVal(r.id, r.settle))}, ${up ? "below" : "above"} the target.`) +
+              (r.awayFromPattern ? ` The target sits ${toUnit5(r.id, r.tgt) > toUnit5(r.id, r.pattern) ? "above" : "below"} its usual pattern (${escapeHtml(fmtVal(r.id, r.pattern))}), so it tends to drift back unless something else changes.` : "") +
+              `</span>`);
+            // What comes before it moving the way you want
+            if (toward.length) {
+              lines.push(`<span class="tp-detail"><i>Tends to come before it ${up ? "rising" : "falling"}:</i> ${influenceText(toward)}.${importanceText(toward)}</span>`);
+              // Counteracting: things that move the opposite way at the same time, or events that pull it the wrong way
+              const counter = [];
+              ins.together.filter(t => (t.r < 0)).forEach(t => counter.push(`${escapeHtml(labelOf(t.other))} moving ${up ? "up" : "down"} (they move in opposite directions)`));
+              ins.events.filter(e => (up ? e.es < 0 : e.es > 0)).forEach(e => counter.push(`“${escapeHtml(e.label)}” entries (it runs ${e.es > 0 ? "high" : "low"} on those)`));
+              if (counter.length) lines.push(`<span class="tp-detail"><i>Tends to work against it:</i> ${counter.slice(0, 3).join(", ")}.</span>`);
+            } else {
+              lines.push(`<span class="tp-detail"><i>What comes before it:</i> no other variable reliably leads it in this history yet.</span>`);
+            }
+            const sameWay = ins.together.filter(t => t.r > 0);
+            if (sameWay.length) {
+              lines.push(`<span class="tp-detail"><i>Moves together with:</i> ` +
+                sameWay.slice(0, 3).map(t => escapeHtml(labelOf(t.other))).join(", ") + `.</span>`);
+            }
+            if (ins.leads && ins.leads.length) {
+              lines.push(`<span class="tp-detail"><i>When it moves, it tends to carry:</i> ` +
+                ins.leads.slice(0, 3).map(x => `${escapeHtml(labelOf(x.to))} ${x.same ? "the same way" : "the opposite way"} <span class="tp-dim">(${x.steps} ${stepWord(x.steps)} later)</span>`).join(", ") + `.</span>`);
+            }
+            if (ins.events.length) {
+              lines.push(`<span class="tp-detail"><i>Events:</i> ` +
+                ins.events.slice(0, 3).map(e => `runs ${e.es > 0 ? "high" : "low"} on “${escapeHtml(e.label)}” entries`).join(", ") + `.</span>`);
+            }
           }
-          const dir = r.gap5 > 0 ? "up" : "down";
-          const landText = r.landMiss <= 0.1
-            ? `To land on target next ${step}, set it to <b>${escapeHtml(fmtVal(r.id, r.landRaw))}</b> now` +
-              (Math.abs(toUnit5(r.id, r.landRaw) - toUnit5(r.id, r.tgt)) > 0.1
-                ? ` (${toUnit5(r.id, r.landRaw) > toUnit5(r.id, r.tgt) ? "above" : "below"} the target, because the equation moves it back by the next ${step})`
-                : "") + "."
-            : `It can't land on target in one ${step}; the closest it gets is from setting it to <b>${escapeHtml(fmtVal(r.id, r.landRaw))}</b>.`;
-          const ownText = r.reachIn
-            ? `On its own it gets there in about ${r.reachIn} ${r.reachIn === 1 ? step : steps}.`
-            : `On its own it settles near ${escapeHtml(fmtVal(r.id, r.settle))}, short of the target.`;
-          const holdText = r.holdPull > 0.005
-            ? ` Holding it at target pushes against a pull of ~${Math.round(r.holdPull * 100)}% of range per ${step} (its pattern sits at ${escapeHtml(fmtVal(r.id, r.pattern))}).`
-            : "";
-          parts.push(`<div class="tp-row"><b>${name}: ${escapeHtml(fmtVal(r.id, r.cur))} → ${escapeHtml(fmtVal(r.id, r.tgt))} (${dir})</b>` +
-            `<span class="tp-detail">${landText} ${ownText}${holdText}</span></div>`);
+          parts.push(`<div class="tp-row">${lines.join("")}</div>`);
         });
-        if (rows.length > 10) parts.push(`<div class="tp-note">+${rows.length - 10} more with smaller gaps.</div>`);
-        if (u && u.learned && !u.learned.fitted) {
-          parts.push(`<div class="tp-note">Using starting values until there are ${UCF.MIN_LEARN} ${unitWord(2)} of history, so these are rough.</div>`);
+        if (offRows.length > 8) parts.push(`<div class="tp-note">+${offRows.length - 8} more with smaller gaps.</div>`);
+
+        if (onRows.length) {
+          const names = onRows.map(r => escapeHtml(labelOf(r.id)));
+          const drifting = fitted ? onRows.filter(r => r.awayFromPattern).map(r => escapeHtml(labelOf(r.id))) : [];
+          parts.push(`<div class="tp-row ok"><b>On target ✓ (${onRows.length})</b>` +
+            `<span class="tp-detail">${names.slice(0, 12).join(", ")}${names.length > 12 ? ` +${names.length - 12} more` : ""}.` +
+            (drifting.length ? ` ${drifting.slice(0, 4).join(", ")} sit${drifting.length === 1 ? "s" : ""} away from ${drifting.length === 1 ? "its" : "their"} usual pattern and may drift back.` : "") +
+            `</span></div>`);
         }
-        parts.push(`<div class="tp-note">Each variable is solved on its own for now. Once the engine learns relationships between variables, the plan will also find indirect levers.</div>`);
+
+        if (!fitted) {
+          const need = Math.max(1, UCF.MIN_LEARN - histN);
+          parts.push(`<div class="tp-note">Needs ${need} more ${isClassic() ? (need === 1 ? "check-in" : "check-ins") : (need === 1 ? "entry" : "entries")} of history before it can describe how each variable behaves and what tends to move it.</div>`);
+        } else {
+          parts.push(`<div class="tp-note">Learned associations, checked on entries the model never saw. They point toward what may help, not proof of cause.</div>`);
+        }
       } else {
-        parts.push(`<div class="tp-summary">No target set. Tap Target to enter the configuration you want to reach.</div>`);
+        parts.push(`<div class="tp-summary">No target set. Tap Target to enter the configuration you'd like to see.</div>`);
       }
 
-      if (levers && (levers.coh.length || levers.ten.length)) {
-        const mv = (m) => `${escapeHtml(labelOf(m.id))} to ${escapeHtml(fmtVal(m.id, m.nv))}`;
-        const bits = [];
-        if (levers.coh.length) bits.push("raise coherence most: " + levers.coh.map(m => `${mv(m)} (+${m.dCoh}%)`).join(", "));
-        if (levers.ten.length) bits.push("lower tension most: " + levers.ten.map(m => `${mv(m)} (${m.dTen}%)`).join(", "));
-        parts.push(`<div class="tp-row"><b>Biggest single levers</b><span class="tp-detail">${bits.join(" · ")}.</span></div>`);
+      if (sens) {
+        const list = (arr) => arr.filter(x => x.d > 0).map(x => escapeHtml(labelOf(x.id))).join(", ");
+        parts.push(`<div class="tp-row"><b>What the readings respond to most</b><span class="tp-detail">` +
+          `Coherence: ${list(sens.coh)}. Tension: ${list(sens.ten)}.</span></div>`);
       }
 
-      if (rows.length && !isClassic()) {
-        parts.push(`<div class="tp-actions">` +
-          (previewUndo
-            ? `<button type="button" class="btn-secondary" id="tpUndo">Undo preview</button>`
-            : `<button type="button" class="btn-secondary" id="tpPreview">Preview: set sliders to the land-on-target values</button>`) +
-          `<button type="button" class="btn-secondary" id="tpEdit">Edit target</button></div>`);
-      } else if (rows.length) {
-        parts.push(`<div class="tp-actions"><button type="button" class="btn-secondary" id="tpEdit">Edit target</button></div>`);
-      }
+      if (rows.length) parts.push(`<div class="tp-actions"><button type="button" class="btn-secondary" id="tpEdit">Edit target</button></div>`);
 
       const html = parts.join("");
       if (box.dataset.html !== html) {
@@ -6794,29 +7451,83 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         box.dataset.html = html;
         const ed = document.getElementById("tpEdit");
         if (ed) ed.addEventListener("click", openTarget);
-        const pv = document.getElementById("tpPreview");
-        if (pv) pv.addEventListener("click", previewLanding);
-        const un = document.getElementById("tpUndo");
-        if (un) un.addEventListener("click", undoPreview);
       }
     }
 
-    // Custom boards: try the recommended values on the sliders (not logged)
-    function previewLanding() {
-      if (isClassic() || !rawState) return;
-      const { rows } = planTargets();
-      previewUndo = { ...rawState };
-      const next = { ...rawState };
-      rows.forEach(r => { if (!r.on) next[r.id] = r.landRaw; });
-      applyStateToSliders(next);
-      onBoardChange(true);
-    }
-
-    function undoPreview() {
-      if (!previewUndo) return;
-      applyStateToSliders(previewUndo);
-      previewUndo = null;
-      onBoardChange(true);
+    // =========================================================================
+    //  RELATIONSHIPS PANEL: everything the engine learned about how the
+    //  variables connect, in plain language
+    // =========================================================================
+    function renderRelations() {
+      const el = document.getElementById("relationsBody");
+      if (!el) return;
+      const u = runUCF();
+      const L = u && u.learned;
+      const parts = [];
+      const unit = isClassic() ? "check-ins" : "entries";
+      if (!L || !L.fitted || u.days < LINKS.MIN_STEPS) {
+        const need = Math.max(1, LINKS.MIN_STEPS - (u ? u.days : 0));
+        parts.push(`<div class="rel-empty">Relationships appear after ${LINKS.MIN_STEPS} ${unit} of history (${need} more to go). ` +
+          `The engine needs enough history to check each one on data it hasn't seen.</div>`);
+      } else {
+        const t = L.test;
+        if (t && t.linkGain != null) {
+          parts.push(`<div class="rel-summary">On ${t.steps} unseen ${unit}, using these relationships made forecasts ` +
+            `${t.linkGain >= 0 ? `${(t.linkGain * 100).toFixed(1)}% more accurate` : `${(-t.linkGain * 100).toFixed(1)}% less accurate`} than each variable alone.</div>`);
+        }
+        // Leads
+        if (L.links.length) {
+          parts.push(`<div class="ucf-sub">Comes before (leads)</div>`);
+          L.links.slice(0, 14).forEach(l => {
+            const pct = Math.round(Math.min(1, l.gain) * 100);
+            parts.push(`<div class="rel-row"><span class="rel-text">${l.b > 0 ? "Higher" : "Lower"} <b>${escapeHtml(labelOf(l.from))}</b> tends to come before ` +
+              `<b>${escapeHtml(labelOf(l.to))}</b> rising, ${l.steps} ${stepWord(l.steps)} later</span>` +
+              `<span class="rel-bar"><span style="width:${pct}%;background:${l.b > 0 ? "#6effb8" : "#ff8a65"}"></span></span>` +
+              `<span class="rel-val" title="Share of its otherwise-unexplained movement this accounts for, on held-out data">${strengthWord(l.gain)}</span></div>`);
+          });
+        } else {
+          parts.push(`<div class="rel-empty">No variable reliably leads another in this history yet.</div>`);
+        }
+        // Together
+        if (L.assoc.length) {
+          parts.push(`<div class="ucf-sub">Moves together (same step)</div>`);
+          parts.push(`<div class="rel-list">` + L.assoc.slice(0, 8).map(a =>
+            `<b>${escapeHtml(labelOf(a.a))}</b> ${a.r > 0 ? "↔" : "⇄"} <b>${escapeHtml(labelOf(a.b))}</b> ` +
+            `<span class="tp-dim">(${a.r > 0 ? "same direction" : "opposite"}, ${Math.abs(a.r) >= 0.7 ? "strong" : Math.abs(a.r) >= 0.5 ? "moderate" : "mild"})</span>`).join("<br>") + `</div>`);
+        }
+        // Events
+        if (L.events.length) {
+          parts.push(`<div class="ucf-sub">Events</div>`);
+          parts.push(`<div class="rel-list">` + L.events.map(e =>
+            `On “${escapeHtml(e.label)}” <span class="tp-dim">(${e.count}×)</span>: ` +
+            e.effects.map(f => `${escapeHtml(labelOf(f.id))} runs ${f.es > 0 ? "high" : "low"}`).join(", ")).join("<br>") + `</div>`);
+        }
+        // Rhythms
+        const rh = Object.entries(L.rhythms || {});
+        if (rh.length) {
+          parts.push(`<div class="ucf-sub">Rhythms</div>`);
+          parts.push(`<div class="rel-list">` + rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}`).join("<br>") + `</div>`);
+        }
+        // Mirror
+        const mir = Object.entries(L.perVar || {}).filter(([, c]) => c.mirror).map(([id]) => id);
+        parts.push(`<div class="ucf-sub">Mirror (inverse-field) behavior</div>`);
+        parts.push(`<div class="rel-list">${escapeHtml(mirrorTestText(L))}</div>`);
+        // Independent
+        const linked = new Set();
+        L.links.forEach(l => { linked.add(l.from); linked.add(l.to); });
+        L.assoc.forEach(a => { linked.add(a.a); linked.add(a.b); });
+        L.events.forEach(e => e.effects.forEach(f => linked.add(f.id)));
+        const alone = DIM_IDS.filter(id => !linked.has(id) && !mir.includes(id));
+        if (alone.length) {
+          parts.push(`<div class="ucf-sub">No notable connections</div><div class="rel-list">${alone.map(id => escapeHtml(labelOf(id))).join(", ")}</div>`);
+        }
+        parts.push(`<div class="tp-note">Associations in this data, each checked on entries the model never saw. They can point toward causes but can't prove them.</div>`);
+      }
+      const html = parts.join("");
+      if (el.dataset.html !== html) {
+        el.innerHTML = html;
+        el.dataset.html = html;
+      }
     }
 
     // ---- Target editor --------------------------------------------------------
@@ -6881,7 +7592,6 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       }
       targets = next;
       saveTargets();
-      previewUndo = null;
       closeTarget();
       tick();
     }
@@ -6921,10 +7631,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         alert(isClassic() ? "There's no history to export yet." : "There are no entries to export yet. Log an entry or import data first.");
         return;
       }
-      const header = ["Timestamp", ...dimensions.map(d => d.label)];
+      const withNotes = rows.some(p => p.note);
+      const header = ["Timestamp", ...(withNotes ? ["Notes"] : []), ...dimensions.map(d => d.label)];
       const lines = [header.map(csvCell).join(",")];
       rows.forEach(p => {
-        lines.push([new Date(p.t).toISOString(), ...DIM_IDS.map(id => p.state[id] ?? "")].map(csvCell).join(","));
+        lines.push([new Date(p.t).toISOString(), ...(withNotes ? [p.note || ""] : []), ...DIM_IDS.map(id => p.state[id] ?? "")].map(csvCell).join(","));
       });
       const csv = lines.join("\r\n") + "\r\n";
       const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
@@ -6948,12 +7659,13 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     // Default order: what people look at most goes first; the static, technical
     // sections (the field heading, live parameters and full equation) go last.
     const LAYOUT_DEFAULTS = {
-      classic: ["history", "analysis", "vector", "loop", "title", "params", "equation"],
-      custom: ["history", "analysis", "vector", "loop", "title", "params", "equation"]
+      classic: ["history", "analysis", "target", "relations", "vector", "loop", "params", "equation"],
+      custom: ["history", "analysis", "target", "relations", "vector", "loop", "params", "equation"]
     };
     const BLOCK_NAMES = {
-      title: "Board title", vector: "State vector", equation: "Equation", params: "Current parameters",
-      loop: "Adaptive loop", analysis: "Reading", history: "History graph"
+      vector: "State vector", equation: "Equation", params: "Current parameters",
+      loop: "Adaptive loop", analysis: "Reading", history: "History graph",
+      target: "Target", relations: "Learned relationships"
     };
     let layoutBlocks = {};   // id → section element
     let dragState = null;
@@ -6971,8 +7683,31 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       return order;
     }
 
+    function loadCollapsed() {
+      try {
+        const c = JSON.parse(safeGet("sbCollapsed_" + activeBoard.id) || "{}");
+        return c && typeof c === "object" ? c : {};
+      } catch { return {}; }
+    }
+
+    function applyCollapsed() {
+      const col = loadCollapsed();
+      Object.entries(layoutBlocks).forEach(([id, block]) => {
+        const on = !!col[id];
+        block.classList.toggle("collapsed", on);
+        const mn = block.querySelector(":scope > .block-min");
+        if (mn) {
+          mn.textContent = on ? "▸" : "▾";
+          mn.title = on ? `Expand ${BLOCK_NAMES[id]}` : `Minimize ${BLOCK_NAMES[id]}`;
+          mn.setAttribute("aria-label", mn.title);
+          mn.setAttribute("aria-expanded", on ? "false" : "true");
+        }
+      });
+    }
+
     function applyLayout(order) {
       if (!Object.keys(layoutBlocks).length) return;
+      applyCollapsed();
       order = order || currentOrder();
       order.forEach((id, i) => { if (layoutBlocks[id]) layoutBlocks[id].style.order = String(i + 1); });
     }
@@ -7007,13 +7742,14 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         return el ? el.closest(".panel > .panel-section") : null;
       };
       layoutBlocks = {
-        title: find("#fieldBoardTitle"),
         vector: find("#stateGrid"),
         equation: find(".eq-full"),
         params: find("#parameters"),
         loop: find("#ucfStatus"),
         analysis: find("#ai-analysis"),
-        history: find("#historyCanvas")
+        history: find("#historyCanvas"),
+        target: find("#targetPlan"),
+        relations: find("#relationsBody")
       };
       Object.keys(layoutBlocks).forEach(k => { if (!layoutBlocks[k]) delete layoutBlocks[k]; });
 
@@ -7030,6 +7766,19 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         h.title = `Drag to move ${BLOCK_NAMES[id]} (or focus and use ↑ ↓)`;
         h.setAttribute("aria-label", `Move ${BLOCK_NAMES[id]}`);
         block.appendChild(h);
+
+        // Minimize / expand (saved per board)
+        const mn = document.createElement("button");
+        mn.type = "button";
+        mn.className = "block-min";
+        mn.addEventListener("click", () => {
+          const col = loadCollapsed();
+          if (col[id]) delete col[id]; else col[id] = true;
+          safeSet("sbCollapsed_" + activeBoard.id, JSON.stringify(col));
+          applyCollapsed();
+          requestAnimationFrame(() => { resizeCanvas(); renderHistory(); });
+        });
+        block.appendChild(mn);
 
         h.addEventListener("pointerdown", (e) => {
           if (e.button !== undefined && e.button !== 0) return;
@@ -7097,6 +7846,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       if (reset) {
         reset.addEventListener("click", () => {
           try { localStorage.removeItem(layoutKey()); } catch { /* ignore */ }
+          try { localStorage.removeItem("sbCollapsed_" + activeBoard.id); } catch { /* ignore */ }
           applyLayout();
           requestAnimationFrame(() => { resizeCanvas(); renderHistory(); });
         });
