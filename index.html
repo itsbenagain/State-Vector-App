@@ -1295,6 +1295,472 @@
         background: rgba(69, 224, 255, 0.08);
       }
     }
+
+    /* ------------------------------------------------------------------
+       BOARDS: switcher, custom board builder, log entry
+       ------------------------------------------------------------------ */
+    .board-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .board-bar select {
+      background: #11131c;
+      border-radius: 999px;
+      border: 1px solid rgba(170, 202, 255, 0.5);
+      color: #e6f2ff;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      max-width: 100%;
+    }
+
+    .role-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.04em;
+      color: #8fb5ff;
+      margin: -3px 0 5px;
+      text-align: center;
+    }
+
+    .card h3 {
+      overflow-wrap: anywhere;
+    }
+
+    .state-pill .label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-btn {
+      border-color: rgba(110, 255, 184, 0.7);
+      color: #c9ffe6;
+      background: linear-gradient(120deg, #163027, #121c1a);
+    }
+
+    .log-btn.pending {
+      box-shadow: 0 0 0 1px rgba(110, 255, 184, 0.5), 0 0 10px rgba(110, 255, 184, 0.3);
+    }
+
+    .builder-modal {
+      max-width: 840px;
+    }
+
+    .builder-name {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.72rem;
+      color: #c3ceff;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .builder-help {
+      font-size: 0.76rem;
+      color: #9aa2c2;
+      margin-bottom: 6px;
+    }
+
+    .builder-modal input[type="text"],
+    .builder-modal input[type="number"],
+    .builder-modal select {
+      background: #050712;
+      border: 1px solid rgba(170, 202, 255, 0.5);
+      border-radius: 8px;
+      color: #e6f0ff;
+      font-size: 0.8rem;
+      padding: 5px 6px;
+      width: 100%;
+      min-width: 0;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .builder-head,
+    .builder-row {
+      display: grid;
+      grid-template-columns: minmax(0, 2.4fr) 70px 70px 62px minmax(0, 1.5fr) 30px;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .builder-head {
+      font-size: 0.64rem;
+      color: #8f96b5;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 6px 0 4px;
+    }
+
+    .builder-row {
+      margin-bottom: 5px;
+    }
+
+    .row-remove {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 143, 163, 0.45);
+      background: #140a10;
+      color: #ffb3c1;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .builder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: #a6aec8;
+    }
+
+    .btn-secondary.danger {
+      border-color: rgba(255, 143, 163, 0.6);
+      color: #ffc2cd;
+    }
+
+    .import-text {
+      width: 100%;
+      background: #050712;
+      border: 1px solid rgba(170, 202, 255, 0.5);
+      border-radius: 10px;
+      color: #e6f0ff;
+      font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      padding: 8px;
+      resize: vertical;
+      white-space: pre;
+    }
+
+    .file-btn {
+      display: inline-block;
+    }
+
+    .import-summary {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #d3d7ee;
+    }
+
+    .import-plan {
+      margin-top: 8px;
+      background: rgba(69, 224, 255, 0.06);
+      border: 1px solid rgba(69, 224, 255, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      color: #dff7ff;
+    }
+
+    .import-plan.over {
+      background: rgba(255, 183, 77, 0.08);
+      border-color: rgba(255, 183, 77, 0.45);
+      color: #ffe6c2;
+    }
+
+    .import-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 4px 12px;
+      font-size: 0.78rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .import-cols label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .import-cols label small {
+      color: #8f96b5;
+    }
+
+    .import-cols input {
+      accent-color: #45e0ff;
+    }
+
+    .import-note {
+      font-size: 0.74rem;
+      color: #a6aec8;
+    }
+
+    .target-btn {
+      border-color: rgba(255, 213, 79, 0.6);
+      color: #fff1c1;
+    }
+
+    .target-modal {
+      max-width: 640px;
+    }
+
+    .target-head,
+    .target-row {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 6px;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .target-head {
+      font-size: 0.64rem;
+      color: #8f96b5;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .target-row {
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(170, 202, 255, 0.08);
+    }
+
+    .target-row .t-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #e6f0ff;
+    }
+
+    .target-row .t-num {
+      color: #9aa2c2;
+      font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+    }
+
+    .target-plan {
+      margin-top: 10px;
+      background: rgba(255, 213, 79, 0.05);
+      border: 1px solid rgba(255, 213, 79, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.84rem;
+      color: #f3ecd5;
+    }
+
+    .tp-title {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffd54f;
+    }
+
+    .tp-summary {
+      color: #e9e2c8;
+    }
+
+    .tp-row {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding: 5px 0;
+      border-top: 1px solid rgba(255, 213, 79, 0.12);
+    }
+
+    .tp-row b {
+      color: #fff6d8;
+    }
+
+    .tp-row .tp-detail {
+      font-size: 0.76rem;
+      color: #c9c2a8;
+    }
+
+    .tp-row.ok b {
+      color: #c9ffe6;
+    }
+
+    .tp-note {
+      font-size: 0.72rem;
+      color: #a8a189;
+    }
+
+    .tp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .target-line {
+      font-size: 0.62rem;
+      color: #ffd54f;
+      margin-top: 2px;
+      min-height: 0.8em;
+    }
+
+    @media (max-width: 640px) {
+      .target-head,
+      .target-row {
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr);
+      }
+      .target-head span:nth-child(3),
+      .target-row .t-pattern {
+        display: none;
+      }
+    }
+
+    .store-btn {
+      border-color: rgba(110, 255, 184, 0.6);
+      color: #c9ffe6;
+    }
+
+    .store-modal {
+      max-width: 760px;
+    }
+
+    .store-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: #d3d7ee;
+      margin-bottom: 4px;
+    }
+
+    .store-slots div span {
+      color: #8f96b5;
+    }
+
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .store-card {
+      background: linear-gradient(135deg, #181d2b, #141724);
+      border: 1px solid rgba(170, 202, 255, 0.25);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .store-card.best {
+      border-color: rgba(110, 255, 184, 0.6);
+      box-shadow: 0 0 12px rgba(110, 255, 184, 0.12);
+    }
+
+    .store-card .sc-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e7f4ff;
+    }
+
+    .store-card .sc-sub {
+      font-size: 0.74rem;
+      color: #9aa2c2;
+      flex: 1;
+    }
+
+    .store-card .sc-price {
+      font-size: 1.05rem;
+      color: #c9ffe6;
+      font-weight: 600;
+    }
+
+    .store-pack-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .store-pack-head select {
+      background: #050712;
+      border: 1px solid rgba(170, 202, 255, 0.5);
+      border-radius: 8px;
+      color: #e6f0ff;
+      font-size: 0.78rem;
+      padding: 3px 6px;
+      text-transform: none;
+      letter-spacing: 0;
+      width: auto;
+    }
+
+    .store-checkout {
+      background: rgba(69, 224, 255, 0.06);
+      border: 1px solid rgba(69, 224, 255, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.86rem;
+      color: #dff7ff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .store-checkout .co-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 1rem;
+      color: #e7f4ff;
+    }
+
+    .store-checkout .co-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .value-input {
+      width: 82px;
+      text-align: center;
+      background: rgba(5, 7, 18, 0.7);
+      border: 1px solid rgba(170, 202, 255, 0.28);
+      border-radius: 8px;
+      color: #e6f0ff;
+      padding: 3px 4px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .value-input:focus {
+      border-color: #45e0ff;
+      background: #050712;
+    }
+
+    .btn-secondary:disabled,
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    @media (max-width: 640px) {
+      .builder-head {
+        display: none;
+      }
+      .builder-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 7px;
+        border: 1px solid rgba(170, 202, 255, 0.15);
+        border-radius: 10px;
+        margin-bottom: 7px;
+      }
+      .builder-row .f-label { grid-column: 1 / -1; }
+      .builder-row .f-dir { grid-column: span 2; }
+      .builder-row .row-remove { width: 100%; }
+      .builder-modal .onboarding-footer {
+        flex-wrap: wrap;
+      }
+    }
   </style>
 </head>
 <body data-tab="board">
@@ -1463,6 +1929,179 @@
   </div>
   <!-- END MONTH IN REVIEW -->
 
+  <!-- CUSTOM BOARD BUILDER -->
+  <div id="builderOverlay" class="onboarding-overlay hidden">
+    <div class="onboarding-modal builder-modal">
+      <div class="onboarding-header">
+        <div>
+          <div class="onboarding-title" id="builderTitle">New board</div>
+          <div class="onboarding-subtitle">
+            Each slider is one variable in the state vector. The equation runs on whatever you put here.
+          </div>
+        </div>
+      </div>
+      <div class="onboarding-body">
+        <label class="builder-name">
+          Board name
+          <input id="builderName" type="text" maxlength="40" />
+        </label>
+        <label class="builder-name">
+          Time between entries (Δt)
+          <select id="builderTime">
+            <option value="sequence">Sequence: each entry is one step (rows, frames, samples)</option>
+            <option value="ms">Clock time, measured in milliseconds</option>
+            <option value="s">Clock time, measured in seconds</option>
+            <option value="m">Clock time, measured in minutes</option>
+            <option value="h">Clock time, measured in hours</option>
+            <option value="d">Clock time, measured in days</option>
+            <option value="w">Clock time, measured in weeks</option>
+          </select>
+        </label>
+        <div class="builder-help">
+          <b>Direction</b> is optional. Leave it on Neutral and the engine treats the slider as pure data,
+          judging it only against its own learned pattern. Set better/worse only if you want the reading to judge it.
+          The engine learns how the equation's terms (λ pull, v drift, μ mirror, D spread) act on
+          each slider from the history, so there's nothing to assign by hand.
+        </div>
+        <div class="builder-head">
+          <span>Slider name</span><span>Min</span><span>Max</span><span>Step</span><span>Direction (optional)</span><span></span>
+        </div>
+        <div id="builderRows"></div>
+        <div class="builder-actions">
+          <button type="button" id="builderAdd" class="btn-secondary">+ Add slider</button>
+          <button type="button" id="builderClassic" class="btn-secondary">Use Classic's 12 areas</button>
+          <span id="builderCount"></span>
+        </div>
+        <div id="builderError" class="lock-error"></div>
+      </div>
+      <div class="onboarding-footer">
+        <div class="onboarding-footer-left">
+          <button type="button" id="builderDelete" class="btn-secondary danger">Delete board</button>
+          <button type="button" id="builderClear" class="btn-secondary danger">Clear entries</button>
+        </div>
+        <div class="onboarding-footer-right">
+          <button type="button" id="builderCancel" class="btn-secondary">Cancel</button>
+          <button type="button" id="builderSave" class="btn-primary">Save board</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- END CUSTOM BOARD BUILDER -->
+
+  <!-- SPREADSHEET IMPORT -->
+  <div id="importOverlay" class="onboarding-overlay hidden">
+    <div class="onboarding-modal builder-modal">
+      <div class="onboarding-header">
+        <div>
+          <div class="onboarding-title">Import data</div>
+          <div class="onboarding-subtitle">
+            Copy cells from Excel, Google Sheets or Numbers and paste them here, or choose a CSV file.
+            Every number column becomes a slider and every row becomes an entry.
+          </div>
+        </div>
+      </div>
+      <div class="onboarding-body">
+        <textarea id="importText" class="import-text" rows="7" spellcheck="false"
+          placeholder="Paste your rows here (Ctrl+V / Cmd+V). Include the header row if you have one."></textarea>
+        <div class="builder-actions">
+          <label class="btn-secondary file-btn">
+            Choose CSV file
+            <input id="importFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden />
+          </label>
+          <span id="importFileName"></span>
+        </div>
+        <div id="importSummary" class="import-summary"></div>
+        <div id="importPlan" class="import-plan hidden-el"></div>
+        <div id="importColsHead" class="ucf-sub hidden-el">Columns to use as sliders</div>
+        <div id="importCols" class="import-cols"></div>
+        <div id="importError" class="lock-error"></div>
+      </div>
+      <div class="onboarding-footer">
+        <div class="onboarding-footer-left import-note">
+          Importing replaces this board's sliders and entries.
+        </div>
+        <div class="onboarding-footer-right">
+          <button type="button" id="importCancel" class="btn-secondary">Cancel</button>
+          <button type="button" id="importGo" class="btn-primary" disabled>Import</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- END SPREADSHEET IMPORT -->
+
+  <!-- STORE: boards + slider packs (checkout not connected yet) -->
+  <div id="storeOverlay" class="onboarding-overlay hidden">
+    <div class="onboarding-modal builder-modal store-modal">
+      <div class="onboarding-header">
+        <div>
+          <div class="onboarding-title">More boards &amp; sliders</div>
+          <div class="onboarding-subtitle">
+            Free includes Classic plus one 12-slider board. Add boards or sliders whenever your data grows.
+          </div>
+        </div>
+      </div>
+      <div class="onboarding-body">
+        <div id="storeMsg" class="import-plan hidden-el"></div>
+        <div id="storeCheckout" class="store-checkout hidden-el"></div>
+        <div id="storeMain">
+          <div class="ucf-sub">Your boards</div>
+          <div id="storeSlots" class="store-slots"></div>
+          <div id="storeFitWrap" class="hidden-el">
+            <div class="ucf-sub">Fit your spreadsheet</div>
+            <div id="storeFit" class="store-grid"></div>
+          </div>
+          <div class="ucf-sub">New boards</div>
+          <div id="storeBoards" class="store-grid"></div>
+          <div class="ucf-sub store-pack-head">
+            Add sliders to <select id="storePackTarget"></select>
+          </div>
+          <div id="storePacks" class="store-grid"></div>
+        </div>
+      </div>
+      <div class="onboarding-footer">
+        <div class="onboarding-footer-left import-note">
+          Checkout isn't connected yet. Prices are placeholders.
+        </div>
+        <div class="onboarding-footer-right">
+          <button type="button" id="storeClose" class="btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- END STORE -->
+
+  <!-- TARGET EDITOR -->
+  <div id="targetOverlay" class="onboarding-overlay hidden">
+    <div class="onboarding-modal builder-modal target-modal">
+      <div class="onboarding-header">
+        <div>
+          <div class="onboarding-title">Set a target</div>
+          <div class="onboarding-subtitle">
+            Type the configuration you want to reach. Leave a box empty if you don't care about that one.
+            The engine works out what to adjust, using the learned equation.
+          </div>
+        </div>
+      </div>
+      <div class="onboarding-body">
+        <div class="target-head"><span>Variable</span><span>Now</span><span>Pattern</span><span>Target</span></div>
+        <div id="targetRows"></div>
+        <div class="builder-actions">
+          <button type="button" id="targetUseNow" class="btn-secondary">Fill with current values</button>
+          <button type="button" id="targetClear" class="btn-secondary danger">Clear target</button>
+        </div>
+        <div id="targetError" class="lock-error"></div>
+      </div>
+      <div class="onboarding-footer">
+        <div class="onboarding-footer-left import-note">The plan appears in the Reading section.</div>
+        <div class="onboarding-footer-right">
+          <button type="button" id="targetCancel" class="btn-secondary">Cancel</button>
+          <button type="button" id="targetSave" class="btn-primary">Save target</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- END TARGET EDITOR -->
+
   <div class="app">
     <!-- LEFT: Slider Board -->
     <div class="board" id="board"></div>
@@ -1479,6 +2118,7 @@
         </div>
         <div class="panel-header-right">
           <span id="timestamp">Last change: —</span>
+          <button type="button" id="logEntryBtn" class="header-btn log-btn hidden-el">Log entry</button>
           <button type="button" id="streakBadge" class="header-btn streak-btn"></button>
           <button type="button" id="accessBadge" class="header-btn trial-btn hidden-el"></button>
           <button type="button" id="reviewBtn" class="header-btn">My Month</button>
@@ -1486,6 +2126,16 @@
           <button type="button" id="restartClockBtn" class="header-btn">Restart Clock</button>
           <button type="button" id="lockBtn" class="header-btn hidden-el">Lock</button>
         </div>
+      </div>
+
+      <div class="board-bar">
+        <select id="boardSelect" aria-label="Active board"></select>
+        <button type="button" id="editBoardBtn" class="header-btn hidden-el">Edit board</button>
+        <button type="button" id="importBtn" class="header-btn hidden-el">Import data</button>
+        <button type="button" id="targetBtn" class="header-btn target-btn">Target</button>
+        <button type="button" id="exportBtn" class="header-btn">Export CSV</button>
+        <button type="button" id="newBoardBtn" class="header-btn">+ New board</button>
+        <button type="button" id="storeBtn" class="header-btn store-btn">Get more</button>
       </div>
 
       <div id="trialNotice" class="trial-notice hidden-el">
@@ -1498,7 +2148,7 @@
 
       <div class="panel-section" data-section="field">
         <div class="state-header">
-          <div class="panel-section-title">Unified Consciousness Field Board</div>
+          <div class="panel-section-title" id="fieldBoardTitle">Unified Consciousness Field Board</div>
         </div>
       </div>
 
@@ -1524,7 +2174,9 @@
 ∫|Ψ|² dμ + ∫|Ψ<sub>c</sub>|² dμ = 1,   Ψ<sub>c</sub> ≡ Ψ*(t, 1/z)
 K(Δt) = κ₀e<sup>−αΔt</sup> + κ₁cos(ωΔt)e<sup>−βΔt</sup>
 Ψ<sub>future</sub> = α(t<sub>c</sub>) Ψ<sub>old</sub> + (1 − α(t<sub>c</sub>)) Ψ<sub>new</sub>,   α = e<sup>−βΔt<sub>c</sub></sup>·S
-D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) + r(S<sub>n</sub> − κ<sub>n</sub>)   Γ = d/dt |Ψ<sub>c</sub>|²</pre>
+D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) + r(S<sub>n</sub> − κ<sub>n</sub>)   Γ = d/dt |Ψ<sub>c</sub>|²
+Ψ<sub>new</sub> = x + λ̂(M − x) + v̂·v<sub>A</sub> + μ̂·A[Ψ*(t, 1/z)],   M = ∫K(t−τ)Ψ(τ)dτ / ∫K
+λ̂, v̂, μ̂, D̂ and the kernel's α, ω are learned from the history</pre>
       </div>
 
       <div class="panel-section" data-section="field">
@@ -1570,6 +2222,17 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
           <div class="pill" title="Weight given to the old forecast when fusing with the new one"><span class="label greek">α</span><span class="value" id="ucfAlpha">—</span></div>
           <div class="pill" title="Uncertainty cone multiplier applied to D"><span class="label">Cone</span><span class="value" id="ucfCone">—</span></div>
         </div>
+        <div class="ucf-sub">Learned from the history (fitted to this data, tested on entries it never saw)</div>
+        <div class="metrics-row">
+          <div class="pill" title="λ̂: how strongly values are pulled back toward their pattern each step"><span class="label greek">λ pull</span><span class="value" id="lrnLam">—</span></div>
+          <div class="pill" title="v̂: how much the recent direction carries into the next step"><span class="label greek">v drift</span><span class="value" id="lrnV">—</span></div>
+          <div class="pill" title="μ̂: how strongly the data follows its inverted mirror image, beyond ordinary pull-back"><span class="label greek">μ mirror</span><span class="value" id="lrnMu">—</span></div>
+          <div class="pill" title="D̂ = σ: the typical unexplained miss (share of range); sets the cone"><span class="label greek">D spread</span><span class="value" id="lrnD">—</span></div>
+          <div class="pill" title="How much better the forecast is than guessing 'no change', on unseen entries"><span class="label">Skill</span><span class="value" id="lrnSkill">—</span></div>
+          <div class="pill" title="Share of unseen entries that landed inside the ±σ cone (well calibrated ≈ 68%)"><span class="label">Cone fit</span><span class="value" id="lrnCover">—</span></div>
+        </div>
+        <div id="mirrorTest" class="ucf-forecast" style="margin-top:4px"></div>
+        <div id="kernelLine" class="unity-label"></div>
         <div class="ucf-sub">Basis coupling <span class="greek">κ<sub>n</sub></span>: how predictable each area is for you</div>
         <div id="kappaGrid" class="kappa-grid"></div>
         <div class="ucf-sub">Next check-in forecast</div>
@@ -1579,6 +2242,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       <div class="panel-section" data-section="analysis">
         <div class="panel-section-title">Field Analysis</div>
         <div id="ai-analysis" class="ai-analysis"></div>
+        <div id="targetPlan" class="target-plan hidden-el"></div>
       </div>
 
       <div class="panel-section" data-section="history">
@@ -1595,6 +2259,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
               <option value="1w">Week</option>
               <option value="1M">Month</option>
               <option value="1Y">Year</option>
+              <option value="all">All</option>
             </select>
           </div>
         </div>
@@ -1602,7 +2267,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
         <canvas id="historyCanvas"></canvas>
       </div>
 
-      <div class="footer-note">
+      <div class="footer-note" id="footerNote">
         Move the sliders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
     </div>
@@ -1914,6 +2579,8 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
         form.addEventListener("submit", (ev) => {
           ev.preventDefault();
           const isOwner = sha256Hex(PASSWORD_SALT + input.value) === PASSWORD_HASH;
+          // Your own password turns on developer mode (bigger limits) on this device
+          if (isOwner) safeSet(OWNER_KEY, PASSWORD_HASH);
           if (isOwner || isValidCode(input.value)) {
             if (remember && remember.checked) safeSet(UNLOCK_KEY, PASSWORD_HASH);
             sessionSet(UNLOCK_KEY, PASSWORD_HASH);
@@ -1993,7 +2660,8 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
     // -------------------------------------------------------------------------
     //  DIMENSIONS
     // -------------------------------------------------------------------------
-    const dimensions = [
+    // The Classic board's 12 areas (its hand-tuned engine is built around these).
+    const CLASSIC_DIMS = [
       { id: "energy", label: "Energy" },
       { id: "focus", label: "Focus" },
       { id: "money", label: "Money" },
@@ -2004,10 +2672,22 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       { id: "environment", label: "Environment" },
       { id: "socialPresence", label: "Social Presence" },
       { id: "opportunities", label: "Opportunities" },
-      { id: "chaosLoad", label: "Chaos Load" },
+      { id: "chaosLoad", label: "Chaos Load", dir: -1 },
       { id: "longTermTrajectory", label: "Long-term Trajectory" }
-    ];
-    const DIM_IDS = dimensions.map(d => d.id);
+    ].map(d => ({ min: 0, max: 5, step: 1, dir: 1, role: "auto", ...d }));
+
+    // These change whenever you switch boards.
+    let dimensions = CLASSIC_DIMS.map(d => ({ ...d }));
+    let DIM_IDS = dimensions.map(d => d.id);
+    let DIM_MAP = {};
+    dimensions.forEach(d => { DIM_MAP[d.id] = d; });
+
+    // Colors for custom boards: spread evenly around the color wheel.
+    function colorOf(id) {
+      if (isClassic() && DIM_COLORS[id]) return DIM_COLORS[id];
+      const i = Math.max(0, DIM_IDS.indexOf(id));
+      return `hsl(${Math.round((i * 137.508 + 190) % 360)}, 70%, 66%)`;
+    }
 
     // Fixed color per dimension (so a line keeps its color when you toggle others)
     const DIM_COLORS = {
@@ -2084,12 +2764,10 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
 
       initAccess();
       initTabs();
-      buildSliderCards();
-      buildStatePills();
-      buildHistoryFilters();
       attachListeners();
-      resizeCanvas();
-      loadFromStorageOrDefaults();
+      loadBoards();
+      initBoardUI();
+      setActiveBoard(safeGet(ACTIVE_BOARD_KEY) || "classic", { boot: true });
       backfillCheckins();
       initStreakAndNotice();
       initReview();
@@ -2161,6 +2839,10 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
     }
 
     function persistLast(state, t) {
+      if (!isClassic()) {
+        safeSet(lastKey(activeBoard), JSON.stringify(state));
+        return;
+      }
       safeSet(STORAGE_LAST_STATE_KEY, JSON.stringify(state));
       safeSet(STORAGE_LAST_TIME_KEY, String(t));
     }
@@ -2199,6 +2881,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
 
     function buildSliderCards() {
       if (!boardEl) return;
+      boardEl.innerHTML = "";
 
       dimensions.forEach((dim) => {
         const card = document.createElement("div");
@@ -2208,26 +2891,39 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
         title.textContent = dim.label;
         card.appendChild(title);
 
+        if (!isClassic()) {
+          const tag = document.createElement("div");
+          tag.className = "role-tag";
+          tag.id = dim.id + "-role";
+          card.appendChild(tag);
+        }
+
         const wrapper = document.createElement("div");
         wrapper.className = "slider-wrapper";
 
         const ticks = document.createElement("div");
         ticks.className = "ticks";
-        for (let i = 5; i >= 0; i--) {
+        const tickVals = isClassic()
+          ? [5, 4, 3, 2, 1, 0]
+          : [dim.max, (dim.min + dim.max) / 2, dim.min];
+        tickVals.forEach((v) => {
           const s = document.createElement("span");
-          s.textContent = i.toString();
+          s.textContent = isClassic() ? String(v) : fmtShort(v);
           ticks.appendChild(s);
-        }
+        });
 
         const slider = document.createElement("input");
         slider.type = "range";
-        slider.min = "0";
-        slider.max = "5";
-        slider.step = "1";
-        slider.value = "3";
+        slider.min = String(dim.min);
+        slider.max = String(dim.max);
+        slider.step = String(dim.step);
+        slider.value = String(defaultVal(dim.id));
         slider.id = dim.id;
         slider.className = "slider-vertical";
         slider.setAttribute("aria-label", dim.label);
+        // While dragging: update live. On release: save.
+        slider.addEventListener("input", () => onBoardChange(false));
+        slider.addEventListener("change", () => onBoardChange(true));
 
         const buttons = document.createElement("div");
         buttons.className = "slider-buttons";
@@ -2235,14 +2931,19 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
         const plusBtn = document.createElement("button");
         plusBtn.type = "button";
         plusBtn.className = "slider-btn plus";
-        plusBtn.dataset.id = dim.id;
         plusBtn.textContent = "+";
 
         const minusBtn = document.createElement("button");
         minusBtn.type = "button";
         minusBtn.className = "slider-btn minus";
-        minusBtn.dataset.id = dim.id;
         minusBtn.textContent = "−";
+
+        const nudge = (sign) => {
+          slider.value = String(clampVal(dim.id, Number(slider.value) + sign * dim.step));
+          onBoardChange(true);
+        };
+        plusBtn.addEventListener("click", () => nudge(1));
+        minusBtn.addEventListener("click", () => nudge(-1));
 
         buttons.appendChild(plusBtn);
         buttons.appendChild(minusBtn);
@@ -2251,19 +2952,46 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
         wrapper.appendChild(slider);
         wrapper.appendChild(buttons);
 
-        const valLabel = document.createElement("div");
-        valLabel.className = "value-label";
+        // The value under the slider is a box you can type an exact number into
+        const valLabel = document.createElement("input");
+        valLabel.type = "text";
+        valLabel.inputMode = "decimal";
+        valLabel.className = "value-label value-input";
         valLabel.id = dim.id + "-value";
-        valLabel.textContent = "3";
+        valLabel.value = fmtVal(dim.id, defaultVal(dim.id));
+        valLabel.setAttribute("aria-label", dim.label + " value");
+        valLabel.title = `Type a value (${fmtVal(dim.id, dim.min)} to ${fmtVal(dim.id, dim.max)})`;
+        const commitTyped = () => {
+          const n = parseNum(valLabel.value);
+          if (Number.isFinite(n)) {
+            slider.value = String(clampVal(dim.id, n));
+            onBoardChange(true);
+          }
+          valLabel.value = fmtVal(dim.id, rawState ? rawState[dim.id] : Number(slider.value));
+        };
+        valLabel.addEventListener("focus", () => valLabel.select());
+        valLabel.addEventListener("change", commitTyped);
+        valLabel.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); commitTyped(); valLabel.blur(); }
+          if (e.key === "Escape") {
+            valLabel.value = fmtVal(dim.id, rawState ? rawState[dim.id] : Number(slider.value));
+            valLabel.blur();
+          }
+        });
 
         card.appendChild(wrapper);
         card.appendChild(valLabel);
+        const tLine = document.createElement("div");
+        tLine.className = "target-line";
+        tLine.id = dim.id + "-target";
+        card.appendChild(tLine);
         boardEl.appendChild(card);
       });
     }
 
     function buildStatePills() {
       if (!stateGridEl) return;
+      stateGridEl.innerHTML = "";
 
       dimensions.forEach((dim) => {
         const pill = document.createElement("div");
@@ -2272,11 +3000,12 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
         const nameSpan = document.createElement("span");
         nameSpan.className = "label";
         nameSpan.textContent = dim.label.toUpperCase();
+        nameSpan.title = dim.label;
 
         const valueSpan = document.createElement("span");
         valueSpan.className = "value";
         valueSpan.id = dim.id + "-pill";
-        valueSpan.textContent = "3";
+        valueSpan.textContent = fmtVal(dim.id, defaultVal(dim.id));
 
         pill.appendChild(nameSpan);
         pill.appendChild(valueSpan);
@@ -2294,7 +3023,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
         cb.type = "checkbox";
         cb.checked = true;
         cb.value = dim.id;
-        cb.style.accentColor = DIM_COLORS[dim.id];
+        cb.style.accentColor = colorOf(dim.id);
         cb.addEventListener("change", () => {
           if (cb.checked) activeDimensions.add(dim.id);
           else activeDimensions.delete(dim.id);
@@ -2303,7 +3032,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
 
         const swatch = document.createElement("span");
         swatch.className = "swatch";
-        swatch.style.background = DIM_COLORS[dim.id];
+        swatch.style.background = colorOf(dim.id);
 
         label.appendChild(cb);
         label.appendChild(swatch);
@@ -2320,7 +3049,8 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       const overlay = document.getElementById("onboardingOverlay");
       if (!overlay) return;
 
-      if (safeGet(ONBOARDING_FLAG_KEY) === "1") {
+      // The onboarding quiz is written for the Classic board's 12 areas.
+      if (!isClassic() || safeGet(ONBOARDING_FLAG_KEY) === "1") {
         overlay.classList.add("hidden");
         return;
       }
@@ -2377,6 +3107,10 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
     // -------------------------------------------------------------------------
 
     function loadFromStorageOrDefaults() {
+      if (!isClassic()) {
+        loadCustomBoard();
+        return;
+      }
       const rawHistory = safeGet(STORAGE_HISTORY_KEY);
       stateHistory = rawHistory ? decodeHistory(rawHistory) : [];
 
@@ -2421,29 +3155,8 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
     // -------------------------------------------------------------------------
 
     function attachListeners() {
-      dimensions.forEach((dim) => {
-        const slider = document.getElementById(dim.id);
-        if (!slider) return;
-        // While dragging: update live. On release: save to history.
-        slider.addEventListener("input", () => onBoardChange(false));
-        slider.addEventListener("change", () => onBoardChange(true));
-      });
-
-      if (boardEl) {
-        boardEl.querySelectorAll(".slider-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = btn.dataset.id;
-            const slider = id && document.getElementById(id);
-            if (!slider) return;
-            let value = Number(slider.value);
-            if (btn.classList.contains("plus")) value += 1;
-            if (btn.classList.contains("minus")) value -= 1;
-            slider.value = String(clampInt(value));
-            onBoardChange(true);
-          });
-        });
-      }
-
+      // (Slider and +/− listeners are attached in buildSliderCards, since
+      //  the sliders are rebuilt every time you switch boards.)
       if (windowSelectEl) {
         windowSelectEl.addEventListener("change", () => {
           activeWindowKey = windowSelectEl.value;
@@ -2465,6 +3178,16 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       const newState = getStateVector();
       const changed = !rawState || !statesEqual(rawState, newState);
       rawState = newState;
+
+      // Custom boards: moving sliders only changes the live state.
+      // An entry is saved when you tap "Log entry".
+      if (!isClassic()) {
+        renderRawLabels();
+        if (persist) persistLast(rawState, now);
+        tick();
+        return;
+      }
+
       if (changed) lastChangeTime = now;
 
       renderRawLabels();
@@ -2518,7 +3241,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       const state = {};
       DIM_IDS.forEach((id) => {
         const el = document.getElementById(id);
-        state[id] = el ? clampInt(el.value) : 0;
+        state[id] = el ? clampVal(id, el.value) : defaultVal(id);
       });
       return state;
     }
@@ -2527,7 +3250,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       DIM_IDS.forEach((id) => {
         const slider = document.getElementById(id);
         if (slider && typeof state[id] === "number") {
-          slider.value = String(clampInt(state[id]));
+          slider.value = String(clampVal(id, state[id]));
         }
       });
     }
@@ -2555,10 +3278,16 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       const alpha = 1 - Math.exp(-dt / SMOOTH_TAU_SEC);
       const lagAlpha = 1 - Math.exp(-dt / TENSION_LAG_TAU_SEC);
 
-      DIM_IDS.forEach((id) => {
-        smoothedState[id] += alpha * (rawState[id] - smoothedState[id]);
-        tensionLagState[id] += lagAlpha * (smoothedState[id] - tensionLagState[id]);
-      });
+      if (isClassic()) {
+        DIM_IDS.forEach((id) => {
+          smoothedState[id] += alpha * (rawState[id] - smoothedState[id]);
+          tensionLagState[id] += lagAlpha * (smoothedState[id] - tensionLagState[id]);
+        });
+      } else {
+        // Data boards read exactly what's on the sliders (no settling).
+        smoothedState = { ...rawState };
+        tensionLagState = { ...rawState };
+      }
 
       snapshotBuffer.push({ t: now, state: { ...smoothedState } });
       const cutoff = now - MOVER_WINDOW_SEC * 1000;
@@ -2570,8 +3299,10 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       renderParams(params);
       renderUCF(params);
       updateAIAnalysis(smoothedState, params);
+      renderTargetPlan(params);
       renderTimestamp();
       renderHistory();
+      updateLogButton();
       checkAccess();
     }
 
@@ -2583,6 +3314,13 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
     const expo = (x, p) => Math.pow(Math.min(Math.max(x, 0), 1), p);
 
     function computeParameters(state, lagOverride) {
+      return isClassic()
+        ? computeClassicParameters(state, lagOverride)
+        : computeGenericParameters(state);
+    }
+
+    // The original hand-tuned engine for the Classic board.
+    function computeClassicParameters(state, lagOverride) {
       const {
         energy, focus, money, relationships, creativeOutput, skillGrowth,
         health, environment, socialPresence, opportunities, chaosLoad,
@@ -2684,8 +3422,8 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       DIM_IDS.forEach((id) => {
         const labelEl = document.getElementById(id + "-value");
         const pillEl = document.getElementById(id + "-pill");
-        if (labelEl) labelEl.textContent = String(rawState[id]);
-        if (pillEl) pillEl.textContent = String(rawState[id]);
+        if (labelEl && document.activeElement !== labelEl) labelEl.value = fmtVal(id, rawState[id]);
+        if (pillEl) pillEl.textContent = fmtVal(id, rawState[id]);
       });
     }
 
@@ -2714,6 +3452,19 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
 
     function renderTimestamp() {
       if (!timestampEl) return;
+      if (!isClassic()) {
+        const last = stateHistory[stateHistory.length - 1];
+        if (!last) {
+          setText("timestamp", "No entries yet");
+          return;
+        }
+        const d = new Date(last.t);
+        const same = d.toDateString() === new Date().toDateString();
+        const tm = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setText("timestamp", `${stateHistory.length} entr${stateHistory.length === 1 ? "y" : "ies"} · last ` +
+          (same ? tm : d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + tm));
+        return;
+      }
       if (!lastChangeTime) {
         timestampEl.textContent = "Last change: —";
         return;
@@ -2761,7 +3512,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       longTermTrajectory: "Write down where you want to be a year from now, and one step this week that points there."
     };
 
-    const CONSTRUCTIVE_IDS = DIM_IDS.filter(id => id !== "chaosLoad");
+    let CONSTRUCTIVE_IDS = DIM_IDS.filter(id => id !== "chaosLoad");
     const labelOf = (key) => dimensions.find(d => d.id === key)?.label || key;
 
     function seededPick(arr, seed) {
@@ -2821,10 +3572,10 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       return "very high";
     }
 
-    let analysisBuilt = false;
+    let analysisBuilt = null; // "classic" or "<boardId>:<rev>" — which reading layout is on screen
 
     function buildAnalysisSkeleton() {
-      if (!aiAnalysisEl || analysisBuilt) return;
+      if (!aiAnalysisEl || analysisBuilt === "classic") return;
       aiAnalysisEl.innerHTML = `
         <div class="sig-name" id="anSig"></div>
         <div class="sig-plain" id="anPlain"></div>
@@ -2835,6 +3586,8 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
           <div class="an-row"><span class="an-label">Recent changes</span><span id="anMove"></span></div>
           <div class="an-row"><span class="an-label">Where you're heading</span><span id="anHead"></span></div>
           <div class="an-row"><span class="an-label">How well it knows you</span><span id="anKnow"></span></div>
+          <div class="an-row"><span class="an-label">What it learned</span><span id="anLearn"></span></div>
+          <div class="an-row"><span class="an-label">Mirror test</span><span id="anMirror"></span></div>
         </div>
         <div class="an-metrics">
           <div id="anMetrics"></div>
@@ -2851,7 +3604,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
         details.open = safeGet("stateBoardDeepOpen_v1") === "1";
         details.addEventListener("toggle", () => safeSet("stateBoardDeepOpen_v1", details.open ? "1" : "0"));
       }
-      analysisBuilt = true;
+      analysisBuilt = "classic";
     }
 
     function setText(id, text) {
@@ -2883,6 +3636,15 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
 
       if (u.vA >= 0.8) lines.push("Drift is strong: the field is being carried, not just diffusing.");
 
+      if (u.learned && u.learned.test) {
+        const t = u.learned.test;
+        lines.push(t.mirrorGain > 0.005
+          ? "The mirror holds: on entries the model never saw, following the inverse field reduced the error."
+          : t.mirrorGain < -0.005
+            ? "The mirror does not hold here: on unseen entries, following the inverse field added error."
+            : "The mirror is silent here: on unseen entries, the inverse field made no measurable difference.");
+      }
+
       return lines.join("\n") +
 `
 S=${S.toFixed(2)}   γ=${u.gammaMem.toFixed(2)}   |v_A|=${u.vA.toFixed(2)}   Γ=${fmtSigned(u.Gamma, 3)}   η=${u.eta.toFixed(2)}
@@ -2891,6 +3653,10 @@ S=${S.toFixed(2)}   γ=${u.gammaMem.toFixed(2)}   |v_A|=${u.vA.toFixed(2)}   Γ=
 
     function updateAIAnalysis(state, params) {
       if (!aiAnalysisEl) return;
+      if (!isClassic()) {
+        updateGenericAnalysis(state, params);
+        return;
+      }
       buildAnalysisSkeleton();
 
       const { D, lambda, mu, coherencePercent, tensionScale } = params;
@@ -2998,6 +3764,8 @@ S=${S.toFixed(2)}   γ=${u.gammaMem.toFixed(2)}   |v_A|=${u.vA.toFixed(2)}   Γ=
       }
       setText("anHead", headText);
       setText("anKnow", knowText);
+      setText("anLearn", learnedSummary(u));
+      setText("anMirror", mirrorTestText(u.learned));
 
       // ---- The deeper layer (original field reading)
       const q = (v) => Math.round(v * 10) / 10;
@@ -3339,6 +4107,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
     // Show the review on its own, once, a few days before the trial ends.
     function maybeAutoReview() {
+      if (!isClassic()) return;
       if (isPaid() || !isTrialActive() || lockMode !== null) return;
       if (safeGet(REVIEW_AUTO_KEY) === "1") return;
       if (Math.ceil(trialMsLeft() / DAY_MS) > REVIEW_AUTO_DAYS) return;
@@ -3350,131 +4119,385 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     }
 
     // -------------------------------------------------------------------------
-    //  UCF ADAPTIVE ENGINE (complete working form)
-    //  Runs alongside the original D / λ / μ engine without changing it.
-    //  Each day's check-in is an assimilation event:
-    //    1. the engine predicts your next check-in (the prediction cone)
-    //    2. scores how well it did: survival score S
-    //    3. widens/relaxes the cone:      D(t⁺) = D(t⁻)·(1 + c(1 − S))
-    //    4. reweights each slider:        κₙ(t⁺) = κₙ(t⁻) + r(Sₙ − κₙ(t⁻))
-    //    5. tracks the unity constraint:  |Ψ|² + |Ψc|² = 1, Γ = d/dt |Ψc|²
-    //    6. fuses old + new predictions:  Ψ_future = α Ψ_old + (1 − α) Ψ_new,
-    //                                     α = e^(−βΔt)·S
-    //  Memory uses the kernel K(Δt) = κ₀e^(−αΔt) + κ₁cos(ωΔt)e^(−βΔt).
+    //  UCF ADAPTIVE ENGINE (complete working form, learned from your history)
+    //
+    //  Each entry is an assimilation event. The forecast step IS the equation,
+    //  with its coefficients fitted to the data instead of set by hand:
+    //
+    //    Ψ_new = x + λ̂·(M − x) + v̂·(x − M_prev) + μ̂·A(x, M)
+    //      M          = γ ∫ K(t−τ) Ψ(τ) dτ   (kernel-weighted memory = "the pattern")
+    //      λ̂·(M − x)  = the binding pull back toward the pattern     (λ/|z|² term)
+    //      v̂·drift    = the recent direction carried forward          (−i v_A·∇Ψ term)
+    //      μ̂·A        = the mirror term μ Ψ*(t, 1/z): each variable is measured as a
+    //                   ratio z to its pattern; its inverse 1/z is its mirror image.
+    //                   For small swings the mirror looks like ordinary pull-back
+    //                   (λ already covers that), so A is the part of the inversion
+    //                   that ordinary pull-back can't explain: the asymmetry that
+    //                   appears on large swings. μ̂ measures how strongly the data
+    //                   follows its inverse field beyond simple pull-back.
+    //      D̂ = σ      = what's left unexplained (the spread / diffusion), sets the cone
+    //
+    //  Then, as before:
+    //    1. score the forecast against what happened: survival score S
+    //    2. widen/relax the cone:      D(t⁺) = D(t⁻)·(1 + c(1 − S))
+    //    3. reweight each variable:    κₙ(t⁺) = κₙ(t⁻) + r(Sₙ − κₙ(t⁻))
+    //    4. unity constraint:          |Ψ|² + |Ψc|² = 1, Γ = d/dt |Ψc|²
+    //    5. fuse old + new forecasts:  Ψ_future = α Ψ_old + (1 − α) Ψ_new, α = e^(−βΔt)·S
+    //
+    //  Learned from the data (not hand-set): λ̂, v̂, μ̂, σ, the kernel's fade rate α,
+    //  and its rhythm ω (found from the data's own repeating period).
+    //
+    //  Honest scoring: settings are chosen on the first half of the history, checked
+    //  on the next 20%, and the final 30% (never used for fitting) is the test that
+    //  produces the skill, mirror on/off and cone-coverage numbers.
     // -------------------------------------------------------------------------
     const UCF = {
-      // Memory kernel (Δt in days): smooth fade + weekly rhythm
       K0: 1.0,
-      K_ALPHA: 0.25,
       K1: 0.35,
-      K_OMEGA: (2 * Math.PI) / 7,
-      K_BETA: 0.15,
-      C_SENS: 0.5,        // c: how sharply one miss widens the cone
-      CONE_RELAX: 0.8,    // how fast the cone tightens back after good predictions
+      BETA_RATIO: 0.6,     // oscillating part fades at 0.6× the main fade rate
+      C_SENS: 0.5,         // c: how sharply one miss widens the cone
+      CONE_RELAX: 0.8,     // how fast the cone tightens back after good predictions
       CONE_MAX: 4,
-      KAPPA_RATE: 0.2,    // r: learning rate for each slider's κₙ
-      FUSION_BETA: 0.3,   // β: how fast old predictions lose authority (per day)
-      SIGMA0: 0.9,        // base cone width, in slider units
-      S_SMOOTH: 0.35,     // smoothing for the running survival score
-      MIN_DAYS: 3         // check-in days needed before forecasts mean anything
+      KAPPA_RATE: 0.2,     // r: learning rate for each variable's κₙ
+      FUSION_BETA: 0.3,    // β: how fast old forecasts lose authority
+      S_SMOOTH: 0.35,      // smoothing for the running survival score
+      MIN_DAYS: 3,         // entries (Classic: days) before forecasts appear
+      MIN_LEARN: 20,       // entries before coefficients are learned (fewer → defaults)
+      RIDGE: 2,            // gentle pull of learned coefficients toward 0 (stability)
+      ALPHA_GRID: [0.05, 0.15, 0.3, 0.6, 1.2],
+      TUNE_MAX_STEPS: 3000,
+      ACF_MAX_STEPS: 2000,
+      ACF_MAX_LAG: 400,
+      // Starting values, used until there's enough history to learn from
+      // (equal to the old hand-set blend: 0.6·(x + 0.35·drift) + 0.4·M).
+      DEFAULT: { alpha: 0.25, lam: 0.4, v: 0.21, mu: 0, sigma: 0.9 }
     };
 
     let ucfCache = { key: null, result: null };
-
-    function ucfKernel(dtDays) {
-      return UCF.K0 * Math.exp(-UCF.K_ALPHA * dtDays) +
-             UCF.K1 * Math.cos(UCF.K_OMEGA * dtDays) * Math.exp(-UCF.K_BETA * dtDays);
-    }
+    let tuneCache = { key: null, cfg: null }; // re-tuned when the history grows ~10%
 
     const clamp05 = (v) => Math.max(0, Math.min(5, v));
 
-    // γ ∫ K(t−τ) Ψ(τ) dτ: kernel-weighted memory of days 0..idx, seen from day idx
-    function ucfMemory(series, idx) {
-      const tNow = series[idx].t;
-      const m = {};
-      DIM_IDS.forEach(id => { m[id] = 0; });
-      let wsum = 0;
-      for (let j = 0; j <= idx; j++) {
-        const w = Math.max(0, ucfKernel((tNow - series[j].t) / DAY_MS));
-        wsum += w;
-        DIM_IDS.forEach(id => { m[id] += w * (series[j].state[id] ?? 0); });
+    // ---- The series the engine sees: one row per time step, 0–5 scale ---------
+    function buildSeries() {
+      if (isClassic()) {
+        // Classic: one observation per day, the last state you set that day
+        const byDay = new Map();
+        stateHistory.forEach(p => byDay.set(dayKey(p.t), p.state));
+        return [...byDay.entries()]
+          .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+          .map(([key, state]) => ({ key, t: keyToDate(key).getTime() + 12 * 3600000, state }));
       }
-      if (wsum <= 0) return { ...series[idx].state };
-      DIM_IDS.forEach(id => { m[id] /= wsum; });
-      return m;
+      // Custom boards: every entry is a step. Δt = 1 per entry (sequence) or real
+      // clock time in the board's unit. (Internally one unit = DAY_MS.)
+      const unitMs = TIME_UNITS[activeBoard.timeMode];
+      const t0 = stateHistory.length ? stateHistory[0].t : 0;
+      return stateHistory.map((p, i) => ({
+        key: "e" + i,
+        t: unitMs ? ((p.t - t0) / unitMs) * DAY_MS : i * DAY_MS,
+        state: toUnit5State(p.state)
+      }));
     }
 
+    // Columns as arrays (fast math): X[n][i], dt[i] in kernel units
+    function toArrays(series) {
+      const T = series.length, N = DIM_IDS.length;
+      const X = DIM_IDS.map(id => {
+        const a = new Float64Array(T);
+        for (let i = 0; i < T; i++) a[i] = series[i].state[id] ?? 0;
+        return a;
+      });
+      const dt = new Float64Array(T);
+      const minDt = isClassic() ? 1 : 0.05;
+      for (let i = 1; i < T; i++) dt[i] = Math.max(minDt, (series[i].t - series[i - 1].t) / DAY_MS);
+      dt[0] = 1;
+      return { X, dt, T, N };
+    }
+
+    // ---- Memory: M = ∫K(t−τ)Ψ(τ)dτ / ∫K, computed exactly by recursion -------
+    // K(Δt) = κ₀e^(−αΔt) + κ₁cos(ωΔt)e^(−βΔt). The oscillating part is the real
+    // part of a complex exponential, so the whole integral updates in O(1) per step.
+    function kernelMemory(A, alpha, omega) {
+      const { X, dt, T, N } = A;
+      const beta = alpha * UCF.BETA_RATIO;
+      const M = X.map(() => new Float64Array(T));
+      for (let n = 0; n < N; n++) {
+        const x = X[n], m = M[n];
+        let ev = 0, ew = 0, cr = 0, ci = 0, wr = 0, wi = 0;
+        for (let i = 0; i < T; i++) {
+          if (i > 0) {
+            const d = dt[i];
+            const da = Math.exp(-alpha * d), db = Math.exp(-beta * d);
+            const c = Math.cos(omega * d), s = Math.sin(omega * d);
+            ev *= da; ew *= da;
+            let r = db * (cr * c - ci * s), im = db * (cr * s + ci * c); cr = r; ci = im;
+            r = db * (wr * c - wi * s); im = db * (wr * s + wi * c); wr = r; wi = im;
+          }
+          ev += x[i]; ew += 1; cr += x[i]; wr += 1;
+          const den = UCF.K0 * ew + UCF.K1 * wr;
+          m[i] = den > 1e-6 ? (UCF.K0 * ev + UCF.K1 * cr) / den : x[i];
+          if (!Number.isFinite(m[i])) m[i] = x[i];
+        }
+      }
+      return M;
+    }
+
+    // ---- The terms of the forecast step ----------------------------------------
+    // pull = M − x, drift = x − M_prev, A = mirror asymmetry (see header)
+    function mirrorAsym(x, M) {
+      const z1 = x + 1, m1 = M + 1;          // +1 so 0 has a ratio (scale is 0–5)
+      const xm = (m1 * m1) / z1 - 1;          // the mirror image: ratio z → 1/z
+      const a = (xm - x) - 2 * (M - x);       // inversion beyond ordinary pull-back
+      return Math.max(-5, Math.min(5, a));
+    }
+
+    function termsAt(A, M, n, i) {
+      const x = A.X[n][i], m = M[n][i];
+      return {
+        x,
+        pull: m - x,
+        drift: i > 0 ? x - M[n][i - 1] : 0,
+        asym: mirrorAsym(x, m)
+      };
+    }
+
+    function freshForecast(p, t) {
+      return clamp05(t.x + p.lam * t.pull + p.v * t.drift + p.mu * t.asym);
+    }
+
+    // ---- Fit λ̂, v̂, μ̂ by least squares on steps [from, to) ---------------------
+    function fitCoefs(A, M, from, to, useMirror) {
+      const k = useMirror ? 3 : 2;
+      const G = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0];
+      let rows = 0;
+      const stride = Math.max(1, Math.floor((to - from) * A.N / 60000)); // cap work on huge data
+      for (let i = Math.max(1, from); i < Math.min(to, A.T - 1); i += stride) {
+        for (let n = 0; n < A.N; n++) {
+          const t = termsAt(A, M, n, i);
+          const f = [t.pull, t.drift, t.asym];
+          const y = A.X[n][i + 1] - t.x;
+          for (let r = 0; r < k; r++) {
+            b[r] += f[r] * y;
+            for (let c = 0; c < k; c++) G[r][c] += f[r] * f[c];
+          }
+          rows++;
+        }
+      }
+      if (rows < 10) return null;
+      for (let r = 0; r < k; r++) G[r][r] += UCF.RIDGE;
+      const sol = solveSmall(G, b, k);
+      if (!sol) return null;
+      return { lam: sol[0], v: sol[1], mu: useMirror ? sol[2] : 0 };
+    }
+
+    function solveSmall(G, b, k) {
+      const a = G.slice(0, k).map((row, r) => [...row.slice(0, k), b[r]]);
+      for (let c = 0; c < k; c++) {
+        let p = c;
+        for (let r = c + 1; r < k; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
+        if (Math.abs(a[p][c]) < 1e-12) return null;
+        [a[c], a[p]] = [a[p], a[c]];
+        for (let r = 0; r < k; r++) {
+          if (r === c) continue;
+          const f = a[r][c] / a[c][c];
+          for (let cc = c; cc <= k; cc++) a[r][cc] -= f * a[c][cc];
+        }
+      }
+      return a.map((row, r) => row[k] / row[r]);
+    }
+
+    // Error of a coefficient set on steps [from, to): RMS of next-step misses,
+    // plus the typical miss (68th percentile) for sizing the cone
+    function scoreCoefs(A, M, p, from, to) {
+      let se = 0, cnt = 0;
+      const abs = [];
+      for (let i = Math.max(1, from); i < Math.min(to, A.T - 1); i++) {
+        for (let n = 0; n < A.N; n++) {
+          const e = A.X[n][i + 1] - (p ? freshForecast(p, termsAt(A, M, n, i)) : A.X[n][i]);
+          se += e * e; cnt++;
+          if (abs.length < 200000) abs.push(Math.abs(e));
+        }
+      }
+      if (!cnt) return { rmse: NaN, q68: NaN, n: 0 };
+      abs.sort((a, b) => a - b);
+      return { rmse: Math.sqrt(se / cnt), q68: abs[Math.floor(abs.length * 0.68)] || 0, n: cnt };
+    }
+
+    // ---- Find the data's own rhythm (a repeating period), if it has one --------
+    function detectPeriod(A) {
+      const start = Math.max(1, A.T - UCF.ACF_MAX_STEPS);
+      const len = A.T - start;
+      const maxLag = Math.min(UCF.ACF_MAX_LAG, Math.floor(len / 3));
+      if (maxLag < 3) return null;
+      // Work on step-to-step changes, so slow trends don't look like rhythms
+      const D = A.X.map(x => {
+        const d = new Float64Array(len);
+        let mean = 0;
+        for (let i = 0; i < len; i++) { d[i] = x[start + i] - x[start + i - 1]; mean += d[i]; }
+        mean /= len;
+        for (let i = 0; i < len; i++) d[i] -= mean;
+        return d;
+      });
+      let denom = 0;
+      D.forEach(d => { for (let i = 0; i < len; i++) denom += d[i] * d[i]; });
+      if (denom <= 0) return null;
+      const acf = new Float64Array(maxLag + 1);
+      for (let lag = 2; lag <= maxLag; lag++) {
+        let s = 0;
+        D.forEach(d => { for (let i = lag; i < len; i++) s += d[i] * d[i - lag]; });
+        acf[lag] = s / denom;
+      }
+      let best = 0, bestLag = 0;
+      for (let lag = 2; lag <= maxLag; lag++) {
+        const peak = acf[lag] >= acf[lag - 1] && (lag === maxLag || acf[lag] >= acf[lag + 1]);
+        if (peak && acf[lag] > best) { best = acf[lag]; bestLag = lag; }
+      }
+      if (best < 0.12 || !bestLag) return null;
+      // Period in kernel units = lag × typical gap
+      const gaps = Array.from(A.dt.slice(1)).sort((a, b) => a - b);
+      const medGap = gaps[Math.floor(gaps.length / 2)] || 1;
+      return { lag: bestLag, units: bestLag * medGap, strength: best };
+    }
+
+    // ---- Choose the memory settings (fade α, rhythm ω) on held-out data -------
+    function tuneConfig(A) {
+      const defOmega = isClassic() ? (2 * Math.PI) / 7 : 0;
+      if (A.T < UCF.MIN_LEARN) {
+        return { alpha: UCF.DEFAULT.alpha, omega: defOmega, period: null, learned: false };
+      }
+      const period = detectPeriod(A);
+      const omegas = [0];
+      if (period) omegas.push((2 * Math.PI) / period.units);
+      if (isClassic() && (!period || Math.abs(period.units - 7) > 0.5)) omegas.push((2 * Math.PI) / 7);
+
+      // Use the most recent part of very long histories for tuning (speed)
+      const off = Math.max(0, A.T - UCF.TUNE_MAX_STEPS);
+      const fitEnd = off + Math.floor((A.T - off) * 0.5);
+      const valEnd = off + Math.floor((A.T - off) * 0.7);
+      let best = null;
+      UCF.ALPHA_GRID.forEach(alpha => {
+        omegas.forEach(omega => {
+          const M = kernelMemory(A, alpha, omega);
+          const p = fitCoefs(A, M, off, fitEnd, true);
+          if (!p) return;
+          const sc = scoreCoefs(A, M, p, fitEnd, valEnd);
+          if (Number.isFinite(sc.rmse) && (!best || sc.rmse < best.rmse)) {
+            best = { alpha, omega, rmse: sc.rmse };
+          }
+        });
+      });
+      if (!best) return { alpha: UCF.DEFAULT.alpha, omega: defOmega, period, learned: false };
+      return { alpha: best.alpha, omega: best.omega, period, learned: true };
+    }
+
+    // ---- The full learn + test + assimilate pass --------------------------------
     function runUCF() {
       const last = stateHistory.length ? stateHistory[stateHistory.length - 1] : null;
-      const cacheKey = stateHistory.length + ":" + (last ? last.t : 0) + ":" + dayKey(Date.now());
+      const cacheKey = activeBoard.id + ":" + boardRev + ":" + stateHistory.length + ":" +
+        (last ? last.t : 0) + ":" + dayKey(Date.now());
       if (ucfCache.key === cacheKey) return ucfCache.result;
 
-      // One observation per day: the last state you set that day
-      const byDay = new Map();
-      stateHistory.forEach(p => byDay.set(dayKey(p.t), p.state));
-      const series = [...byDay.entries()]
-        .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-        .map(([key, state]) => ({ key, t: keyToDate(key).getTime() + 12 * 3600000, state }));
-
+      const series = buildSeries();
       const n = series.length;
       const kappa = {};
       DIM_IDS.forEach(id => { kappa[id] = 0.5; });
 
+      if (n === 0) {
+        const result = { ready: false, days: 0, needed: UCF.MIN_DAYS, kappa, cone: 1, learned: null };
+        ucfCache = { key: cacheKey, result };
+        return result;
+      }
+
+      const A = toArrays(series);
+
+      // 1. Memory settings (re-tuned when the history has grown ~10%)
+      const tuneKey = activeBoard.id + ":" + boardRev + ":" + Math.floor(Math.log(Math.max(1, n)) / Math.log(1.1));
+      let cfg;
+      if (tuneCache.key === tuneKey && tuneCache.cfg) cfg = tuneCache.cfg;
+      else { cfg = tuneConfig(A); tuneCache = { key: tuneKey, cfg }; }
+      const M = kernelMemory(A, cfg.alpha, cfg.omega);
+
+      // 2. Honest test on the last 30%, with coefficients fitted only before it
+      let test = null;
+      if (n >= UCF.MIN_LEARN) {
+        const cut = Math.floor(n * 0.7);
+        const pFull = fitCoefs(A, M, 0, cut, true);
+        const pNoMirror = fitCoefs(A, M, 0, cut, false);
+        if (pFull && pNoMirror) {
+          const sFull = scoreCoefs(A, M, pFull, cut, n);
+          const sNoMirror = scoreCoefs(A, M, pNoMirror, cut, n);
+          const sNaive = scoreCoefs(A, M, null, cut, n);
+          const sigTrain = scoreCoefs(A, M, pFull, 0, cut).q68;
+          // Cone coverage: share of unseen misses inside ±σ (a calibrated cone ≈ 68%)
+          let inside = 0, cnt = 0;
+          for (let i = Math.max(1, cut); i < n - 1; i++) {
+            for (let k = 0; k < A.N; k++) {
+              const e = A.X[k][i + 1] - freshForecast(pFull, termsAt(A, M, k, i));
+              if (Math.abs(e) <= sigTrain) inside++;
+              cnt++;
+            }
+          }
+          if (sFull.n) {
+            test = {
+              steps: n - 1 - cut,
+              rmseModel: sFull.rmse,
+              rmseNoMirror: sNoMirror.rmse,
+              rmseNaive: sNaive.rmse,
+              skill: sNaive.rmse > 0 ? 1 - sFull.rmse / sNaive.rmse : 0,
+              mirrorGain: sNoMirror.rmse > 0 ? 1 - sFull.rmse / sNoMirror.rmse : 0,
+              coverage: cnt ? inside / cnt : null
+            };
+          }
+        }
+      }
+
+      // 3. Final coefficients from all the history
+      let coefs = n >= UCF.MIN_LEARN ? fitCoefs(A, M, 0, n, true) : null;
+      const learnedCoefs = !!coefs;
+      if (!coefs) coefs = { lam: UCF.DEFAULT.lam, v: UCF.DEFAULT.v, mu: UCF.DEFAULT.mu };
+      let sigma0 = UCF.DEFAULT.sigma;
+      if (learnedCoefs) {
+        const q = scoreCoefs(A, M, coefs, 0, n).q68;
+        if (Number.isFinite(q)) sigma0 = Math.max(0.05, q);
+      }
+
+      // 4. Assimilation loop (S, κₙ, cone, unity, Γ, fusion) with the learned step
       let cone = 1;
       let sEma = null;
       let psiC = 0.5, psiCPrev = 0.5;
       let Gamma = 0;
       let lastS = null, lastSd = null, alpha = null;
-      let pred = null, lastDrift = null, lastMemory = null;
+      let pred = null;
       const errors = [];
       const sHistory = [];
 
       for (let i = 0; i < n; i++) {
-        const x = series[i].state;
-        const dtc = i > 0 ? Math.max(1, (series[i].t - series[i - 1].t) / DAY_MS) : 1;
-
-        // --- Assimilation: score the prediction cone against what happened
+        const dtc = A.dt[i];
         if (pred) {
-          const sigma = UCF.SIGMA0 * cone * Math.sqrt(dtc);
+          const sigma = sigma0 * cone * Math.sqrt(isClassic() ? dtc : Math.min(dtc, 4));
           const Sd = {};
           let sum = 0;
-          DIM_IDS.forEach(id => {
-            const e = (x[id] ?? 0) - pred[id];
+          DIM_IDS.forEach((id, k) => {
+            const e = A.X[k][i] - pred[id];
             errors.push(e);
             Sd[id] = Math.exp(-(e * e) / (2 * sigma * sigma));
             sum += Sd[id];
           });
           const S = sum / DIM_IDS.length;
-
-          // D(t⁺) = D(t⁻)·(1 + c(1 − S)), then relax so good streaks tighten it
           cone = Math.min(UCF.CONE_MAX, cone * (1 + UCF.C_SENS * (1 - S)));
           cone = 1 + (cone - 1) * UCF.CONE_RELAX;
-
-          // κₙ(t⁺) = κₙ(t⁻) + r(Sₙ − κₙ(t⁻))
           DIM_IDS.forEach(id => { kappa[id] += UCF.KAPPA_RATE * (Sd[id] - kappa[id]); });
-
-          // Unity: |Ψ|² = what the model renders, |Ψc|² = what it misses
           sEma = sEma == null ? S : sEma + UCF.S_SMOOTH * (S - sEma);
           psiCPrev = psiC;
           psiC = 1 - sEma;
-          Gamma = (psiC - psiCPrev) / dtc; // Γ = d/dt |Ψc|²
-
+          Gamma = (psiC - psiCPrev) / dtc;
           lastS = S;
           lastSd = Sd;
           sHistory.push({ key: series[i].key, S });
         }
 
-        // --- New prediction from here: memory + drift (advection)
-        const M = ucfMemory(series, i);
-        const prevM = i > 0 ? ucfMemory(series, i - 1) : M;
-        const drift = {};
         const fresh = {};
-        DIM_IDS.forEach(id => {
-          drift[id] = (x[id] ?? 0) - prevM[id];
-          fresh[id] = clamp05(0.6 * ((x[id] ?? 0) + 0.35 * drift[id]) + 0.4 * M[id]);
-        });
-
-        // --- Memory-weighted fusion of old and new prediction cones
+        DIM_IDS.forEach((id, k) => { fresh[id] = freshForecast(coefs, termsAt(A, M, k, i)); });
         if (pred && lastS != null) {
           alpha = Math.exp(-UCF.FUSION_BETA * dtc) * lastS;
           const next = {};
@@ -3483,69 +4506,118 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         } else {
           pred = fresh;
         }
-
-        lastDrift = drift;
-        lastMemory = M;
       }
 
-      let result;
-      if (n === 0) {
-        result = { ready: false, days: 0, needed: UCF.MIN_DAYS, kappa, cone: 1 };
-      } else {
-        const xLast = series[n - 1].state;
-        const meanAbs = DIM_IDS.reduce((s, id) => s + Math.abs((xLast[id] ?? 0) - lastMemory[id]), 0) / DIM_IDS.length;
-        const vA = Math.sqrt(DIM_IDS.reduce((s, id) => s + lastDrift[id] * lastDrift[id], 0) / DIM_IDS.length);
-        const recent = errors.slice(-DIM_IDS.length * 14);
-        const eta = recent.length ? Math.sqrt(recent.reduce((s, e) => s + e * e, 0) / recent.length) : 0;
-        const kappaMean = DIM_IDS.reduce((s, id) => s + kappa[id], 0) / DIM_IDS.length;
+      // 5. Summary of the last step
+      const iL = n - 1;
+      const memory = {}, memoryPrev = {}, drift = {}, contrib = {};
+      DIM_IDS.forEach((id, k) => {
+        const t = termsAt(A, M, k, iL);
+        memory[id] = M[k][iL];
+        memoryPrev[id] = iL > 0 ? M[k][iL - 1] : M[k][iL];
+        drift[id] = t.drift;
+        contrib[id] = { lam: coefs.lam * t.pull, v: coefs.v * t.drift, mu: coefs.mu * t.asym };
+      });
+      const meanAbs = DIM_IDS.reduce((s, id, k) => s + Math.abs(A.X[k][iL] - memory[id]), 0) / DIM_IDS.length;
+      const vA = Math.sqrt(DIM_IDS.reduce((s, id) => s + drift[id] * drift[id], 0) / DIM_IDS.length);
+      const recent = errors.slice(-DIM_IDS.length * 14);
+      const eta = recent.length ? Math.sqrt(recent.reduce((s, e) => s + e * e, 0) / recent.length) : 0;
+      const kappaMean = DIM_IDS.reduce((s, id) => s + kappa[id], 0) / DIM_IDS.length;
+      const halfLife = Math.log(2) / cfg.alpha;
 
-        result = {
-          ready: n >= UCF.MIN_DAYS && sHistory.length >= 2,
-          days: n,
-          needed: Math.max(0, UCF.MIN_DAYS - n),
-          kappa,
-          kappaMean,
-          cone,
-          sigma: UCF.SIGMA0 * cone,
-          S: lastS,
-          Sd: lastSd,
-          psi: sEma == null ? 0.5 : sEma,
-          psiC: sEma == null ? 0.5 : 1 - sEma,
-          Gamma,
-          alpha,
-          gammaMem: Math.max(0, Math.min(1, 1 - meanAbs / 2)),
-          vA,
-          drift: lastDrift,
-          memory: lastMemory,
-          eta,
-          forecast: pred,
-          sHistory
-        };
-      }
-
+      const result = {
+        ready: n >= UCF.MIN_DAYS && sHistory.length >= 2,
+        days: n,
+        needed: Math.max(0, UCF.MIN_DAYS - n),
+        kappa,
+        kappaMean,
+        cone,
+        sigma: sigma0 * cone,
+        S: lastS,
+        Sd: lastSd,
+        psi: sEma == null ? 0.5 : sEma,
+        psiC: sEma == null ? 0.5 : 1 - sEma,
+        Gamma,
+        alpha,
+        gammaMem: Math.max(0, Math.min(1, 1 - meanAbs / 2)),
+        vA,
+        drift,
+        memory,
+        memoryPrev,
+        eta,
+        forecast: pred,
+        sHistory,
+        learned: {
+          fitted: learnedCoefs,
+          lam: coefs.lam, v: coefs.v, mu: coefs.mu,
+          sigma: sigma0,
+          kAlpha: cfg.alpha, kOmega: cfg.omega, halfLife,
+          period: cfg.period,
+          rhythmUnits: cfg.omega > 0 ? (2 * Math.PI) / cfg.omega : null,
+          contrib,
+          test
+        }
+      };
       ucfCache = { key: cacheKey, result };
       return result;
     }
 
     // ---- Display of the adaptive loop -------------------------------------
-    let ucfBuilt = false;
+    let ucfBuilt = null; // which board the κ grid was built for
 
     function buildUCFPanel() {
-      if (ucfBuilt) return;
+      const key = activeBoard.id + ":" + boardRev;
+      if (ucfBuilt === key) return;
       const grid = document.getElementById("kappaGrid");
       if (!grid) return;
+      grid.innerHTML = "";
       dimensions.forEach(d => {
         const row = document.createElement("div");
         row.className = "kappa-row";
         row.innerHTML =
-          `<span class="kappa-label">${d.label}</span>` +
+          `<span class="kappa-label" title="${escapeHtml(d.label)}">${escapeHtml(d.label)}</span>` +
           `<span class="kappa-track"><span class="kappa-fill" id="kappa-${d.id}"></span></span>` +
           `<span class="kappa-val" id="kappaVal-${d.id}">—</span>`;
         const fill = row.querySelector(".kappa-fill");
-        fill.style.background = DIM_COLORS[d.id];
+        fill.style.background = colorOf(d.id);
         grid.appendChild(row);
       });
-      ucfBuilt = true;
+      ucfBuilt = key;
+    }
+
+    function unitWord(n) {
+      return isClassic() ? (n === 1 ? "day" : "days") : (n === 1 ? "entry" : "entries");
+    }
+
+    // Human-readable span in the board's time unit (Classic: days)
+    function spanText(units) {
+      if (units == null || !Number.isFinite(units)) return "—";
+      const v = units < 10 ? Number(units.toFixed(1)) : Math.round(units);
+      if (isClassic()) return `${v} day${v === 1 ? "" : "s"}`;
+      const u = TIME_UNIT_NAMES[activeBoard.timeMode];
+      return u ? `${v} ${u}${v === 1 ? "" : "s"}` : `${v} step${v === 1 ? "" : "s"}`;
+    }
+
+    function mirrorTestText(L) {
+      if (!L || !L.test) {
+        return `Mirror test: needs ${UCF.MIN_LEARN} ${unitWord(2)} of history (the last 30% is held back as an unseen test).`;
+      }
+      const t = L.test;
+      const pct = Math.abs(t.mirrorGain * 100);
+      const verdict = t.mirrorGain > 0.005
+        ? `the mirror term improved forecasts by ${pct.toFixed(1)}%`
+        : t.mirrorGain < -0.005
+          ? `the mirror term made forecasts ${pct.toFixed(1)}% worse`
+          : "the mirror term made no measurable difference";
+      return `Mirror test on ${t.steps} unseen ${unitWord(t.steps)}: ${verdict} ` +
+        `(error ${t.rmseModel.toFixed(3)} with it vs ${t.rmseNoMirror.toFixed(3)} without; "no change" guess ${t.rmseNaive.toFixed(3)}).`;
+    }
+
+    function kernelText(L) {
+      if (!L) return "";
+      const rhythm = L.rhythmUnits ? `rhythm every ${spanText(L.rhythmUnits)}` : "no repeating rhythm found";
+      return `K(Δt): memory half-life ${spanText(L.halfLife)}, ${rhythm}` +
+        (L.fitted ? "" : ` · starting values until ${UCF.MIN_LEARN} ${unitWord(2)} of history`);
     }
 
     function fmtSigned(v, digits) {
@@ -3559,11 +4631,13 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       // Status line
       if (!u.ready) {
         const need = Math.max(1, u.needed || (UCF.MIN_DAYS - u.days) || 1);
-        setText("ucfStatus",
-          `Learning your patterns: check in on ${need} more day${need === 1 ? "" : "s"} and the adaptive loop starts predicting. (${u.days} so far)`);
+        setText("ucfStatus", isClassic()
+          ? `Learning your patterns: check in on ${need} more day${need === 1 ? "" : "s"} and the adaptive loop starts predicting. (${u.days} so far)`
+          : `Learning this data: log ${need} more entr${need === 1 ? "y" : "ies"} and the adaptive loop starts predicting. (${u.days} so far)`);
       } else {
-        setText("ucfStatus",
-          `Learning from ${u.days} days of check-ins. Each new check-in is scored against the forecast and the field re-tunes itself.`);
+        setText("ucfStatus", isClassic()
+          ? `Learning from ${u.days} days of check-ins. Each new check-in is scored against the forecast and the field re-tunes itself.`
+          : `Learning from ${u.days} entries. Each new entry is scored against the forecast and the field re-tunes itself.`);
       }
 
       // Unity bar
@@ -3590,22 +4664,58 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         setText("kappaVal-" + id, k.toFixed(2));
       });
 
-      // Forecast
+      // Forecast (the engine works on a 0–5 internal scale; shown in each slider's own units)
       if (u.ready && u.forecast) {
-        const raw = rawState || {};
+        const lastEntry = stateHistory[stateHistory.length - 1];
+        const base = isClassic() ? (rawState || {}) : (lastEntry ? lastEntry.state : rawState || {});
         const sig = u.sigma;
         const parts = DIM_IDS
-          .map(id => ({ id, f: u.forecast[id], d: u.forecast[id] - (raw[id] ?? 0) }))
+          .map(id => ({ id, f: u.forecast[id], d: u.forecast[id] - toUnit5(id, base[id] ?? defaultVal(id)) }))
           .sort((a, b) => Math.abs(b.d) - Math.abs(a.d))
           .slice(0, 4)
-          .map(p => `${labelOf(p.id)} ~${p.f.toFixed(1)}${Math.abs(p.d) >= 0.4 ? (p.d > 0 ? " ↑" : " ↓") : ""}`);
-        setText("forecastLine", parts.join("   ·   ") + `     (cone ±${sig.toFixed(1)})`);
+          .map(p => `${labelOf(p.id)} ~${fmtVal(p.id, fromUnit5(p.id, p.f), 1)}${Math.abs(p.d) >= 0.4 ? (p.d > 0 ? " ↑" : " ↓") : ""}`);
+        const cone = isClassic() ? `±${sig.toFixed(1)}` : `±${Math.round((sig / 5) * 100)}% of range`;
+        setText("forecastLine", parts.join("   ·   ") + `     (cone ${cone})`);
       } else {
-        setText("forecastLine", "Forecast appears after a few days of check-ins.");
+        setText("forecastLine", isClassic()
+          ? "Forecast appears after a few days of check-ins."
+          : "Forecast appears after a few logged entries.");
+      }
+
+      // Learned from the history
+      const L = u.learned;
+      const signed = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+      if (L) {
+        setText("lrnLam", L.lam.toFixed(2));
+        setText("lrnV", L.v.toFixed(2));
+        setText("lrnMu", signed(L.mu));
+        setText("lrnD", Math.round((L.sigma / 5) * 100) + "%");
+        setText("lrnSkill", L.test ? (L.test.skill >= 0 ? "+" : "−") + Math.abs(Math.round(L.test.skill * 100)) + "%" : "—");
+        setText("lrnCover", L.test && L.test.coverage != null ? Math.round(L.test.coverage * 100) + "%" : "—");
+        setText("mirrorTest", mirrorTestText(L));
+        setText("kernelLine", kernelText(L));
+      } else {
+        ["lrnLam", "lrnV", "lrnMu", "lrnD", "lrnSkill", "lrnCover"].forEach(id => setText(id, "—"));
+        setText("mirrorTest", "");
+        setText("kernelLine", "");
       }
 
       // Live complete-form parameter line
-      if (paramsEl && params) {
+      if (paramsEl && params && !isClassic() && L) {
+        // Custom boards: every coefficient in the line is the learned one
+        const g = u.gammaMem ?? 0;
+        const km = u.kappaMean ?? 0.5;
+        const G = u.Gamma ?? 0;
+        const eta = u.eta ?? 0;
+        // Signs are written into the operators, so a negative coefficient
+        // reads "+ i·0.43 v_A·∇Ψ" rather than "− i·-0.43"
+        const op = (c, d) => `${c >= 0 ? "+" : "−"} ${Math.abs(c).toFixed(d)}`;
+        const opNeg = (c, d) => `${c >= 0 ? "−" : "+"} ${Math.abs(c).toFixed(d)}`;
+        paramsEl.textContent =
+          `i ∂Ψ/∂t = − ${(L.sigma / 5).toFixed(3)}·${(u.cone ?? 1).toFixed(2)} ∇†∇Ψ ${op(L.lam, 3)}/|z|²·Ψ ${op(L.mu, 3)} Ψ*(t,1/z)` +
+          ` + ${g.toFixed(2)} ∫K(t−τ)Ψ dτ ${opNeg(L.v, 2)}i·v_A·∇Ψ + Σκₙ(${km.toFixed(2)})OₙΨ` +
+          ` − i(${fmtSigned(G, 3)})Ψ + η(${eta.toFixed(2)})`;
+      } else if (paramsEl && params) {
         const { D, lambda, mu } = params;
         const g = u.gammaMem ?? 0;
         const v = u.vA ?? 0;
@@ -3642,14 +4752,15 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
       historyCtx.clearRect(0, 0, width, height);
 
-      const leftPad = 22;
+      const classic = isClassic();
+      const leftPad = classic ? 22 : 34;
       const rightPad = 6;
       const topPad = 8;
       const bottomPad = 8;
       const plotW = width - leftPad - rightPad;
       const plotH = height - topPad - bottomPad;
 
-      // Grid + 0–5 labels
+      // Grid. Classic shows 0–5; custom boards show % of each slider's range.
       historyCtx.strokeStyle = "rgba(255,255,255,0.12)";
       historyCtx.lineWidth = 1;
       historyCtx.fillStyle = "rgba(200,206,230,0.55)";
@@ -3661,54 +4772,2060 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         const y = topPad + plotH * (1 - v / 5);
         historyCtx.moveTo(leftPad, y);
         historyCtx.lineTo(leftPad + plotW, y);
-        historyCtx.fillText(String(v), leftPad - 6, y);
+        historyCtx.fillText(classic ? String(v) : (v * 20) + "%", leftPad - 5, y);
       }
       historyCtx.stroke();
 
-      if (!stateHistory.length) return;
+      if (!stateHistory.length) {
+        if (!classic) {
+          historyCtx.textAlign = "center";
+          historyCtx.fillText("Log an entry to start the history", leftPad + plotW / 2, topPad + plotH / 2);
+        }
+        return;
+      }
 
       const now = Date.now();
-      const windowMs = WINDOW_MS[activeWindowKey] || WINDOW_MS["10m"];
+      const windowMs = activeWindowKey === "all" ? Infinity : (WINDOW_MS[activeWindowKey] || WINDOW_MS["10m"]);
       const startTime = now - windowMs;
 
-      // Points inside the window, plus the last state before it (so a line
-      // that hasn't changed in a while still shows across the whole window).
+      // Points inside the window, plus (Classic) the last state before it, so a
+      // line that hasn't changed in a while still shows across the whole window.
       let points = [];
       let before = null;
       for (const p of stateHistory) {
         if (p.t < startTime) before = p;
         else points.push(p);
       }
-      if (before) points.unshift({ t: startTime, state: before.state });
+      if (classic && before) points.unshift({ t: startTime, state: before.state });
       if (!points.length) return;
 
-      // Live tail: extend the current state to "now"
-      const lastPoint = points[points.length - 1];
-      const tailState = rawState || lastPoint.state;
-      if (lastPoint.t < now) points.push({ t: now, state: tailState });
-
-      if (points.length < 2) return;
+      if (classic) {
+        // Live tail: extend the current state to "now"
+        const lastPoint = points[points.length - 1];
+        const tailState = rawState || lastPoint.state;
+        if (lastPoint.t < now) points.push({ t: now, state: tailState });
+        if (points.length < 2) return;
+      }
 
       const tMin = points[0].t;
-      const tMax = now;
+      const tMax = classic ? now : points[points.length - 1].t;
       const xSpan = (tMax - tMin) || 1;
+      const single = points.length === 1;
+      const xOf = (p) => single ? leftPad + plotW / 2 : leftPad + ((p.t - tMin) / xSpan) * plotW;
+      const showDots = !classic && points.length <= 150;
 
       dimensions.forEach((dim) => {
         if (!activeDimensions.has(dim.id)) return;
+        const yOf = (p) => topPad + plotH * (1 - toUnit5(dim.id, p.state[dim.id] ?? dim.min) / 5);
 
-        historyCtx.beginPath();
-        points.forEach((p, idx) => {
-          const v = p.state[dim.id] ?? 0;
-          const x = leftPad + ((p.t - tMin) / xSpan) * plotW;
-          const y = topPad + plotH * (1 - v / 5);
-          if (idx === 0) historyCtx.moveTo(x, y);
-          else historyCtx.lineTo(x, y);
-        });
-        historyCtx.strokeStyle = DIM_COLORS[dim.id];
+        historyCtx.strokeStyle = colorOf(dim.id);
+        historyCtx.fillStyle = colorOf(dim.id);
         historyCtx.lineWidth = 1.5;
         historyCtx.lineJoin = "round";
-        historyCtx.stroke();
+
+        // Target: a dashed line at the target value
+        const tv = targets[dim.id];
+        if (tv != null) {
+          const ty = topPad + plotH * (1 - toUnit5(dim.id, tv) / 5);
+          historyCtx.save();
+          historyCtx.setLineDash([5, 4]);
+          historyCtx.globalAlpha = 0.75;
+          historyCtx.beginPath();
+          historyCtx.moveTo(leftPad, ty);
+          historyCtx.lineTo(leftPad + plotW, ty);
+          historyCtx.stroke();
+          historyCtx.restore();
+        }
+
+        if (!single) {
+          historyCtx.beginPath();
+          points.forEach((p, idx) => {
+            if (idx === 0) historyCtx.moveTo(xOf(p), yOf(p));
+            else historyCtx.lineTo(xOf(p), yOf(p));
+          });
+          historyCtx.stroke();
+        }
+
+        if (showDots || single) {
+          points.forEach((p) => {
+            historyCtx.beginPath();
+            historyCtx.arc(xOf(p), yOf(p), 2.2, 0, Math.PI * 2);
+            historyCtx.fill();
+          });
+        }
       });
+    }
+
+    // =========================================================================
+    //  BOARDS
+    //  The Classic board is the original StateBoard with its hand-tuned engine.
+    //  Custom boards are any N variables: the adaptive UCF engine runs on them
+    //  as-is, and D / λ / μ come from each slider's direction and role.
+    // =========================================================================
+    const BOARDS_KEY = "stateBoardBoards_v1";
+    const ACTIVE_BOARD_KEY = "stateBoardActiveBoard_v1";
+
+    // What the free tier includes. (Buying bigger / more boards comes in the store step.)
+    const FREE_CUSTOM_BOARDS = 1;
+    const FREE_SLIDERS_PER_BOARD = 12;
+
+    // Owner developer mode: unlocking with YOUR password (not a customer code)
+    // lets you simulate store purchases on this device, to test the whole
+    // buy → unlock flow before checkout is connected.
+    const OWNER_KEY = "stateBoardOwnerMode_v1";
+
+    function isOwnerMode() {
+      return safeGet(OWNER_KEY) === PASSWORD_HASH && isPaid();
+    }
+    // How many sliders a board can hold = the size of the slot it lives in
+    // (12 for the free slot, more for purchased boards and slider packs).
+    function sliderCapacity(board) {
+      const slot = board ? slotById(board.slotId) : null;
+      return slot ? slot.sliders : FREE_SLIDERS_PER_BOARD;
+    }
+
+
+    // How the engine measures Δt between entries on a custom board.
+    // "sequence" = every entry is 1 step; otherwise real clock time in this unit.
+    // Gaps between entries can be any fraction of the unit (e.g. 0.25 hours).
+    const TIME_UNITS = { ms: 1, s: 1000, m: 60000, h: 3600000, d: 86400000, w: 604800000 };
+    const TIME_UNIT_NAMES = { ms: "millisecond", s: "second", m: "minute", h: "hour", d: "day", w: "week" };
+
+    const CLASSIC_BOARD = { id: "classic", kind: "classic", name: "Classic StateBoard" };
+    const ROLE_INFO = {
+      anchor: { sym: "λ", name: "anchor" },
+      spread: { sym: "D", name: "spread" },
+      mirror: { sym: "μ", name: "mirror" }
+    };
+
+    let boards = [];             // custom boards
+    let activeBoard = CLASSIC_BOARD;
+    let boardRev = 0;            // bumps whenever the active board's setup changes
+
+    function isClassic() {
+      return !activeBoard || activeBoard.kind === "classic";
+    }
+
+    // ---- Numbers ------------------------------------------------------------
+
+    function stepDecimals(step) {
+      const s = String(step);
+      if (s.includes("e-")) return Math.min(6, parseInt(s.split("e-")[1], 10) || 0);
+      const i = s.indexOf(".");
+      return i < 0 ? 0 : Math.min(6, s.length - i - 1);
+    }
+
+    function fmtVal(id, v, extra = 0) {
+      const d = DIM_MAP[id];
+      if (!d || v == null || !Number.isFinite(Number(v))) return "—";
+      const dec = Math.min(6, stepDecimals(d.step) + extra);
+      return Number(v).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    // Short tick labels: 1200 → 1.2k
+    function fmtShort(v) {
+      const a = Math.abs(v);
+      if (a >= 1e9) return (v / 1e9).toFixed(a >= 1e10 ? 0 : 1).replace(/\.0$/, "") + "B";
+      if (a >= 1e6) return (v / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+      if (a >= 1e4) return (v / 1e3).toFixed(a >= 1e5 ? 0 : 1).replace(/\.0$/, "") + "k";
+      return String(Number(v.toFixed(3)));
+    }
+
+    function clampVal(id, v) {
+      const d = DIM_MAP[id];
+      if (!d) return 0;
+      let n = Number(v);
+      if (!Number.isFinite(n)) n = defaultVal(id);
+      n = Math.min(d.max, Math.max(d.min, n));
+      n = d.min + Math.round((n - d.min) / d.step) * d.step;
+      n = Math.min(d.max, n);
+      return Number(n.toFixed(Math.min(10, stepDecimals(d.step) + 2)));
+    }
+
+    function defaultVal(id) {
+      const d = DIM_MAP[id];
+      if (!d) return 0;
+      if (isClassic()) return 3;
+      const mid = d.min + Math.round(((d.max - d.min) / 2) / d.step) * d.step;
+      return Number(mid.toFixed(Math.min(10, stepDecimals(d.step) + 2)));
+    }
+
+    // 0–1 position within the slider's range
+    function unitX(id, v) {
+      const d = DIM_MAP[id];
+      if (!d || d.max === d.min) return 0;
+      return Math.max(0, Math.min(1, (Number(v) - d.min) / (d.max - d.min)));
+    }
+
+    // The UCF engine runs on a common 0–5 scale (Classic sliders already are).
+    function toUnit5(id, v) { return unitX(id, v) * 5; }
+    function fromUnit5(id, u) {
+      const d = DIM_MAP[id];
+      return d ? d.min + (u / 5) * (d.max - d.min) : u;
+    }
+    function toUnit5State(state) {
+      const out = {};
+      DIM_IDS.forEach(id => { out[id] = toUnit5(id, state[id] ?? defaultVal(id)); });
+      return out;
+    }
+
+    // ---- Board registry -----------------------------------------------------
+
+    function newBoardId() {
+      return "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function makeDefaultSliders(n) {
+      const out = [];
+      for (let i = 1; i <= n; i++) {
+        out.push({ id: "v" + i, label: "Variable " + i, min: 0, max: 5, step: 1, dir: 0, role: "auto" });
+      }
+      return out;
+    }
+
+    function sanitizeSlider(s, i) {
+      const min = Number(s.min), max = Number(s.max), step = Number(s.step);
+      const okRange = Number.isFinite(min) && Number.isFinite(max) && max > min;
+      return {
+        id: String(s.id || "v" + (i + 1)),
+        label: String(s.label || "Variable " + (i + 1)).slice(0, 40),
+        min: okRange ? min : 0,
+        max: okRange ? max : 5,
+        step: Number.isFinite(step) && step > 0 ? step : 1,
+        dir: [1, -1, 0].includes(Number(s.dir)) ? Number(s.dir) : 0,
+        role: ["auto", "anchor", "spread", "mirror"].includes(s.role) ? s.role : "auto"
+      };
+    }
+
+    function loadBoards() {
+      const raw = safeGet(BOARDS_KEY);
+      boards = [];
+      if (raw) {
+        try {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            boards = arr
+              .filter(b => b && b.id && Array.isArray(b.sliders) && b.sliders.length)
+              .map(b => ({
+                id: String(b.id),
+                kind: "custom",
+                name: String(b.name || "Untitled board").slice(0, 40),
+                // Boards saved before v2 defaulted to "higher is better"; v2 boards are neutral data
+                sliders: b.sliders.map(sanitizeSlider).map(x => (b.v >= 2 ? x : { ...x, dir: 0 })),
+                timeMode: TIME_UNITS[b.timeMode] ? b.timeMode : "sequence",
+                slotId: b.slotId ? String(b.slotId) : null,
+                nextId: Number(b.nextId) || b.sliders.length + 1
+              }));
+          }
+          // Save once so migrated (pre-v2) boards are stored in the new form
+          if (Array.isArray(arr) && arr.some(b => b && !(b.v >= 2))) saveBoards();
+        } catch { boards = []; }
+      }
+      // First run: everyone gets their own 12-slider board, ready to rename.
+      if (raw === null) {
+        boards = [{ id: newBoardId(), kind: "custom", name: "My Board", sliders: makeDefaultSliders(12), timeMode: "sequence", slotId: "free", nextId: 13 }];
+        saveBoards();
+      }
+      assignSlots();
+    }
+
+    function saveBoards() {
+      safeSet(BOARDS_KEY, JSON.stringify(boards.map(b => ({ ...b, v: 2 }))));
+    }
+
+    function entriesKey(b) { return "sbBoard_" + b.id + "_entries"; }
+    function lastKey(b) { return "sbBoard_" + b.id + "_last"; }
+
+    function applyBoardDims() {
+      const src = isClassic() ? CLASSIC_DIMS : activeBoard.sliders;
+      dimensions = src.map(d => ({ ...d }));
+      DIM_IDS = dimensions.map(d => d.id);
+      DIM_MAP = {};
+      dimensions.forEach(d => { DIM_MAP[d.id] = d; });
+      CONSTRUCTIVE_IDS = DIM_IDS.filter(id => id !== "chaosLoad");
+      activeDimensions.clear();
+      DIM_IDS.forEach(id => activeDimensions.add(id));
+      boardRev++;
+    }
+
+    function setActiveBoard(id, opts = {}) {
+      activeBoard = (id !== "classic" && boards.find(b => b.id === id)) || CLASSIC_BOARD;
+      safeSet(ACTIVE_BOARD_KEY, activeBoard.id);
+      applyBoardDims();
+      loadTargets();
+
+      ucfCache = { key: null, result: null };
+      smoothedState = null;
+
+      buildSliderCards();
+      buildStatePills();
+      buildHistoryFilters();
+
+      activeWindowKey = isClassic() ? "10m" : "all";
+      if (windowSelectEl) windowSelectEl.value = activeWindowKey;
+
+      updateBoardChrome();
+      loadFromStorageOrDefaults();
+      resizeCanvas();
+      if (!opts.boot) tick();
+    }
+
+    // ---- Custom board storage ----------------------------------------------
+    // Entries are saved with their column ids, so editing the board later
+    // (adding, removing, reordering sliders) never scrambles old data.
+
+    function encodeEntries(list) {
+      const ids = DIM_IDS.slice();
+      return JSON.stringify({
+        ids,
+        rows: list.map(p => [p.t, ...ids.map(id => (p.state[id] ?? null))])
+      });
+    }
+
+    function decodeEntries(raw) {
+      if (!raw) return [];
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch { return []; }
+      if (!parsed || !Array.isArray(parsed.ids) || !Array.isArray(parsed.rows)) return [];
+      const col = {};
+      parsed.ids.forEach((id, i) => { col[id] = i + 1; });
+      const out = [];
+      let prev = null;
+      for (const row of parsed.rows) {
+        if (!Array.isArray(row)) continue;
+        const t = Number(row[0]);
+        if (!Number.isFinite(t)) continue;
+        const state = {};
+        DIM_IDS.forEach(id => {
+          const v = col[id] != null ? row[col[id]] : null;
+          // A new slider with no past data carries the previous value forward
+          state[id] = v == null ? (prev ? prev[id] : defaultVal(id)) : clampVal(id, v);
+        });
+        out.push({ t, state });
+        prev = state;
+      }
+      out.sort((a, b) => a.t - b.t);
+      return out;
+    }
+
+    function persistEntries() {
+      if (!safeSet(entriesKey(activeBoard), encodeEntries(stateHistory))) {
+        alert("Your browser's storage for StateBoard is full, so this entry couldn't be saved. " +
+          "Clearing old entries on a board will free up space.");
+        return false;
+      }
+      return true;
+    }
+
+    function loadCustomBoard() {
+      stateHistory = decodeEntries(safeGet(entriesKey(activeBoard)));
+
+      let lastState = null;
+      try {
+        const parsed = JSON.parse(safeGet(lastKey(activeBoard)) || "null");
+        if (parsed && typeof parsed === "object") {
+          lastState = {};
+          DIM_IDS.forEach(id => { lastState[id] = clampVal(id, parsed[id] ?? defaultVal(id)); });
+        }
+      } catch { lastState = null; }
+
+      const lastEntry = stateHistory[stateHistory.length - 1];
+      if (!lastState && lastEntry) lastState = { ...lastEntry.state };
+      if (!lastState) {
+        lastState = {};
+        DIM_IDS.forEach(id => { lastState[id] = defaultVal(id); });
+      }
+
+      applyStateToSliders(lastState);
+      rawState = { ...lastState };
+      lastChangeTime = lastEntry ? lastEntry.t : null;
+      snapTo(rawState, Date.now());
+      renderRawLabels();
+    }
+
+    function hasUnloggedChanges() {
+      if (isClassic() || !rawState) return false;
+      const last = stateHistory[stateHistory.length - 1];
+      return !last || !statesEqual(last.state, rawState);
+    }
+
+    function logEntry() {
+      if (isClassic() || !rawState) return;
+      const now = Date.now();
+      stateHistory.push({ t: now, state: { ...rawState } });
+      if (!persistEntries()) {
+        stateHistory.pop();
+        return;
+      }
+      persistLast(rawState, now);
+      lastChangeTime = now;
+      markCheckin(now);
+      tick();
+    }
+
+    function updateLogButton() {
+      const btn = document.getElementById("logEntryBtn");
+      if (!btn || isClassic()) return;
+      const pending = hasUnloggedChanges();
+      setText("logEntryBtn", pending ? "Log entry •" : "Log entry");
+      btn.classList.toggle("pending", pending);
+      btn.title = pending
+        ? "The sliders have changed since your last entry. Tap to save this as a new entry."
+        : "Save the current sliders as a new entry (one time step for the engine).";
+    }
+
+    // ---- The generic engine: D / λ / μ, coherence and tension for any board ---
+    const avgOf = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+
+    function goodness(id, x) {
+      const dir = DIM_MAP[id].dir;
+      return dir < 0 ? 1 - x : x;
+    }
+
+    // 0–1: how far each slider sits from its kernel-weighted pattern (half the
+    // range away or more = 1). Before any entries exist, distance from mid-range.
+    function patternDeviation(state) {
+      const u = runUCF();
+      const M = u && u.memory;
+      const out = {};
+      DIM_IDS.forEach(id => {
+        out[id] = M
+          ? Math.min(1, Math.abs(toUnit5(id, state[id]) - M[id]) / 2.5)
+          : Math.abs(unitX(id, state[id]) - 0.5) * 2;
+      });
+      return out;
+    }
+
+    // Custom boards: D, λ, μ are the learned coefficients of the equation.
+    // Each variable's current terms show which part of the equation is moving it.
+    function computeGenericParameters(state) {
+      const u = runUCF();
+      const L = u.learned;
+      const lambda = L ? L.lam : UCF.DEFAULT.lam;
+      const v = L ? L.v : UCF.DEFAULT.v;
+      const mu = L ? L.mu : UCF.DEFAULT.mu;
+      const sig5 = L ? L.sigma : UCF.DEFAULT.sigma;   // typical miss, 0–5 scale
+      const D = sig5 / 5;                                 // as a share of range
+
+      // Per-variable contributions right now: λ̂·pull, v̂·drift, μ̂·mirror
+      const contrib = {};
+      const tot = { lam: 0, v: 0, mu: 0 };
+      DIM_IDS.forEach(id => {
+        const x5 = toUnit5(id, state[id]);
+        const M = u.memory && u.memory[id] != null ? u.memory[id] : x5;
+        const dr = u.drift && u.drift[id] != null ? u.drift[id] : 0;
+        const c = { lam: lambda * (M - x5), v: v * dr, mu: mu * mirrorAsym(x5, M) };
+        contrib[id] = c;
+        tot.lam += Math.abs(c.lam); tot.v += Math.abs(c.v); tot.mu += Math.abs(c.mu);
+      });
+      const N = Math.max(1, DIM_IDS.length);
+      const explained = (tot.lam + tot.v + tot.mu) / N;
+      // Which term leads: the biggest explained push, unless the unexplained
+      // spread (σ) is larger than everything the equation can explain.
+      let lead = ["lam", "v", "mu"].sort((a, b) => tot[b] - tot[a])[0];
+      if (explained < sig5 * 0.5) lead = "spread";
+
+      const neutral = (id) => DIM_MAP[id].dir === 0;
+      const judged = DIM_IDS.filter(id => !neutral(id));
+      let coherence, tension;
+      if (judged.length) {
+        // Coherence: your better/worse sliders sitting high AND evenly
+        const gs = judged.map(id => goodness(id, unitX(id, state[id])));
+        const mean = avgOf(gs);
+        const sd = Math.sqrt(avgOf(gs.map(g => (g - mean) * (g - mean))));
+        coherence = 0.8 * mean + 0.2 * (1 - Math.min(1, sd * 2));
+        tension = 0.65 * (1 - mean) + 0.35 * Math.min(1, D * 3);
+      } else {
+        // Pure data: coherence = how well the engine predicts it,
+        // tension = how fast it's drifting from its own pattern.
+        coherence = u.ready ? u.psi : 0.5;
+        tension = u.vA != null ? Math.min(1, u.vA / 2) : 0;
+      }
+      coherence = Math.max(0, Math.min(1, coherence));
+      tension = Math.max(0, Math.min(1, tension));
+
+      return {
+        D, lambda, mu, v, contrib, lead,
+        coherencePercent: Math.round(coherence * 100),
+        tensionScale: Math.round(tension * 100)
+      };
+    }
+
+    // ---- The streamlined reading for custom boards --------------------------
+    const FIELD_NAMES = {
+      spread: ["Spreading Field", "The unexplained spread (D) is bigger than anything the equation can account for right now, so expect surprises."],
+      lam: ["Anchored Field", "The pull term (λ) is leading: variables are being drawn back toward their learned pattern."],
+      v: ["Carried Field", "The drift term (v_A) is leading: recent directions are carrying the system forward."],
+      mu: ["Mirror Field", "The mirror term (μ) is leading: the system is answering its large swings through their inverse."]
+    };
+    const TERM_TAG = { lam: "λ pull", v: "v drift", mu: "μ mirror" };
+
+    function learnedSummary(u) {
+      const L = u && u.learned;
+      if (!L) return "Nothing to learn from yet.";
+      if (!L.fitted) {
+        return `Using starting values until there are ${UCF.MIN_LEARN} ${unitWord(2)} of history to learn from.`;
+      }
+      const parts = [];
+      if (L.lam > 0.02) parts.push(`values move about ${Math.round(Math.min(1, L.lam) * 100)}% of the way back to their pattern each step`);
+      else if (L.lam < -0.02) parts.push("values tend to keep moving away from their pattern");
+      else parts.push("values don't measurably return to their pattern");
+      if (L.v > 0.05) parts.push("recent direction carries forward");
+      else if (L.v < -0.05) parts.push("recent moves tend to reverse");
+      if (L.rhythmUnits) parts.push(`it repeats every ${spanText(L.rhythmUnits)}`);
+      parts.push(`memory half-life ${spanText(L.halfLife)}`);
+      let text = parts.join("; ") + ".";
+      text = text.charAt(0).toUpperCase() + text.slice(1);
+      if (L.test) {
+        const sk = Math.round(L.test.skill * 100);
+        text += sk > 0
+          ? ` On unseen ${unitWord(2)} it beats a "no change" guess by ${sk}%.`
+          : ` On unseen ${unitWord(2)} it doesn't beat a "no change" guess yet (${sk}%).`;
+      }
+      return text;
+    }
+
+    function updateGenericAnalysis(state, params) {
+      const key = activeBoard.id + ":" + boardRev;
+      if (analysisBuilt !== key) {
+        aiAnalysisEl.innerHTML = `
+          <div class="sig-name" id="anSig"></div>
+          <div class="sig-plain" id="anPlain"></div>
+          <div class="an-grid">
+            <div class="an-row"><span class="an-label" id="anStrongL">Strongest</span><span id="anStrong"></span></div>
+            <div class="an-row"><span class="an-label" id="anWeakL">Weakest</span><span id="anWeak"></span></div>
+            <div class="an-row"><span class="an-label">Since last entry</span><span id="anMove"></span></div>
+            <div class="an-row"><span class="an-label">Next entry forecast</span><span id="anHead"></span></div>
+            <div class="an-row"><span class="an-label">How well it knows this data</span><span id="anKnow"></span></div>
+            <div class="an-row"><span class="an-label">What it learned</span><span id="anLearn"></span></div>
+            <div class="an-row"><span class="an-label">Mirror test</span><span id="anMirror"></span></div>
+            <div class="an-row"><span class="an-label">What's moving each one</span><span id="anRoles"></span></div>
+          </div>
+          <div class="an-metrics">
+            <div id="anMetrics"></div>
+            <div class="an-explain" id="anExplain"></div>
+          </div>
+          <details class="an-details" id="anDetails">
+            <summary>Field reading (the deeper layer)</summary>
+            <div class="an-deep" id="anDeep"></div>
+          </details>`;
+        const details = document.getElementById("anDetails");
+        if (details) {
+          details.open = safeGet("stateBoardDeepOpen_v1") === "1";
+          details.addEventListener("toggle", () => safeSet("stateBoardDeepOpen_v1", details.open ? "1" : "0"));
+        }
+        analysisBuilt = key;
+      }
+
+      const { D, lambda, mu, v, contrib, lead, coherencePercent, tensionScale } = params;
+      const raw = rawState || state;
+      const judged = DIM_IDS.filter(id => DIM_MAP[id].dir !== 0);
+      const pool = judged.length ? judged : DIM_IDS;
+      const score = (id) => (judged.length ? goodness(id, unitX(id, raw[id])) : unitX(id, raw[id]));
+      const pct = (id) => Math.round(unitX(id, raw[id]) * 100);
+      const show = (id) => `${labelOf(id)} ${fmtVal(id, raw[id])} (${pct(id)}% of range)`;
+
+      // Which term of the learned equation leads right now
+      setText("anSig", FIELD_NAMES[lead][0]);
+      setText("anPlain", FIELD_NAMES[lead][1]);
+
+      // Strongest / weakest (judged sliders) or furthest / closest to pattern (pure data)
+      if (judged.length) {
+        const sorted = pool.slice().sort((a, b) => score(b) - score(a));
+        setText("anStrongL", "Strongest");
+        setText("anWeakL", "Weakest");
+        setText("anStrong", sorted.slice(0, 2).map(show).join(", "));
+        setText("anWeak", sorted.length > 1 ? sorted.slice(-2).reverse().map(show).join(", ") : "—");
+      } else if (stateHistory.length) {
+        const dev = patternDeviation(raw);
+        const sorted = DIM_IDS.slice().sort((a, b) => dev[b] - dev[a]);
+        const showDev = (id) => `${labelOf(id)} ${fmtVal(id, raw[id])} (${Math.round(dev[id] * 100)}% off)`;
+        setText("anStrongL", "Furthest off pattern");
+        setText("anWeakL", "Closest to pattern");
+        setText("anStrong", sorted.slice(0, 2).map(showDev).join(", "));
+        setText("anWeak", sorted.length > 1 ? sorted.slice(-2).reverse().map(showDev).join(", ") : "—");
+      } else {
+        const sorted = DIM_IDS.slice().sort((a, b) => score(b) - score(a));
+        setText("anStrongL", "Highest");
+        setText("anWeakL", "Lowest");
+        setText("anStrong", sorted.slice(0, 2).map(show).join(", "));
+        setText("anWeak", sorted.length > 1 ? sorted.slice(-2).reverse().map(show).join(", ") : "—");
+      }
+
+      // Since last entry
+      const last = stateHistory[stateHistory.length - 1];
+      let moveText;
+      if (!last) {
+        moveText = "No entries yet. Set the sliders, then tap Log entry.";
+      } else {
+        const moves = DIM_IDS
+          .map(id => ({ id, dx: unitX(id, raw[id]) - unitX(id, last.state[id]) }))
+          .filter(m => Math.abs(m.dx) > 0.001)
+          .sort((a, b) => Math.abs(b.dx) - Math.abs(a.dx));
+        moveText = moves.length
+          ? moves.slice(0, 3).map(m => `${m.dx > 0 ? "↑" : "↓"} ${labelOf(m.id)} ${fmtVal(m.id, last.state[m.id])} → ${fmtVal(m.id, raw[m.id])}`).join("   ") +
+            (moves.length > 3 ? `   (+${moves.length - 3} more)` : "") + "  · not logged yet"
+          : "Same as your last entry.";
+      }
+      setText("anMove", moveText);
+
+      // Forecast + how well it knows the data
+      const u = runUCF();
+      let headText, knowText;
+      if (!u.ready) {
+        const need = Math.max(1, u.needed || 1);
+        headText = `Log ${need} more entr${need === 1 ? "y" : "ies"} and the engine starts forecasting.`;
+        knowText = "Not enough entries yet to judge.";
+      } else {
+        const base = last ? last.state : raw;
+        const moves = DIM_IDS
+          .map(id => ({ id, f: u.forecast[id], d: u.forecast[id] - toUnit5(id, base[id]) }))
+          .filter(p => Math.abs(p.d) >= 0.25)
+          .sort((a, b) => Math.abs(b.d) - Math.abs(a.d))
+          .slice(0, 3);
+        headText = moves.length
+          ? "Likely: " + moves.map(p => `${labelOf(p.id)} ${p.d > 0 ? "up" : "down"} to ~${fmtVal(p.id, fromUnit5(p.id, p.f), 1)}`).join(", ") + "."
+          : "The pattern says the next entry will look a lot like the last one.";
+        const kSorted = DIM_IDS.slice().sort((a, b) => u.kappa[b] - u.kappa[a]);
+        const p = Math.round((u.S ?? 0) * 100);
+        const quality = p >= 80 ? "very closely" : p >= 60 ? "fairly well" : p >= 40 ? "roughly" : "poorly, so something new is going on";
+        knowText = `It predicted the last entry ${quality} (${p}%). Most predictable: ${labelOf(kSorted[0])}. Least: ${labelOf(kSorted[kSorted.length - 1])}.`;
+      }
+      setText("anHead", headText);
+      setText("anKnow", knowText);
+
+      // What the learned equation says
+      setText("anLearn", learnedSummary(u));
+      setText("anMirror", mirrorTestText(u.learned));
+
+      // Which term is moving each variable right now (also shown on each slider)
+      const tagOf = (id) => {
+        const c = contrib && contrib[id];
+        if (!c) return "";
+        const k = ["lam", "v", "mu"].sort((a, b) => Math.abs(c[b]) - Math.abs(c[a]))[0];
+        if (Math.abs(c[k]) < 0.02) return "at its pattern";
+        return `${TERM_TAG[k]} ${c[k] > 0 ? "↑" : "↓"}`;
+      };
+      const groups = {};
+      DIM_IDS.forEach(id => {
+        const t = tagOf(id);
+        (groups[t] = groups[t] || []).push(labelOf(id));
+      });
+      setText("anRoles", Object.keys(groups)
+        .map(t => `${t}: ${groups[t].slice(0, 6).join(", ")}${groups[t].length > 6 ? ` +${groups[t].length - 6}` : ""}`)
+        .join("  ·  "));
+      DIM_IDS.forEach(id => setText(id + "-role", tagOf(id)));
+
+      setText("anMetrics",
+        `Coherence ${coherencePercent}% (${coherenceBand(coherencePercent)})  ·  Tension ${tensionScale}% (${tensionBand(tensionScale)})`);
+      setText("anExplain", judged.length
+        ? "Coherence = how high and how evenly your better/worse sliders sit. Tension = how much is pulling the wrong way."
+        : "Coherence = how well the engine predicts this data. Tension = how fast it's drifting from its own pattern. No value is treated as good or bad.");
+
+      // Deeper layer
+      const leadLine = {
+        spread: "D is carrying the equation: the unexplained spread outweighs every learned term, so the field is exploring before it settles.",
+        lam: "λ is carrying the equation: the pull back toward the learned pattern is the strongest force, a gravity well around the field's own shape.",
+        v: "v_A is carrying the equation: the field is being transported by its own recent motion more than it is pulled back.",
+        mu: "μ is carrying the equation: the field is answering its large excursions through their inverse, Ψ*(t, 1/z)."
+      }[lead];
+      setText("anDeep",
+`${leadLine}
+
+${ucfDeepReading(u)}
+
+Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}   μ̂=${mu >= 0 ? "+" : "−"}${Math.abs(mu).toFixed(3)}   (N = ${DIM_IDS.length} variables, ${stateHistory.length} entries)`);
+    }
+
+    // ---- Board switcher + header --------------------------------------------
+
+    function updateBoardChrome() {
+      const select = document.getElementById("boardSelect");
+      if (select) {
+        select.innerHTML = "";
+        const add = (value, text) => {
+          const o = document.createElement("option");
+          o.value = value;
+          o.textContent = text;
+          select.appendChild(o);
+        };
+        add("classic", "Classic StateBoard");
+        boards.forEach(b => add(b.id, `${b.name} (${b.sliders.length})`));
+        select.value = activeBoard.id;
+      }
+
+      const classic = isClassic();
+      const toggle = (id, show) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden-el", !show);
+      };
+      toggle("reviewBtn", classic);
+      toggle("clearChaosBtn", classic);
+      toggle("restartClockBtn", classic);
+      toggle("logEntryBtn", !classic);
+      toggle("editBoardBtn", !classic);
+      toggle("importBtn", !classic);
+
+      setText("fieldBoardTitle", classic ? "Unified Consciousness Field Board" : activeBoard.name);
+      setText("footerNote", classic
+        ? "Move the sliders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field."
+        : `Set the sliders, then Log entry. The ${DIM_IDS.length}-variable state vector drives (D, λ, μ), and the adaptive loop learns from every entry. ` +
+          (TIME_UNITS[activeBoard.timeMode]
+            ? `Δt between entries is real clock time, in ${TIME_UNIT_NAMES[activeBoard.timeMode]}s.`
+            : "Δt between entries is 1 step each."));
+
+      analysisBuilt = null;
+      ucfBuilt = null;
+    }
+
+    function initBoardUI() {
+      const select = document.getElementById("boardSelect");
+      if (select) select.addEventListener("change", () => setActiveBoard(select.value));
+      const logBtn = document.getElementById("logEntryBtn");
+      if (logBtn) logBtn.addEventListener("click", logEntry);
+      const newBtn = document.getElementById("newBoardBtn");
+      if (newBtn) newBtn.addEventListener("click", () => openBuilder("new"));
+      const editBtn = document.getElementById("editBoardBtn");
+      if (editBtn) editBtn.addEventListener("click", () => openBuilder("edit"));
+      initBuilder();
+      initImport();
+      initStore();
+      initTarget();
+      document.getElementById("exportBtn").addEventListener("click", exportCSV);
+    }
+
+    // ---- Board builder -------------------------------------------------------
+    let builderDraft = null; // { mode: "new" | "edit", board }
+
+    function openBuilder(mode) {
+      if (mode === "new") {
+        const slot = openSlot();
+        if (!slot) {
+          openStore({
+            message: "All of your boards are in use. Get another board below, or rebuild one you have with Edit board."
+          });
+          return;
+        }
+        const size = slot ? Math.min(12, slot.sliders) : 12;
+        builderDraft = {
+          mode,
+          board: { id: null, kind: "custom", name: "New Board", sliders: makeDefaultSliders(size), timeMode: "sequence", slotId: slot ? slot.id : null, nextId: size + 1 }
+        };
+      } else {
+        if (isClassic()) return;
+        builderDraft = { mode, board: JSON.parse(JSON.stringify(activeBoard)) };
+      }
+      renderBuilder();
+      document.getElementById("builderOverlay").classList.remove("hidden");
+    }
+
+    function closeBuilder() {
+      document.getElementById("builderOverlay").classList.add("hidden");
+      builderDraft = null;
+    }
+
+    function nextSliderId() {
+      const b = builderDraft.board;
+      const used = new Set(b.sliders.map(s => s.id));
+      let id;
+      do { id = "v" + (b.nextId++); } while (used.has(id));
+      return id;
+    }
+
+    function renderBuilder() {
+      const b = builderDraft.board;
+      setText("builderTitle", builderDraft.mode === "new" ? "New board" : "Edit board");
+      document.getElementById("builderName").value = b.name;
+      document.getElementById("builderTime").value = b.timeMode || "sequence";
+      document.getElementById("builderError").textContent = "";
+      document.getElementById("builderDelete").classList.toggle("hidden-el", builderDraft.mode !== "edit");
+      document.getElementById("builderClear").classList.toggle("hidden-el", builderDraft.mode !== "edit");
+
+      const rows = document.getElementById("builderRows");
+      rows.innerHTML = "";
+      b.sliders.forEach((s, i) => {
+        const row = document.createElement("div");
+        row.className = "builder-row";
+
+        const input = (field, type, cls, placeholder) => {
+          const el = document.createElement("input");
+          el.type = type;
+          el.className = cls;
+          el.value = s[field];
+          el.placeholder = placeholder;
+          el.setAttribute("aria-label", placeholder);
+          if (type === "number") el.step = "any";
+          el.addEventListener("input", () => { s[field] = type === "number" ? el.value : el.value; });
+          return el;
+        };
+        const select = (field, options, cls, label) => {
+          const el = document.createElement("select");
+          el.className = cls;
+          el.setAttribute("aria-label", label);
+          options.forEach(([v, t]) => {
+            const o = document.createElement("option");
+            o.value = v;
+            o.textContent = t;
+            el.appendChild(o);
+          });
+          el.value = String(s[field]);
+          el.addEventListener("change", () => { s[field] = field === "dir" ? Number(el.value) : el.value; });
+          return el;
+        };
+
+        row.appendChild(input("label", "text", "f-label", `Slider ${i + 1} name`));
+        row.appendChild(input("min", "number", "f-min", "Min"));
+        row.appendChild(input("max", "number", "f-max", "Max"));
+        row.appendChild(input("step", "number", "f-step", "Step"));
+        row.appendChild(select("dir", [["0", "Neutral (just data)"], ["1", "Higher is better"], ["-1", "Higher is worse"]], "f-dir", "Direction"));
+
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "row-remove";
+        rm.textContent = "×";
+        rm.title = "Remove this slider";
+        rm.disabled = b.sliders.length <= 1;
+        rm.addEventListener("click", () => {
+          b.sliders.splice(i, 1);
+          renderBuilder();
+        });
+        row.appendChild(rm);
+        rows.appendChild(row);
+      });
+
+      const cap = sliderCapacity(b);
+      const atCap = b.sliders.length >= cap;
+      const addBtn = document.getElementById("builderAdd");
+      addBtn.disabled = false;
+      addBtn.textContent = atCap ? "Get more sliders" : "+ Add slider";
+      setText("builderCount", `${b.sliders.length} of ${cap} sliders`);
+    }
+
+    function initBuilder() {
+      document.getElementById("builderName").addEventListener("input", (e) => {
+        if (builderDraft) builderDraft.board.name = e.target.value;
+      });
+      document.getElementById("builderTime").addEventListener("change", (e) => {
+        if (builderDraft) builderDraft.board.timeMode = e.target.value;
+      });
+      document.getElementById("builderAdd").addEventListener("click", () => {
+        const b = builderDraft.board;
+        if (b.sliders.length >= sliderCapacity(b)) {
+          openStore({ packTarget: b.slotId, message: `"${b.name}" is full at ${sliderCapacity(b)} sliders. Add more below.` });
+          return;
+        }
+        b.sliders.push({ id: nextSliderId(), label: "Variable " + (b.sliders.length + 1), min: 0, max: 5, step: 1, dir: 0, role: "auto" });
+        renderBuilder();
+        const rows = document.querySelectorAll("#builderRows .f-label");
+        if (rows.length) rows[rows.length - 1].focus();
+      });
+      document.getElementById("builderClassic").addEventListener("click", () => {
+        const b = builderDraft.board;
+        const old = b.sliders;
+        b.sliders = CLASSIC_DIMS.slice(0, sliderCapacity(b)).map((d, i) => ({
+          id: old[i] ? old[i].id : nextSliderId(),
+          label: d.label, min: 0, max: 5, step: 1, dir: d.dir, role: "auto"
+        }));
+        renderBuilder();
+      });
+      document.getElementById("builderCancel").addEventListener("click", closeBuilder);
+      document.getElementById("builderSave").addEventListener("click", saveBuilder);
+      document.getElementById("builderDelete").addEventListener("click", () => {
+        const b = builderDraft.board;
+        if (!confirm(`Delete "${b.name}" and all of its entries? This can't be undone.`)) return;
+        try { localStorage.removeItem(entriesKey(b)); } catch { /* ignore */ }
+        try { localStorage.removeItem(lastKey(b)); } catch { /* ignore */ }
+        boards = boards.filter(x => x.id !== b.id);
+        saveBoards();
+        closeBuilder();
+        setActiveBoard("classic");
+      });
+      document.getElementById("builderClear").addEventListener("click", () => {
+        const b = builderDraft.board;
+        if (!confirm(`Clear all entries on "${b.name}"? The board's setup stays. This can't be undone.`)) return;
+        try { localStorage.removeItem(entriesKey(b)); } catch { /* ignore */ }
+        closeBuilder();
+        setActiveBoard(b.id);
+      });
+    }
+
+    function saveBuilder() {
+      const b = builderDraft.board;
+      const err = document.getElementById("builderError");
+      const name = String(b.name || "").trim() || "Untitled board";
+
+      if (!b.sliders.length) { err.textContent = "Add at least one slider."; return; }
+      if (b.sliders.length > sliderCapacity(b)) {
+        err.textContent = `This board can have up to ${sliderCapacity(b)} sliders.`;
+        return;
+      }
+
+      const clean = [];
+      for (let i = 0; i < b.sliders.length; i++) {
+        const s = b.sliders[i];
+        const n = i + 1;
+        const label = String(s.label || "").trim();
+        const min = Number(s.min), max = Number(s.max), step = Number(s.step);
+        if (!label) { err.textContent = `Slider ${n} needs a name.`; return; }
+        if (!Number.isFinite(min) || !Number.isFinite(max) || s.min === "" || s.max === "") {
+          err.textContent = `"${label}": min and max need to be numbers.`; return;
+        }
+        if (max <= min) { err.textContent = `"${label}": max has to be bigger than min.`; return; }
+        if (!Number.isFinite(step) || step <= 0) { err.textContent = `"${label}": step has to be more than 0.`; return; }
+        if (step > max - min) { err.textContent = `"${label}": step can't be bigger than the range (${max - min}).`; return; }
+        if ((max - min) / step > 1000000) { err.textContent = `"${label}": that step is too fine for this range. Try a bigger step.`; return; }
+        clean.push(sanitizeSlider({ ...s, label }, i));
+      }
+
+      const board = { id: b.id || newBoardId(), kind: "custom", name: name.slice(0, 40), sliders: clean,
+        timeMode: TIME_UNITS[b.timeMode] ? b.timeMode : "sequence", slotId: b.slotId || null, nextId: b.nextId };
+      const idx = boards.findIndex(x => x.id === board.id);
+      if (idx >= 0) boards[idx] = board;
+      else boards.push(board);
+      saveBoards();
+      closeBuilder();
+      setActiveBoard(board.id);
+    }
+
+    // =========================================================================
+    //  SPREADSHEET IMPORT
+    //  Paste cells from any spreadsheet (tab-separated) or load a CSV.
+    //  Number columns → sliders, rows → entries, a date/time column → real Δt.
+    //  It also works out how many sliders the data needs, so pricing can plug in.
+    // =========================================================================
+
+    const MAX_IMPORT_ROWS = 20000;
+
+    // ---- Parsing --------------------------------------------------------------
+
+    function parseTable(text) {
+      text = String(text || "").replace(/^﻿/, "");
+      const firstLine = (text.split(/\r?\n/).find(l => l.trim()) || "");
+      const count = (ch) => firstLine.split(ch).length - 1;
+      const delim = count("\t") ? "\t" : count(";") > count(",") ? ";" : ",";
+
+      const rows = [];
+      let row = [], field = "", inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (inQ) {
+          if (c === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; }
+            else inQ = false;
+          } else field += c;
+        } else if (c === '"' && field === "") {
+          inQ = true;
+        } else if (c === delim) {
+          row.push(field); field = "";
+        } else if (c === "\n" || c === "\r") {
+          if (c === "\r" && text[i + 1] === "\n") i++;
+          row.push(field); field = "";
+          if (row.some(f => f.trim() !== "")) rows.push(row);
+          row = [];
+        } else field += c;
+      }
+      row.push(field);
+      if (row.some(f => f.trim() !== "")) rows.push(row);
+      return rows;
+    }
+
+    // "1,234.5", "$20", "45%", "(12)" → numbers. Blank → null. Text → NaN.
+    function parseNum(v) {
+      if (v == null) return null;
+      let t = String(v).trim();
+      if (!t) return null;
+      let neg = false;
+      if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+      t = t.replace(/[$€£¥%\s,]/g, "");
+      if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)) return NaN;
+      const n = parseFloat(t);
+      return neg ? -n : n;
+    }
+
+    function decimalsOf(v) {
+      const t = String(v).trim().replace(/[$€£¥%\s,()]/g, "");
+      if (/e/i.test(t)) return stepDecimals(Number(t));
+      const i = t.indexOf(".");
+      return i < 0 ? 0 : t.length - i - 1;
+    }
+
+    const TIME_HEADER = /^(date|time|timestamp|datetime|day|when|period|month|week|year|epoch)\b|date|time/i;
+
+    function parseTimeCell(v, header) {
+      const t = String(v || "").trim();
+      if (!t) return null;
+      const n = parseNum(t);
+      if (Number.isFinite(n)) {
+        if (!TIME_HEADER.test(header || "")) return NaN;
+        if (n > 1e11) return n;          // epoch milliseconds
+        if (n > 1e8) return n * 1000;    // epoch seconds
+        return NaN;
+      }
+      const d = Date.parse(t);
+      return Number.isFinite(d) ? d : NaN;
+    }
+
+    function analyzeTable(rows) {
+      if (!rows.length) return { error: "Nothing to import yet." };
+      const width = Math.max(...rows.map(r => r.length));
+
+      // Header row = the first row has text in it where the data below is numbers/dates
+      const first = rows[0];
+      const hasHeader = first.some(c => {
+        const t = String(c).trim();
+        return t && !Number.isFinite(parseNum(t)) && !Number.isFinite(Date.parse(t));
+      });
+      const headers = [];
+      for (let c = 0; c < width; c++) {
+        const h = hasHeader ? String(first[c] ?? "").trim() : "";
+        headers.push(h || "Column " + (c + 1));
+      }
+      let data = hasHeader ? rows.slice(1) : rows;
+      if (!data.length) return { error: "Found a header row but no data under it." };
+
+      // Classify each column
+      const cols = headers.map((h, c) => {
+        let filled = 0, nums = 0, times = 0, dec = 0, min = Infinity, max = -Infinity;
+        data.forEach(r => {
+          const raw = r[c];
+          if (raw == null || String(raw).trim() === "") return;
+          filled++;
+          const n = parseNum(raw);
+          if (Number.isFinite(n)) {
+            nums++;
+            if (n < min) min = n;
+            if (n > max) max = n;
+            dec = Math.max(dec, decimalsOf(raw));
+          }
+          if (Number.isFinite(parseTimeCell(raw, h))) times++;
+        });
+        return { index: c, header: h, filled, nums, times, dec, min, max };
+      });
+
+      // Time column: the first column that's (almost) all dates, or epoch numbers under a time-like header
+      const timeCol = cols.find(col => col.filled && col.times / col.filled >= 0.9 &&
+        (col.nums < col.filled || TIME_HEADER.test(col.header))) || null;
+
+      const numeric = cols.filter(col => col !== timeCol && col.filled && col.nums / col.filled >= 0.9);
+      const skipped = cols.filter(col => col !== timeCol && !numeric.includes(col) && col.filled);
+
+      if (!numeric.length) return { error: "Couldn't find any number columns in that data." };
+
+      // Order rows by time if there's a time column
+      let truncated = 0;
+      if (timeCol) {
+        data = data
+          .map(r => ({ r, t: parseTimeCell(r[timeCol.index], timeCol.header) }))
+          .filter(x => Number.isFinite(x.t))
+          .sort((a, b) => a.t - b.t)
+          .map(x => x.r);
+      }
+      if (data.length > MAX_IMPORT_ROWS) {
+        truncated = data.length - MAX_IMPORT_ROWS;
+        data = data.slice(-MAX_IMPORT_ROWS);
+      }
+
+      return { headers, data, cols, numeric, skipped, timeCol, truncated, hasHeader };
+    }
+
+    // Pick a Δt unit that makes the typical gap between rows about 1
+    function pickTimeUnit(times) {
+      if (times.length < 2) return "d";
+      const gaps = [];
+      for (let i = 1; i < times.length; i++) gaps.push(times[i] - times[i - 1]);
+      gaps.sort((a, b) => a - b);
+      const med = gaps[Math.floor(gaps.length / 2)] || 1;
+      // The unit closest to the typical gap (on a log scale), so Δt ≈ 1 per row
+      let best = "d", bestDist = Infinity;
+      Object.entries(TIME_UNITS).forEach(([u, ms]) => {
+        const dist = Math.abs(Math.log(med / ms));
+        if (dist < bestDist) { bestDist = dist; best = u; }
+      });
+      return best;
+    }
+
+    // Slider range and step that fit a column's values
+    function sliderForColumn(col, id) {
+      let min = col.min, max = col.max;
+      let step = Math.pow(10, -Math.min(6, col.dec));
+      if (max === min) { max = min + Math.max(1, step); }
+      while ((max - min) / step > 1000000) step *= 10;
+      min = Math.floor(min / step) * step;
+      max = Math.ceil(max / step) * step;
+      const fix = (v) => Number(v.toFixed(Math.min(10, stepDecimals(step) + 2)));
+      return {
+        id,
+        label: col.header.slice(0, 40),
+        min: fix(min), max: fix(max), step: fix(step),
+        dir: 0, role: "auto"
+      };
+    }
+
+    // ---- UI -------------------------------------------------------------------
+    let importState = null; // { raw, analysis, selected: Set<colIndex> }
+
+    function openImport() {
+      if (isClassic()) return;
+      importState = { raw: "", analysis: null, selected: new Set() };
+      document.getElementById("importText").value = "";
+      document.getElementById("importFile").value = "";
+      setText("importFileName", "");
+      renderImport();
+      document.getElementById("importOverlay").classList.remove("hidden");
+      setTimeout(() => document.getElementById("importText").focus(), 50);
+    }
+
+    function closeImport() {
+      document.getElementById("importOverlay").classList.add("hidden");
+      importState = null;
+    }
+
+    function analyzeImport(raw) {
+      importState.raw = raw;
+      const a = raw.trim() ? analyzeTable(parseTable(raw)) : null;
+      importState.analysis = a;
+      importState.selected = new Set();
+      if (a && !a.error) {
+        a.numeric.slice(0, sliderCapacity(activeBoard)).forEach(c => importState.selected.add(c.index));
+      }
+      renderImport();
+    }
+
+    function renderImport() {
+      const a = importState && importState.analysis;
+      const summary = document.getElementById("importSummary");
+      const plan = document.getElementById("importPlan");
+      const cols = document.getElementById("importCols");
+      const head = document.getElementById("importColsHead");
+      const go = document.getElementById("importGo");
+      const err = document.getElementById("importError");
+      cols.innerHTML = "";
+      err.textContent = "";
+      plan.classList.add("hidden-el");
+      head.classList.add("hidden-el");
+      go.disabled = true;
+
+      if (!a) { summary.textContent = ""; return; }
+      if (a.error) { summary.textContent = ""; err.textContent = a.error; return; }
+
+      const n = a.numeric.length;
+      const cap = sliderCapacity(activeBoard);
+      const bits = [
+        `<b>${a.data.length.toLocaleString()}</b> row${a.data.length === 1 ? "" : "s"}`,
+        `<b>${n}</b> number column${n === 1 ? "" : "s"}`
+      ];
+      bits.push(a.timeCol
+        ? `time from <b>${escapeHtml(a.timeCol.header)}</b>`
+        : "no date column, so each row will be one step");
+      let html = "Found " + bits.join(" · ") + ".";
+      if (a.skipped.length) {
+        html += ` Skipping text column${a.skipped.length === 1 ? "" : "s"}: ${a.skipped.map(c => escapeHtml(c.header)).join(", ")}.`;
+      }
+      if (a.truncated) {
+        html += ` Only the most recent ${MAX_IMPORT_ROWS.toLocaleString()} rows will be kept (${a.truncated.toLocaleString()} older rows left out).`;
+      }
+      summary.innerHTML = html;
+
+      // Slider count → what it costs
+      plan.classList.remove("hidden-el");
+      plan.classList.toggle("over", n > cap);
+      plan.innerHTML = "";
+      if (n <= cap) {
+        plan.textContent = `This data needs ${n} slider${n === 1 ? "" : "s"}. "${activeBoard.name}" holds ${cap}, so it all fits.`;
+      } else {
+        const extra = n - cap;
+        const best = cheapestPacks(extra);
+        const msg = document.createElement("div");
+        msg.textContent = `This data needs ${n} sliders. "${activeBoard.name}" holds ${cap}, so the full set needs ` +
+          `${extra} more (from ${money(best.cost)}). Or pick up to ${cap} columns below.`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-primary";
+        btn.style.marginTop = "6px";
+        btn.textContent = `Get ${extra} more sliders`;
+        btn.addEventListener("click", () => openStore({ fit: { needed: n, board: activeBoard } }));
+        plan.appendChild(msg);
+        plan.appendChild(btn);
+      }
+
+      // Column picker
+      head.classList.remove("hidden-el");
+      a.numeric.forEach(c => {
+        const label = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = importState.selected.has(c.index);
+        cb.addEventListener("change", () => {
+          if (cb.checked && importState.selected.size >= cap) {
+            cb.checked = false;
+            err.textContent = `This board holds up to ${cap} sliders. Uncheck one first, or get more sliders above.`;
+            return;
+          }
+          err.textContent = "";
+          if (cb.checked) importState.selected.add(c.index);
+          else importState.selected.delete(c.index);
+          updateImportGo();
+        });
+        const name = document.createElement("span");
+        name.textContent = c.header + " ";
+        const range = document.createElement("small");
+        range.textContent = `${fmtShort(c.min)}–${fmtShort(c.max)}`;
+        label.title = c.header;
+        label.appendChild(cb);
+        label.appendChild(name);
+        label.appendChild(range);
+        cols.appendChild(label);
+      });
+      updateImportGo();
+    }
+
+    function updateImportGo() {
+      const go = document.getElementById("importGo");
+      const k = importState.selected.size;
+      go.disabled = k === 0;
+      go.textContent = k ? `Import ${k} slider${k === 1 ? "" : "s"}` : "Import";
+    }
+
+    function runImport() {
+      const a = importState && importState.analysis;
+      if (!a || a.error || !importState.selected.size) return;
+      const board = activeBoard;
+      if (stateHistory.length &&
+        !confirm(`Replace "${board.name}" (its sliders and ${stateHistory.length} entries) with this data? This can't be undone.`)) {
+        return;
+      }
+
+      const chosen = a.numeric.filter(c => importState.selected.has(c.index));
+      const sliders = chosen.map((c, i) => sliderForColumn(c, "v" + (i + 1)));
+
+      // Times: real timestamps if there's a time column, otherwise one minute apart
+      let times;
+      if (a.timeCol) {
+        times = a.data.map(r => parseTimeCell(r[a.timeCol.index], a.timeCol.header));
+      } else {
+        const base = Date.now() - a.data.length * 60000;
+        times = a.data.map((_, i) => base + i * 60000);
+      }
+
+      // Rows → entries; blanks carry the previous value forward
+      const ids = sliders.map(s => s.id);
+      const prev = {};
+      const rows = a.data.map((r, i) => {
+        const vals = chosen.map((c, k) => {
+          const n = parseNum(r[c.index]);
+          if (Number.isFinite(n)) { prev[k] = n; return n; }
+          return prev[k] ?? null;
+        });
+        return [times[i], ...vals];
+      });
+
+      const updated = {
+        ...board,
+        sliders,
+        nextId: sliders.length + 1,
+        timeMode: a.timeCol ? pickTimeUnit(times) : "sequence"
+      };
+      const payload = JSON.stringify({ ids, rows });
+      if (!safeSet(entriesKey(board), payload)) {
+        document.getElementById("importError").textContent =
+          "That's more data than this browser can store. Try fewer rows or columns.";
+        return;
+      }
+      try { localStorage.removeItem(lastKey(board)); } catch { /* ignore */ }
+      const idx = boards.findIndex(b => b.id === board.id);
+      if (idx >= 0) boards[idx] = updated;
+      saveBoards();
+      closeImport();
+      setActiveBoard(updated.id);
+    }
+
+    function initImport() {
+      document.getElementById("importBtn").addEventListener("click", openImport);
+      document.getElementById("importCancel").addEventListener("click", closeImport);
+      document.getElementById("importGo").addEventListener("click", runImport);
+
+      let timer = null;
+      const text = document.getElementById("importText");
+      text.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          setText("importFileName", "");
+          analyzeImport(text.value);
+        }, 250);
+      });
+
+      document.getElementById("importFile").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (/\.(xlsx|xls|numbers)$/i.test(file.name)) {
+          document.getElementById("importError").textContent =
+            "That's a spreadsheet file, not a CSV. Open it, select the cells, copy, and paste them above (or save it as CSV).";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const raw = String(reader.result || "");
+          text.value = raw.length > 200000 ? raw.slice(0, 200000) + "\n…(preview cut off; the whole file will be imported)" : raw;
+          setText("importFileName", `${file.name} (${Math.round(file.size / 1024).toLocaleString()} KB)`);
+          analyzeImport(raw);
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // =========================================================================
+    //  STORE: pay per data
+    //  Free = Classic + one 12-slider board. Everything else is bought as:
+    //    • new boards (each one is a "slot" with a slider size)
+    //    • slider packs, added to the slot of a board you already have
+    //    • "fit my spreadsheet": the cheapest way to cover a file's columns
+    //  Checkout is NOT connected yet: Buy shows the order. In developer mode
+    //  you can simulate the purchase to test the unlock flow end to end.
+    // =========================================================================
+
+    // ---- Price list (placeholders: change these whenever you like) ----------
+    const STORE = {
+      currency: "$",
+      boards: [
+        { sliders: 12, price: 4.99 },
+        { sliders: 20, price: 7.99 },
+        { sliders: 40, price: 14.99 },
+        { sliders: 60, price: 19.99 }
+      ],
+      packs: [
+        { sliders: 5, price: 2.99 },
+        { sliders: 10, price: 4.99 },
+        { sliders: 25, price: 9.99 }
+      ]
+    };
+
+    function money(v) {
+      return STORE.currency + (Math.round(v * 100) / 100).toFixed(2);
+    }
+
+    // ---- What this device owns ------------------------------------------------
+    const ENT_KEY = "stateBoardEntitlements_v1";
+
+    function loadEnt() {
+      let e = null;
+      try { e = JSON.parse(safeGet(ENT_KEY) || "null"); } catch { e = null; }
+      if (!e || !Array.isArray(e.slots)) e = { slots: [], orders: [] };
+      if (!Array.isArray(e.orders)) e.orders = [];
+      if (!e.slots.some(x => x.id === "free")) {
+        e.slots.unshift({ id: "free", sliders: FREE_SLIDERS_PER_BOARD, base: FREE_SLIDERS_PER_BOARD, free: true });
+      }
+      return e;
+    }
+
+    let ent = null;
+    function getEnt() {
+      if (!ent) ent = loadEnt();
+      return ent;
+    }
+    function saveEnt() {
+      safeSet(ENT_KEY, JSON.stringify(getEnt()));
+    }
+
+    function slotById(id) {
+      return id ? getEnt().slots.find(x => x.id === id) || null : null;
+    }
+
+    // Give every board a slot it owns; the first board gets the free one.
+    function assignSlots() {
+      const taken = new Set();
+      let changed = false;
+      boards.forEach(b => {
+        if (b.slotId && slotById(b.slotId) && !taken.has(b.slotId)) {
+          taken.add(b.slotId);
+        } else {
+          const open = getEnt().slots.find(x => !taken.has(x.id));
+          const next = open ? open.id : null;
+          if (b.slotId !== next) changed = true;
+          b.slotId = next;
+          if (next) taken.add(next);
+        }
+      });
+      if (changed) saveBoards();
+    }
+
+    // A slot no board is using yet (a purchased board waiting to be set up)
+    function openSlot() {
+      const used = new Set(boards.map(b => b.slotId).filter(Boolean));
+      return getEnt().slots.find(x => !used.has(x.id)) || null;
+    }
+
+    // ---- Pricing helpers ------------------------------------------------------
+
+    // Cheapest mix of slider packs that adds at least n sliders
+    function cheapestPacks(n) {
+      if (n <= 0) return { cost: 0, total: 0, items: [] };
+      const maxPack = Math.max(...STORE.packs.map(p => p.sliders));
+      const limit = n + maxPack;
+      const best = new Array(limit + 1).fill(Infinity);
+      const pick = new Array(limit + 1).fill(-1);
+      best[0] = 0;
+      for (let k = 1; k <= limit; k++) {
+        STORE.packs.forEach((p, i) => {
+          if (p.sliders <= k && best[k - p.sliders] + p.price < best[k]) {
+            best[k] = best[k - p.sliders] + p.price;
+            pick[k] = i;
+          }
+        });
+      }
+      let bestK = n;
+      for (let k = n; k <= limit; k++) if (best[k] < best[bestK]) bestK = k;
+      const counts = {};
+      for (let k = bestK; k > 0; k -= STORE.packs[pick[k]].sliders) {
+        const p = STORE.packs[pick[k]];
+        counts[p.sliders] = (counts[p.sliders] || 0) + 1;
+      }
+      const items = Object.keys(counts).map(Number).sort((a, b) => b - a)
+        .map(sl => ({ sliders: sl, count: counts[sl] }));
+      return { cost: best[bestK], total: bestK, items };
+    }
+
+    function packsText(q) {
+      return q.items.map(it => `${it.count} × ${it.sliders}-pack`).join(" + ");
+    }
+
+    // A new board big enough for n sliders (biggest board + packs past 60)
+    function boardForSize(n) {
+      const tier = STORE.boards.find(b => b.sliders >= n);
+      if (tier) return { sliders: tier.sliders, cost: tier.price, label: `${tier.sliders}-slider board`, packs: null };
+      const top = STORE.boards[STORE.boards.length - 1];
+      const q = cheapestPacks(n - top.sliders);
+      return {
+        sliders: top.sliders + q.total,
+        cost: top.price + q.cost,
+        label: `${top.sliders}-slider board + ${packsText(q)}`,
+        packs: q
+      };
+    }
+
+    // ---- Store UI -----------------------------------------------------------
+    let storeCtx = null; // { fit, packTarget, message }
+
+    function openStore(ctx = {}) {
+      storeCtx = ctx;
+      document.getElementById("storeCheckout").classList.add("hidden-el");
+      document.getElementById("storeMain").classList.remove("hidden-el");
+      renderStore();
+      document.getElementById("storeOverlay").classList.remove("hidden");
+    }
+
+    function closeStore() {
+      document.getElementById("storeOverlay").classList.add("hidden");
+      storeCtx = null;
+    }
+
+    function storeCard(title, sub, price, onBuy, best) {
+      const card = document.createElement("div");
+      card.className = "store-card" + (best ? " best" : "");
+      const t = document.createElement("div");
+      t.className = "sc-title";
+      t.textContent = title;
+      const su = document.createElement("div");
+      su.className = "sc-sub";
+      su.textContent = sub;
+      const pr = document.createElement("div");
+      pr.className = "sc-price";
+      pr.textContent = money(price);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = best ? "btn-primary" : "btn-secondary";
+      btn.textContent = "Buy";
+      btn.addEventListener("click", onBuy);
+      card.append(t, su, pr, btn);
+      return card;
+    }
+
+    function boardOnSlot(slotId) {
+      return boards.find(b => b.slotId === slotId) || null;
+    }
+
+    function renderStore() {
+      const e = getEnt();
+      const msg = document.getElementById("storeMsg");
+      if (storeCtx && storeCtx.message) {
+        msg.textContent = storeCtx.message;
+        msg.classList.remove("hidden-el");
+      } else msg.classList.add("hidden-el");
+
+      // Your boards
+      const slotsEl = document.getElementById("storeSlots");
+      slotsEl.innerHTML = "";
+      e.slots.forEach(slot => {
+        const b = boardOnSlot(slot.id);
+        const row = document.createElement("div");
+        row.textContent = `${b ? b.name : "Unused board (tap + New board to set it up)"}: ${slot.sliders} sliders `;
+        const tag = document.createElement("span");
+        const base = slot.base || (slot.free ? FREE_SLIDERS_PER_BOARD : slot.sliders);
+        const added = slot.sliders - base;
+        tag.textContent = (slot.free ? `(free ${base}` : `(purchased ${base}`) + (added > 0 ? ` + ${added} added)` : ")");
+        row.appendChild(tag);
+        slotsEl.appendChild(row);
+      });
+      if (isOwnerMode()) {
+        const dev = document.createElement("div");
+        dev.innerHTML = "<span>Developer mode is on: you can simulate purchases on this device to test them.</span>";
+        slotsEl.appendChild(dev);
+      }
+
+      // Fit your spreadsheet
+      const fitWrap = document.getElementById("storeFitWrap");
+      const fitEl = document.getElementById("storeFit");
+      fitEl.innerHTML = "";
+      const fit = storeCtx && storeCtx.fit;
+      if (fit) {
+        const target = fit.board;
+        const cap = sliderCapacity(target);
+        const extra = Math.max(0, fit.needed - cap);
+        fitWrap.classList.remove("hidden-el");
+        if (extra > 0 && target.slotId) {
+          const q = cheapestPacks(extra);
+          fitEl.appendChild(storeCard(
+            `+${q.total} sliders`,
+            `Add to "${target.name}" (${cap} → ${cap + q.total}). ${packsText(q)}.`,
+            q.cost,
+            () => checkout({
+              label: `+${q.total} sliders for "${target.name}" (${packsText(q)})`,
+              price: q.cost,
+              apply: () => addSlidersToSlot(target.slotId, q.total)
+            }),
+            true
+          ));
+        }
+        const nb = boardForSize(fit.needed);
+        fitEl.appendChild(storeCard(
+          `New ${nb.sliders}-slider board`,
+          `A separate board sized for all ${fit.needed} columns. ${nb.label}.`,
+          nb.cost,
+          () => checkout({
+            label: `New board for this data: ${nb.label}`,
+            price: nb.cost,
+            apply: () => {
+              const slot = addSlot(nb.sliders);
+              startBoardForImport(slot);
+            }
+          }),
+          extra > 0 && !target.slotId
+        ));
+      } else fitWrap.classList.add("hidden-el");
+
+      // New boards
+      const boardsEl = document.getElementById("storeBoards");
+      boardsEl.innerHTML = "";
+      STORE.boards.forEach(tier => {
+        boardsEl.appendChild(storeCard(
+          `${tier.sliders} sliders`,
+          "A new board for another data set.",
+          tier.price,
+          () => checkout({
+            label: `New ${tier.sliders}-slider board`,
+            price: tier.price,
+            apply: () => { addSlot(tier.sliders); }
+          })
+        ));
+      });
+
+      // Slider packs
+      const sel = document.getElementById("storePackTarget");
+      sel.innerHTML = "";
+      const owned = boards.filter(b => b.slotId).map(b => ({ slotId: b.slotId, name: b.name }));
+      // A new board that's open in the builder but not saved yet
+      const draft = builderDraft && builderDraft.board;
+      if (draft && draft.slotId && !owned.some(o => o.slotId === draft.slotId)) {
+        owned.push({ slotId: draft.slotId, name: draft.name || "New Board" });
+      }
+      owned.forEach(b => {
+        const o = document.createElement("option");
+        o.value = b.slotId;
+        o.textContent = `${b.name} (${slotById(b.slotId).sliders})`;
+        sel.appendChild(o);
+      });
+      const want = (storeCtx && storeCtx.packTarget) || (activeBoard && activeBoard.slotId);
+      if (want && owned.some(b => b.slotId === want)) sel.value = want;
+
+      const packsEl = document.getElementById("storePacks");
+      packsEl.innerHTML = "";
+      STORE.packs.forEach(pk => {
+        packsEl.appendChild(storeCard(
+          `+${pk.sliders} sliders`,
+          "Grow a board you already have.",
+          pk.price,
+          () => {
+            const slotId = sel.value;
+            if (!slotId) return;
+            const name = (owned.find(o => o.slotId === slotId) || {}).name || "board";
+            checkout({
+              label: `+${pk.sliders} sliders for "${name}"`,
+              price: pk.price,
+              apply: () => addSlidersToSlot(slotId, pk.sliders)
+            });
+          }
+        ));
+      });
+    }
+
+    // ---- Checkout (not connected yet) -----------------------------------------
+    function checkout(item) {
+      const box = document.getElementById("storeCheckout");
+      box.innerHTML = "";
+      const line = document.createElement("div");
+      line.className = "co-line";
+      const l = document.createElement("span");
+      l.textContent = item.label;
+      const pr = document.createElement("b");
+      pr.textContent = money(item.price);
+      line.append(l, pr);
+
+      const note = document.createElement("div");
+      note.textContent = "Checkout is coming soon. When it's live, payment happens here and the sliders unlock right away.";
+
+      const actions = document.createElement("div");
+      actions.className = "co-actions";
+      if (isOwnerMode()) {
+        const sim = document.createElement("button");
+        sim.type = "button";
+        sim.className = "btn-primary";
+        sim.textContent = "Simulate purchase (developer)";
+        sim.addEventListener("click", () => completePurchase(item, true));
+        actions.appendChild(sim);
+      }
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "btn-secondary";
+      back.textContent = "Back";
+      back.addEventListener("click", () => {
+        box.classList.add("hidden-el");
+        document.getElementById("storeMain").classList.remove("hidden-el");
+      });
+      actions.appendChild(back);
+
+      box.append(line, note, actions);
+      box.classList.remove("hidden-el");
+      document.getElementById("storeMain").classList.add("hidden-el");
+    }
+
+    // Called by the real checkout later (and by "simulate" now)
+    function completePurchase(item, simulated) {
+      getEnt().orders.push({ label: item.label, price: item.price, at: Date.now(), simulated: !!simulated });
+      item.apply();
+      saveEnt();
+      const ctx = storeCtx;
+      closeStore();
+      afterPurchase(ctx);
+    }
+
+    function addSlot(sliders) {
+      const slot = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sliders, base: sliders };
+      getEnt().slots.push(slot);
+      saveEnt();
+      return slot;
+    }
+
+    function addSlidersToSlot(slotId, n) {
+      const slot = slotById(slotId);
+      if (slot) slot.sliders += n;
+      saveEnt();
+    }
+
+    // A purchased board for the spreadsheet: create it, switch to it, keep importing
+    function startBoardForImport(slot) {
+      const board = {
+        id: newBoardId(), kind: "custom", name: "Imported data",
+        sliders: makeDefaultSliders(1), timeMode: "sequence", slotId: slot.id, nextId: 2
+      };
+      boards.push(board);
+      saveBoards();
+      setActiveBoard(board.id);
+    }
+
+    // Refresh whatever screen sent the person to the store
+    function afterPurchase(ctx) {
+      updateBoardChrome();
+      if (builderDraft) renderBuilder();
+      if (importState && importState.analysis && !importState.analysis.error) {
+        const cap = sliderCapacity(activeBoard);
+        importState.selected = new Set(importState.analysis.numeric.slice(0, cap).map(c => c.index));
+        renderImport();
+      }
+      if (!builderDraft && !importState && openSlot()) {
+        // Bought a new board from the main screen: set it up now
+        openBuilder("new");
+      }
+      tick();
+    }
+
+    function initStore() {
+      document.getElementById("storeBtn").addEventListener("click", () => openStore({}));
+      document.getElementById("storeClose").addEventListener("click", closeStore);
+    }
+
+    // =========================================================================
+    //  TARGET CALCULATOR
+    //  Enter the configuration you want; the learned equation works out:
+    //   • what to set each variable to NOW so the next entry lands on target
+    //     (it solves the forecast step backwards, pull + drift + mirror included)
+    //   • whether it gets there on its own (the forecast run forward)
+    //   • how hard it is to hold there (the pattern's pull against it)
+    //  Classic also gets "biggest levers": the single moves that change
+    //  coherence and tension the most.
+    //  Until the relationships layer exists, each variable is solved on its own.
+    // =========================================================================
+    let targets = {};          // { id: value } for the active board
+    let previewUndo = null;    // slider values before "Preview" (custom boards)
+
+    function targetKey() { return "sbTarget_" + activeBoard.id; }
+
+    function loadTargets() {
+      targets = {};
+      try {
+        const t = JSON.parse(safeGet(targetKey()) || "{}");
+        if (t && typeof t === "object") {
+          DIM_IDS.forEach(id => {
+            if (t[id] != null && Number.isFinite(Number(t[id]))) targets[id] = clampVal(id, t[id]);
+          });
+        }
+      } catch { targets = {}; }
+      previewUndo = null;
+    }
+
+    function saveTargets() {
+      safeSet(targetKey(), JSON.stringify(targets));
+    }
+
+    const hasTargets = () => Object.keys(targets).length > 0;
+
+    // ---- Equation helpers ---------------------------------------------------
+    function stepCoefs(u) {
+      const L = u && u.learned;
+      return L ? { lam: L.lam, v: L.v, mu: L.mu } : { lam: UCF.DEFAULT.lam, v: UCF.DEFAULT.v, mu: UCF.DEFAULT.mu };
+    }
+
+    // One forecast step for one variable (0–5 scale), given its memory now and before
+    function stepOnce(c, x, M, Mprev) {
+      return freshForecast(c, { x, pull: M - x, drift: x - Mprev, asym: mirrorAsym(x, M) });
+    }
+
+    // Solve the step backwards: which value now lands closest to target next entry?
+    function solveLanding(c, t5, M, Mprev) {
+      let best = 0, bestErr = Infinity;
+      for (let i = 0; i <= 500; i++) {
+        const x = (i / 500) * 5;
+        const err = Math.abs(stepOnce(c, x, M, Mprev) - t5);
+        if (err < bestErr - 1e-9 || (Math.abs(err - bestErr) < 1e-9 && Math.abs(x - t5) < Math.abs(best - t5))) {
+          best = x; bestErr = err;
+        }
+      }
+      return { x5: best, miss: bestErr };
+    }
+
+    // Run the forecast forward with no input: where does it go on its own?
+    function naturalPath(u, c, id, x5, steps) {
+      const L = u.learned;
+      const w = 1 - Math.exp(-(L ? L.kAlpha : UCF.DEFAULT.alpha)); // memory update per step
+      let M = u.memory && u.memory[id] != null ? u.memory[id] : x5;
+      let Mprev = u.memoryPrev && u.memoryPrev[id] != null ? u.memoryPrev[id] : M;
+      let x = x5;
+      const path = [];
+      for (let k = 0; k < steps; k++) {
+        const next = stepOnce(c, x, M, Mprev);
+        Mprev = M;
+        M = M + w * (next - M);
+        x = next;
+        path.push(x);
+      }
+      return path;
+    }
+
+    // ---- The plan -----------------------------------------------------------
+    function planTargets() {
+      const u = runUCF();
+      const c = stepCoefs(u);
+      const raw = rawState || {};
+      const TOL = 0.1; // within 2% of the range counts as "on target"
+      const rows = [];
+      DIM_IDS.forEach(id => {
+        if (targets[id] == null) return;
+        const cur = raw[id] ?? defaultVal(id);
+        const tgt = targets[id];
+        const x5 = toUnit5(id, cur), t5 = toUnit5(id, tgt);
+        const M = u.memory && u.memory[id] != null ? u.memory[id] : x5;
+        const Mprev = u.memoryPrev && u.memoryPrev[id] != null ? u.memoryPrev[id] : M;
+        const gap5 = t5 - x5;
+        const on = Math.abs(gap5) <= TOL;
+        const land = solveLanding(c, t5, M, Mprev);
+        const path = naturalPath(u, c, id, x5, 60);
+        let reachIn = null;
+        for (let k = 0; k < path.length; k++) {
+          if (Math.abs(path[k] - t5) <= TOL) { reachIn = k + 1; break; }
+        }
+        rows.push({
+          id, cur, tgt, gap5, on,
+          landRaw: clampVal(id, fromUnit5(id, land.x5)),
+          landMiss: land.miss,
+          reachIn,
+          settle: clampVal(id, fromUnit5(id, path[path.length - 1])),
+          holdPull: Math.abs(c.lam * (M - t5)) / 5,      // share of range per step
+          pattern: clampVal(id, fromUnit5(id, M))
+        });
+      });
+      rows.sort((a, b) => Math.abs(b.gap5) - Math.abs(a.gap5));
+      return { rows, u };
+    }
+
+    // Classic (and custom boards with better/worse sliders): single biggest levers
+    function biggestLevers() {
+      const raw = rawState;
+      if (!raw) return null;
+      const judgedCustom = !isClassic() && DIM_IDS.some(id => DIM_MAP[id].dir !== 0);
+      if (!isClassic() && !judgedCustom) return null;
+      const calc = (st) => (isClassic() ? computeClassicParameters(st, st) : computeGenericParameters(st));
+      const base = calc(raw);
+      const moves = [];
+      DIM_IDS.forEach(id => {
+        const d = DIM_MAP[id];
+        [1, -1].forEach(sign => {
+          const nv = clampVal(id, raw[id] + sign * d.step * (isClassic() ? 1 : Math.max(1, Math.round((d.max - d.min) / d.step / 5))));
+          if (nv === raw[id]) return;
+          const p = calc({ ...raw, [id]: nv });
+          moves.push({ id, nv, dCoh: p.coherencePercent - base.coherencePercent, dTen: p.tensionScale - base.tensionScale });
+        });
+      });
+      const coh = moves.filter(m => m.dCoh > 0).sort((a, b) => b.dCoh - a.dCoh).slice(0, 2);
+      const ten = moves.filter(m => m.dTen < 0).sort((a, b) => a.dTen - b.dTen).slice(0, 2);
+      return { coh, ten };
+    }
+
+    function renderTargetPlan() {
+      const box = document.getElementById("targetPlan");
+      if (!box) return;
+
+      // Target markers on the slider cards
+      DIM_IDS.forEach(id => setText(id + "-target", targets[id] != null ? "target " + fmtVal(id, targets[id]) : ""));
+
+      const levers = biggestLevers();
+      if (!hasTargets() && !levers) {
+        box.classList.add("hidden-el");
+        return;
+      }
+      box.classList.remove("hidden-el");
+
+      const { rows, u } = hasTargets() ? planTargets() : { rows: [], u: null };
+      const parts = [];
+      parts.push(`<div class="tp-title">Target plan</div>`);
+
+      if (rows.length) {
+        const onCount = rows.filter(r => r.on).length;
+        const selfCount = rows.filter(r => !r.on && r.reachIn).length;
+        const avgGap = Math.round(avgOf(rows.map(r => Math.abs(r.gap5) / 5)) * 100);
+        parts.push(`<div class="tp-summary">${rows.length} of ${DIM_IDS.length} variables have a target · average gap ${avgGap}% of range · ` +
+          `${onCount} on target · ${selfCount} will get there on their own.</div>`);
+
+        const step = isClassic() ? "check-in" : "entry";
+        const steps = isClassic() ? "check-ins" : "entries";
+        rows.slice(0, 10).forEach(r => {
+          const name = escapeHtml(labelOf(r.id));
+          if (r.on) {
+            parts.push(`<div class="tp-row ok"><b>${name}: on target ✓</b>` +
+              `<span class="tp-detail">${escapeHtml(fmtVal(r.id, r.cur))} vs target ${escapeHtml(fmtVal(r.id, r.tgt))}` +
+              (r.holdPull > 0.005 ? `. Holding it here pushes against a pull of ~${Math.round(r.holdPull * 100)}% of range per ${step}.` : ".") +
+              `</span></div>`);
+            return;
+          }
+          const dir = r.gap5 > 0 ? "up" : "down";
+          const landText = r.landMiss <= 0.1
+            ? `To land on target next ${step}, set it to <b>${escapeHtml(fmtVal(r.id, r.landRaw))}</b> now` +
+              (Math.abs(toUnit5(r.id, r.landRaw) - toUnit5(r.id, r.tgt)) > 0.1
+                ? ` (${toUnit5(r.id, r.landRaw) > toUnit5(r.id, r.tgt) ? "above" : "below"} the target, because the equation moves it back by the next ${step})`
+                : "") + "."
+            : `It can't land on target in one ${step}; the closest it gets is from setting it to <b>${escapeHtml(fmtVal(r.id, r.landRaw))}</b>.`;
+          const ownText = r.reachIn
+            ? `On its own it gets there in about ${r.reachIn} ${r.reachIn === 1 ? step : steps}.`
+            : `On its own it settles near ${escapeHtml(fmtVal(r.id, r.settle))}, short of the target.`;
+          const holdText = r.holdPull > 0.005
+            ? ` Holding it at target pushes against a pull of ~${Math.round(r.holdPull * 100)}% of range per ${step} (its pattern sits at ${escapeHtml(fmtVal(r.id, r.pattern))}).`
+            : "";
+          parts.push(`<div class="tp-row"><b>${name}: ${escapeHtml(fmtVal(r.id, r.cur))} → ${escapeHtml(fmtVal(r.id, r.tgt))} (${dir})</b>` +
+            `<span class="tp-detail">${landText} ${ownText}${holdText}</span></div>`);
+        });
+        if (rows.length > 10) parts.push(`<div class="tp-note">+${rows.length - 10} more with smaller gaps.</div>`);
+        if (u && u.learned && !u.learned.fitted) {
+          parts.push(`<div class="tp-note">Using starting values until there are ${UCF.MIN_LEARN} ${unitWord(2)} of history, so these are rough.</div>`);
+        }
+        parts.push(`<div class="tp-note">Each variable is solved on its own for now. Once the engine learns relationships between variables, the plan will also find indirect levers.</div>`);
+      } else {
+        parts.push(`<div class="tp-summary">No target set. Tap Target to enter the configuration you want to reach.</div>`);
+      }
+
+      if (levers && (levers.coh.length || levers.ten.length)) {
+        const mv = (m) => `${escapeHtml(labelOf(m.id))} to ${escapeHtml(fmtVal(m.id, m.nv))}`;
+        const bits = [];
+        if (levers.coh.length) bits.push("raise coherence most: " + levers.coh.map(m => `${mv(m)} (+${m.dCoh}%)`).join(", "));
+        if (levers.ten.length) bits.push("lower tension most: " + levers.ten.map(m => `${mv(m)} (${m.dTen}%)`).join(", "));
+        parts.push(`<div class="tp-row"><b>Biggest single levers</b><span class="tp-detail">${bits.join(" · ")}.</span></div>`);
+      }
+
+      if (rows.length && !isClassic()) {
+        parts.push(`<div class="tp-actions">` +
+          (previewUndo
+            ? `<button type="button" class="btn-secondary" id="tpUndo">Undo preview</button>`
+            : `<button type="button" class="btn-secondary" id="tpPreview">Preview: set sliders to the land-on-target values</button>`) +
+          `<button type="button" class="btn-secondary" id="tpEdit">Edit target</button></div>`);
+      } else if (rows.length) {
+        parts.push(`<div class="tp-actions"><button type="button" class="btn-secondary" id="tpEdit">Edit target</button></div>`);
+      }
+
+      const html = parts.join("");
+      if (box.dataset.html !== html) {
+        box.innerHTML = html;
+        box.dataset.html = html;
+        const ed = document.getElementById("tpEdit");
+        if (ed) ed.addEventListener("click", openTarget);
+        const pv = document.getElementById("tpPreview");
+        if (pv) pv.addEventListener("click", previewLanding);
+        const un = document.getElementById("tpUndo");
+        if (un) un.addEventListener("click", undoPreview);
+      }
+    }
+
+    // Custom boards: try the recommended values on the sliders (not logged)
+    function previewLanding() {
+      if (isClassic() || !rawState) return;
+      const { rows } = planTargets();
+      previewUndo = { ...rawState };
+      const next = { ...rawState };
+      rows.forEach(r => { if (!r.on) next[r.id] = r.landRaw; });
+      applyStateToSliders(next);
+      onBoardChange(true);
+    }
+
+    function undoPreview() {
+      if (!previewUndo) return;
+      applyStateToSliders(previewUndo);
+      previewUndo = null;
+      onBoardChange(true);
+    }
+
+    // ---- Target editor --------------------------------------------------------
+    function openTarget() {
+      const rowsEl = document.getElementById("targetRows");
+      rowsEl.innerHTML = "";
+      const u = runUCF();
+      DIM_IDS.forEach(id => {
+        const row = document.createElement("div");
+        row.className = "target-row";
+        const name = document.createElement("span");
+        name.className = "t-name";
+        name.textContent = labelOf(id);
+        name.title = labelOf(id);
+        const now = document.createElement("span");
+        now.className = "t-num";
+        now.textContent = fmtVal(id, rawState ? rawState[id] : defaultVal(id));
+        const pat = document.createElement("span");
+        pat.className = "t-num t-pattern";
+        pat.textContent = u.memory && u.memory[id] != null ? fmtVal(id, clampVal(id, fromUnit5(id, u.memory[id]))) : "—";
+        pat.title = "Where its learned pattern sits";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.inputMode = "decimal";
+        inp.className = "value-input";
+        inp.style.width = "100%";
+        inp.dataset.id = id;
+        inp.placeholder = `${fmtShort(DIM_MAP[id].min)}–${fmtShort(DIM_MAP[id].max)}`;
+        inp.value = targets[id] != null ? fmtVal(id, targets[id]) : "";
+        inp.setAttribute("aria-label", labelOf(id) + " target");
+        row.append(name, now, pat, inp);
+        rowsEl.appendChild(row);
+      });
+      document.getElementById("targetError").textContent = "";
+      document.getElementById("targetOverlay").classList.remove("hidden");
+    }
+
+    function closeTarget() {
+      document.getElementById("targetOverlay").classList.add("hidden");
+    }
+
+    function saveTarget() {
+      const next = {};
+      let bad = null;
+      document.querySelectorAll("#targetRows input").forEach(inp => {
+        const t = inp.value.trim();
+        if (!t) return;
+        const id = inp.dataset.id;
+        const n = parseNum(t);
+        if (!Number.isFinite(n)) { bad = bad || `"${labelOf(id)}": that target isn't a number.`; return; }
+        const d = DIM_MAP[id];
+        if (n < d.min || n > d.max) {
+          bad = bad || `"${labelOf(id)}": ${fmtVal(id, n)} is outside this slider's range ` +
+            `(${fmtVal(id, d.min)} to ${fmtVal(id, d.max)}). Widen the range in Edit board, or pick a value inside it.`;
+          return;
+        }
+        next[id] = clampVal(id, n);
+      });
+      if (bad) {
+        document.getElementById("targetError").textContent = bad;
+        return;
+      }
+      targets = next;
+      saveTargets();
+      previewUndo = null;
+      closeTarget();
+      tick();
+    }
+
+    function initTarget() {
+      document.getElementById("targetBtn").addEventListener("click", openTarget);
+      document.getElementById("targetCancel").addEventListener("click", closeTarget);
+      document.getElementById("targetSave").addEventListener("click", saveTarget);
+      document.getElementById("targetUseNow").addEventListener("click", () => {
+        document.querySelectorAll("#targetRows input").forEach(inp => {
+          const id = inp.dataset.id;
+          inp.value = fmtVal(id, rawState ? rawState[id] : defaultVal(id));
+        });
+      });
+      document.getElementById("targetClear").addEventListener("click", () => {
+        document.querySelectorAll("#targetRows input").forEach(inp => { inp.value = ""; });
+      });
+    }
+
+    // =========================================================================
+    //  EXPORT CSV
+    //  Timestamp + one column per slider, in each slider's own units.
+    //  The file imports straight back in.
+    // =========================================================================
+    function csvCell(v) {
+      const s = String(v ?? "");
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function exportCSV() {
+      let rows = stateHistory;
+      if (isClassic()) {
+        // Classic history has extra "hold" points for the graph; keep real changes only
+        rows = stateHistory.filter((p, i) => i === 0 || !statesEqual(p.state, stateHistory[i - 1].state));
+      }
+      if (!rows.length) {
+        alert(isClassic() ? "There's no history to export yet." : "There are no entries to export yet. Log an entry or import data first.");
+        return;
+      }
+      const header = ["Timestamp", ...dimensions.map(d => d.label)];
+      const lines = [header.map(csvCell).join(",")];
+      rows.forEach(p => {
+        lines.push([new Date(p.t).toISOString(), ...DIM_IDS.map(id => p.state[id] ?? "")].map(csvCell).join(","));
+      });
+      const csv = lines.join("\r\n") + "\r\n";
+      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const slug = activeBoard.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "StateBoard";
+      a.href = url;
+      a.download = `${slug}_${dayKey(Date.now())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   </script>
 </body>
