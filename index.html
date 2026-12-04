@@ -1496,6 +1496,107 @@
       color: #a6aec8;
     }
 
+    /* Panel sections: order comes from each board's saved layout (draggable) */
+    .panel {
+      position: relative;
+    }
+
+    .panel > .panel-section {
+      position: relative;
+    }
+
+    .panel > .footer-note { order: 98; }
+    .panel > .layout-reset-row { order: 99; }
+
+    .panel > .panel-section > .panel-section-title,
+    .panel > .panel-section > .state-header,
+    .panel > .panel-section > .history-header-row {
+      padding-right: 28px;
+    }
+
+    .block-handle {
+      position: absolute;
+      top: -3px;
+      right: -4px;
+      width: 26px;
+      height: 24px;
+      border: none;
+      border-radius: 7px;
+      background: none;
+      color: #5d6480;
+      cursor: grab;
+      touch-action: none;
+      font-size: 15px;
+      line-height: 1;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .block-handle:hover,
+    .block-handle:focus-visible {
+      color: #c3ceff;
+      background: rgba(170, 202, 255, 0.1);
+      outline: none;
+    }
+
+    .panel-section.dragging {
+      opacity: 0.5;
+      outline: 1px dashed rgba(69, 224, 255, 0.7);
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+
+    .drop-indicator {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 3px;
+      border-radius: 3px;
+      background: #45e0ff;
+      box-shadow: 0 0 8px rgba(69, 224, 255, 0.6);
+      pointer-events: none;
+      z-index: 5;
+      display: none;
+    }
+
+    body.is-dragging,
+    body.is-dragging * {
+      user-select: none;
+      cursor: grabbing !important;
+    }
+
+    .layout-reset-row {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 2px;
+    }
+
+    .layout-reset-row .lock-link {
+      font-size: 0.72rem;
+      color: #6f7898;
+    }
+
+    @media (max-width: 768px) {
+      .block-handle {
+        width: 34px;
+        height: 30px;
+        top: -6px;
+        right: -6px;
+      }
+      .panel > .panel-section > .panel-section-title,
+      .panel > .panel-section > .state-header,
+      .panel > .panel-section > .history-header-row {
+        padding-right: 34px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      /* Phone: Classic's Reading tab also shows the history graph */
+      body[data-board="classic"][data-tab="analysis"] .panel [data-section="history"] { display: block; }
+    }
+
     .target-btn {
       border-color: rgba(255, 213, 79, 0.6);
       color: #fff1c1;
@@ -2175,8 +2276,8 @@
 K(Δt) = κ₀e<sup>−αΔt</sup> + κ₁cos(ωΔt)e<sup>−βΔt</sup>
 Ψ<sub>future</sub> = α(t<sub>c</sub>) Ψ<sub>old</sub> + (1 − α(t<sub>c</sub>)) Ψ<sub>new</sub>,   α = e<sup>−βΔt<sub>c</sub></sup>·S
 D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) + r(S<sub>n</sub> − κ<sub>n</sub>)   Γ = d/dt |Ψ<sub>c</sub>|²
-Ψ<sub>new</sub> = x + λ̂(M − x) + v̂·v<sub>A</sub> + μ̂·A[Ψ*(t, 1/z)],   M = ∫K(t−τ)Ψ(τ)dτ / ∫K
-λ̂, v̂, μ̂, D̂ and the kernel's α, ω are learned from the history</pre>
+Ψ<sub>new</sub> = x + λ(M − x) + v·v<sub>A</sub> + μ·A[Ψ*(t, 1/z)],   M = ∫K(t−τ)Ψ(τ)dτ / ∫K
+λ, v, μ, D and the kernel's α, ω are learned from the history</pre>
       </div>
 
       <div class="panel-section" data-section="field">
@@ -2267,6 +2368,9 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
         <canvas id="historyCanvas"></canvas>
       </div>
 
+      <div class="layout-reset-row">
+        <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
+      </div>
       <div class="footer-note" id="footerNote">
         Move the sliders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -2642,7 +2746,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       });
       safeSet(TAB_KEY, name);
       window.scrollTo(0, 0);
-      if (name === "history") {
+      if (name === "history" || name === "analysis") {
         requestAnimationFrame(() => {
           resizeCanvas();
           renderHistory();
@@ -3160,6 +3264,7 @@ D(t⁺) = D(t⁻)(1 + c(1 − S))   κ<sub>n</sub>(t⁺) = κ<sub>n</sub>(t⁻) 
       if (windowSelectEl) {
         windowSelectEl.addEventListener("change", () => {
           activeWindowKey = windowSelectEl.value;
+          safeSet("sbWindow_" + activeBoard.id, activeWindowKey);
           renderHistory();
         });
       }
@@ -5051,6 +5156,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     function setActiveBoard(id, opts = {}) {
       activeBoard = (id !== "classic" && boards.find(b => b.id === id)) || CLASSIC_BOARD;
       safeSet(ACTIVE_BOARD_KEY, activeBoard.id);
+      document.body.dataset.board = isClassic() ? "classic" : "custom";
       applyBoardDims();
       loadTargets();
 
@@ -5061,10 +5167,14 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       buildStatePills();
       buildHistoryFilters();
 
-      activeWindowKey = isClassic() ? "10m" : "all";
+      const savedWindow = safeGet("sbWindow_" + activeBoard.id);
+      activeWindowKey = savedWindow && (savedWindow === "all" || WINDOW_MS[savedWindow])
+        ? savedWindow
+        : (isClassic() ? "10m" : "all");
       if (windowSelectEl) windowSelectEl.value = activeWindowKey;
 
       updateBoardChrome();
+      applyLayout();
       loadFromStorageOrDefaults();
       resizeCanvas();
       if (!opts.boot) tick();
@@ -5491,6 +5601,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       initImport();
       initStore();
       initTarget();
+      initLayout();
       document.getElementById("exportBtn").addEventListener("click", exportCSV);
     }
 
@@ -6826,6 +6937,185 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // =========================================================================
+    //  DRAGGABLE LAYOUT
+    //  Every panel section can be dragged by its ⠿ handle (mouse or touch), or
+    //  moved with the arrow keys after focusing the handle. Each board keeps its
+    //  own order. Classic starts with the graph and reading first.
+    // =========================================================================
+    // Default order: what people look at most goes first; the static, technical
+    // sections (the field heading, live parameters and full equation) go last.
+    const LAYOUT_DEFAULTS = {
+      classic: ["history", "analysis", "vector", "loop", "title", "params", "equation"],
+      custom: ["history", "analysis", "vector", "loop", "title", "params", "equation"]
+    };
+    const BLOCK_NAMES = {
+      title: "Board title", vector: "State vector", equation: "Equation", params: "Current parameters",
+      loop: "Adaptive loop", analysis: "Reading", history: "History graph"
+    };
+    let layoutBlocks = {};   // id → section element
+    let dragState = null;
+
+    function layoutKey() { return "sbLayout_" + activeBoard.id; }
+
+    function currentOrder() {
+      const def = LAYOUT_DEFAULTS[isClassic() ? "classic" : "custom"];
+      let saved = null;
+      try { saved = JSON.parse(safeGet(layoutKey()) || "null"); } catch { saved = null; }
+      if (!Array.isArray(saved)) return def.slice();
+      // Keep only known blocks, then add any missing ones in default position
+      const order = saved.filter(id => layoutBlocks[id] && def.includes(id));
+      def.forEach(id => { if (!order.includes(id)) order.splice(Math.min(def.indexOf(id), order.length), 0, id); });
+      return order;
+    }
+
+    function applyLayout(order) {
+      if (!Object.keys(layoutBlocks).length) return;
+      order = order || currentOrder();
+      order.forEach((id, i) => { if (layoutBlocks[id]) layoutBlocks[id].style.order = String(i + 1); });
+    }
+
+    function saveLayout(order) {
+      safeSet(layoutKey(), JSON.stringify(order));
+      applyLayout(order);
+      requestAnimationFrame(() => { resizeCanvas(); renderHistory(); });
+    }
+
+    function visibleBlockIds(order) {
+      return order.filter(id => layoutBlocks[id] && layoutBlocks[id].offsetParent !== null);
+    }
+
+    // Move `id` so it sits before `beforeId` (or at the end of the visible run)
+    function moveBlock(order, id, beforeId) {
+      const next = order.filter(x => x !== id);
+      if (beforeId && next.includes(beforeId)) next.splice(next.indexOf(beforeId), 0, id);
+      else {
+        const vis = visibleBlockIds(next);
+        const lastVis = vis[vis.length - 1];
+        next.splice(lastVis ? next.indexOf(lastVis) + 1 : next.length, 0, id);
+      }
+      return next;
+    }
+
+    function initLayout() {
+      const panel = document.querySelector(".panel");
+      if (!panel) return;
+      const find = (sel) => {
+        const el = panel.querySelector(sel);
+        return el ? el.closest(".panel > .panel-section") : null;
+      };
+      layoutBlocks = {
+        title: find("#fieldBoardTitle"),
+        vector: find("#stateGrid"),
+        equation: find(".eq-full"),
+        params: find("#parameters"),
+        loop: find("#ucfStatus"),
+        analysis: find("#ai-analysis"),
+        history: find("#historyCanvas")
+      };
+      Object.keys(layoutBlocks).forEach(k => { if (!layoutBlocks[k]) delete layoutBlocks[k]; });
+
+      const indicator = document.createElement("div");
+      indicator.className = "drop-indicator";
+      panel.appendChild(indicator);
+
+      Object.entries(layoutBlocks).forEach(([id, block]) => {
+        block.dataset.block = id;
+        const h = document.createElement("button");
+        h.type = "button";
+        h.className = "block-handle";
+        h.textContent = "⠿";
+        h.title = `Drag to move ${BLOCK_NAMES[id]} (or focus and use ↑ ↓)`;
+        h.setAttribute("aria-label", `Move ${BLOCK_NAMES[id]}`);
+        block.appendChild(h);
+
+        h.addEventListener("pointerdown", (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          h.setPointerCapture(e.pointerId);
+          dragState = { id, block, handle: h, target: null };
+          block.classList.add("dragging");
+          document.body.classList.add("is-dragging");
+        });
+
+        h.addEventListener("pointermove", (e) => {
+          if (!dragState || dragState.id !== id) return;
+          autoScroll(panel, e.clientY);
+          const order = currentOrder();
+          const others = visibleBlockIds(order).filter(x => x !== id);
+          let before = null;
+          for (const o of others) {
+            const r = layoutBlocks[o].getBoundingClientRect();
+            if (e.clientY < r.top + r.height / 2) { before = o; break; }
+          }
+          dragState.target = before;
+          // Indicator line
+          let top;
+          if (before) top = layoutBlocks[before].offsetTop - 6;
+          else if (others.length) {
+            const last = layoutBlocks[others[others.length - 1]];
+            top = last.offsetTop + last.offsetHeight + 3;
+          }
+          if (top != null) {
+            indicator.style.top = top + "px";
+            indicator.style.display = "block";
+          }
+        });
+
+        const finish = (commit) => {
+          if (!dragState || dragState.id !== id) return;
+          block.classList.remove("dragging");
+          document.body.classList.remove("is-dragging");
+          indicator.style.display = "none";
+          if (commit && dragState.target !== undefined) {
+            const order = currentOrder();
+            const next = moveBlock(order, id, dragState.target);
+            if (next.join() !== order.join()) saveLayout(next);
+          }
+          dragState = null;
+        };
+        h.addEventListener("pointerup", () => finish(true));
+        h.addEventListener("pointercancel", () => finish(false));
+        h.addEventListener("lostpointercapture", () => finish(false));
+
+        // Keyboard: ↑ / ↓ move one place among the sections on screen
+        h.addEventListener("keydown", (e) => {
+          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          e.preventDefault();
+          const order = currentOrder();
+          const vis = visibleBlockIds(order);
+          const i = vis.indexOf(id);
+          if (e.key === "ArrowUp" && i > 0) saveLayout(moveBlock(order, id, vis[i - 1]));
+          if (e.key === "ArrowDown" && i >= 0 && i < vis.length - 1) saveLayout(moveBlock(order, id, vis[i + 2] || null));
+          h.focus();
+        });
+      });
+
+      const reset = document.getElementById("layoutReset");
+      if (reset) {
+        reset.addEventListener("click", () => {
+          try { localStorage.removeItem(layoutKey()); } catch { /* ignore */ }
+          applyLayout();
+          requestAnimationFrame(() => { resizeCanvas(); renderHistory(); });
+        });
+      }
+      applyLayout();
+    }
+
+    // While dragging near an edge, scroll the panel (desktop) or the page (phone)
+    function autoScroll(panel, y) {
+      const scrollsInside = panel.scrollHeight > panel.clientHeight + 2 &&
+        getComputedStyle(panel).overflowY !== "visible";
+      const r = scrollsInside ? panel.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+      const edge = 50, speed = 14;
+      let d = 0;
+      if (y < r.top + edge) d = -speed;
+      else if (y > r.bottom - edge - (scrollsInside ? 0 : 70)) d = speed; // phone: tab bar at the bottom
+      if (!d) return;
+      if (scrollsInside) panel.scrollTop += d;
+      else window.scrollBy(0, d);
     }
   </script>
 </body>
