@@ -4713,6 +4713,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 00:17 ET</div>
       <div class="footer-note" id="footerNote">
         Move the sliders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -7756,7 +7757,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     }
 
     function mirrorTestText(L) {
-      const intro = "Mirror: each variable balanced against its complement, everything that isn't it. It switches on only where a variable is pulled against the rest of the board (variables that simply move together are covered by relationships). The part off the board shows up as unexplained movement. Experimental.";
+      const intro = "Mirror: balances each variable against everything that isn't it. Made for large, closed datasets where every part belongs to one whole. Experimental.";
       if (FIELD_IDS.length < 2) {
         return `${intro}\nOnly one variable: there's no measured complement, so the mirror can't be tested here.`;
       }
@@ -7771,7 +7772,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const onIds = ids.filter(id => pv[id].mirror);
 
       const overall = !onIds.length
-        ? "Overall: off for every variable. Common when the board holds only a small part of what moves these variables."
+        ? "Overall: off for every variable. Expected unless the data is one closed whole."
         : `Overall: on for ${onIds.length} of ${ids.length}; ` + (t.mirrorGain > 0.005 ? `forecast ${(t.mirrorGain * 100).toFixed(1)}% better.`
           : t.mirrorGain < -0.005 ? `forecast ${(-t.mirrorGain * 100).toFixed(1)}% worse.` : "no measurable change to the forecast.");
 
