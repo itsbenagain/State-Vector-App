@@ -2124,6 +2124,33 @@
        BOARDS: switcher, custom board builder, log entry
        ------------------------------------------------------------------ */
     /* Hideable toolbar: keeps the board menu, Log entry and the check-in badge */
+    /* Custom boards: the practice-test skill, top right */
+    .skill-badge {
+      order: -1;
+      flex-basis: 100%;
+      max-width: max-content;
+      margin-left: auto;
+      background: rgba(255, 213, 79, 0.1);
+      border: 1px solid rgba(255, 213, 79, 0.55);
+      border-radius: 999px;
+      color: #ffe082;
+      font: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 2px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .skill-badge.low {
+      background: rgba(255, 138, 101, 0.12);
+      border-color: rgba(255, 138, 101, 0.7);
+      color: #ffab91;
+    }
+    .skill-badge:hover { filter: brightness(1.2); }
+    body.tools-hidden .skill-badge { flex-basis: auto; margin-left: 0; font-size: 0.64rem; padding: 2px 8px; }
+    @media (max-width: 640px) { .skill-badge { margin-left: 0; } }
+
     .store-forever {
       margin-top: 8px;
       padding: 7px 10px;
@@ -5576,6 +5603,7 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
           </div>
         </div>
         <div class="panel-header-right">
+          <button type="button" id="skillBadge" class="skill-badge hidden-el" title="Forecast skill on the practice test. Tap to see what it means."></button>
           <span id="timestamp">Last change: —</span>
           <span id="entryModeSwitch" class="mode-switch hidden-el" role="group" aria-label="How entries are saved">
             <button type="button" data-mode="log" title="Log mode: move the faders, then tap Log entry to save one entry">Log</button>
@@ -5785,7 +5813,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 11:45 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 11:53 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6250,6 +6278,13 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         howBtn.addEventListener("click", () => { howO.classList.remove("hidden"); const b = howO.querySelector(".onboarding-body"); if (b) b.scrollTop = 0; });
         document.getElementById("howClose").addEventListener("click", () => howO.classList.add("hidden"));
         howO.addEventListener("click", (e) => { if (e.target === howO) howO.classList.add("hidden"); });
+        const sb = document.getElementById("skillBadge");
+        if (sb) sb.addEventListener("click", () => {
+          howO.classList.remove("hidden");
+          const secs = howO.querySelectorAll(".how-sec");
+          const checks = [...secs].find(d => /checks itself/i.test(d.querySelector("summary").textContent));
+          if (checks) { checks.open = true; setTimeout(() => checks.scrollIntoView({ block: "start" }), 30); }
+        });
       }
       const aboutOv = document.getElementById("aboutOverlay");
       if (aboutOv) aboutOv.addEventListener("click", (e) => { if (e.target === aboutOv) closeAbout(); });
@@ -7750,6 +7785,22 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
     // A quiet marker when the forecast doesn't beat "same as last time" on the practice test
     let lowSkillOn = false;
+    // Top-right skill badge: custom boards only, once the practice test has run
+    function updateSkillBadge(skill) {
+      const b = document.getElementById("skillBadge");
+      if (!b) return;
+      const show = !isClassic() && skill != null && Number.isFinite(skill);
+      b.classList.toggle("hidden-el", !show);
+      if (!show) return;
+      const low = skill < 0;
+      b.classList.toggle("low", low);
+      const pct = Math.round(Math.abs(skill) * 100);
+      setText("skillBadge", low ? (skill < -0.5 ? "LOW SKILL" : `LOW SKILL −${pct}%`) : `SKILL +${pct}%`);
+      b.title = low
+        ? "On the practice test, this board's forecast doesn't beat \"same as last time\" yet. Tap to see what that means."
+        : `On the practice test, this board's forecast misses are ${pct}% smaller than \"same as last time\". Tap to see what that means.`;
+    }
+
     function markLowSkill(on) {
       lowSkillOn = on && !isClassic();
       const tag = document.getElementById("lowSkillTag");
@@ -10009,6 +10060,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         setText("lrnD", Math.round((L.sigma / 5) * 100) + "%");
         // Far below zero only means "no change" is nearly perfect on this data: cap it readably
         markLowSkill(!!(L.test && L.test.skill < 0));
+        updateSkillBadge(L.test ? L.test.skill : null);
         setText("lrnSkill", !L.test ? "—" : L.test.skill >= 0 ? "+" + Math.round(L.test.skill * 100) + "%"
           : L.test.skill < -0.5 ? "below" : "−" + Math.abs(Math.round(L.test.skill * 100)) + "%");
         // Cone calibration out of 100: a ±σ cone should hold about 68% of new values.
@@ -10043,6 +10095,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       } else {
         ["lrnLam", "lrnV", "lrnMu", "lrnD", "lrnSkill", "lrnCover", "lrnLinks"].forEach(id => setText(id, "—"));
         markLowSkill(false);
+        updateSkillBadge(null);
         setHtml("mirrorTest", "");
         setText("loopMirrorPeek", "");
         setText("kernelLine", "");
