@@ -5639,7 +5639,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 09:46 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 09:55 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -13826,18 +13826,44 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     }
 
-    // A ready-to-fill CSV showing the required layout: Timestamp first, then one
-    // column per fader (this board's names), with two example rows
-    function saveCsvFile(lines, filename) {
-      const blob = new Blob(["\uFEFF" + lines.map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    // ---- Saving a file (works on phones too) ----------------------------------
+    // Phones: the share sheet (Save to Files / Drive, or send it). Elsewhere, or if
+    // sharing isn't available: a normal download. If the page is open inside an
+    // app's viewer that blocks downloads, say so instead of failing silently.
+    const isTouchDevice = () => window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    async function saveFile(blob, filename, title) {
+      if (isTouchDevice() && navigator.share && window.File) {
+        try {
+          const file = new File([blob], filename, { type: (blob.type || "").split(";")[0] });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: title || filename });
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === "AbortError") return;          // closed the share sheet
+        }
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = filename;
+      a.rel = "noopener";
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      if (isTouchDevice()) {
+        setTimeout(() => sbNotice("Saving " + filename,
+          "If nothing downloaded, this page is probably open inside another app's viewer, which blocks downloads. " +
+          "Open StateBoard in your browser (Chrome or Safari) at benjaminmillermusic.com/ouroboreality#stateboard and try again."), 900);
+      }
+    }
+
+    // A ready-to-fill CSV showing the required layout: Timestamp first, then one
+    // column per fader (this board's names), with two example rows
+    function saveCsvFile(lines, filename) {
+      const blob = new Blob(["\uFEFF" + lines.map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+      saveFile(blob, filename);
     }
 
     // A small, readable example: two weeks of daily check-ins.
@@ -14012,14 +14038,7 @@ ${sec("The equation", equation)}
 
     function downloadReading() {
       const blob = new Blob([buildReadingPage()], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = readingFileName();
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      saveFile(blob, readingFileName(), "StateBoard reading");
     }
 
     function printReading() {
@@ -14061,15 +14080,8 @@ ${sec("The equation", equation)}
       });
       const csv = lines.join("\r\n") + "\r\n";
       const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
       const slug = activeBoard.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "StateBoard";
-      a.href = url;
-      a.download = `${slug}_${dayKey(Date.now())}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveFile(blob, `${slug}_${dayKey(Date.now())}.csv`, activeBoard.name + " data");
     }
 
     // =========================================================================
