@@ -6991,8 +6991,12 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     }
 
     // Same fit, with the mirror faded in by weight w (0 = off, 1 = full strength)
+    // The mirror only ever balances: a variable is pulled against its complement
+    // (μ̂ > 0). If the fit wants the opposite (moving with the rest of the board, which
+    // the relationship terms already cover), the mirror is left out of that fit.
     function fitOwnW(A, M, n, from, to, P, w, prior) {
-      const c = fitOwn(A, M, n, from, to, P, w > 0, prior);
+      let c = fitOwn(A, M, n, from, to, P, w > 0, prior);
+      if (w > 0 && !(c.mu > 0)) return fitOwn(A, M, n, from, to, P, false, prior);
       if (w > 0 && w < 1) c.mu *= w;
       return c;
     }
@@ -7247,7 +7251,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           const nm2 = fitOwn(A, M, n, off, c1, 0, false, priorSel);
           const wm2 = fitOwn(A, M, n, off, c1, 0, true, priorSel);
           const g2 = gain(sseVar(A, M, n, c1, c2, nm2).s, sseVar(A, M, n, c1, c2, wm2).s);
-          const worst = Math.min(g1, g2);
+          // Balancing only: both checks must find the variable pulled against the rest
+          const worst = wm1.mu > 0 && wm2.mu > 0 ? Math.min(g1, g2) : 0;
           w = Math.max(0, Math.min(1, (worst - 0.005) / 0.025));
         }
         let pick = fitOwnW(A, M, n, off, c1, 0, w, priorSel);
@@ -7343,7 +7348,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     // version, the sliders and their ranges, which variables are in the field, and every
     // entry. Reopening the board with the same fingerprint loads it instantly; any change
     // to the data or setup makes the fingerprint differ, so it's learned fresh.
-    const ENGINE_VERSION = "ucf-2026-12-06";
+    const ENGINE_VERSION = "ucf-2026-12-07";
     const LEARN_SAVE_MS = 1500;      // only save results that took at least this long
     function learnedKey(b) { return "sbBoard_" + b.id + "_learned"; }
     function learnFingerprint() {
@@ -7432,7 +7437,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         for (let k = 0; k < N; k++) {
           const own = fitOwnW(A, M, k, from, cut, model.periods[k], model.mirrorW[k], pTrain);
           const ownNM = fitOwn(A, M, k, from, cut, model.periods[k], false, pTrainNoMir);
-          const ownM = fitOwn(A, M, k, from, cut, model.periods[k], true, pTrain);
+          const ownM = fitOwnW(A, M, k, from, cut, model.periods[k], 1, pTrain);
           const lk = fitLinkCoefs(A, M, k, own, model.linkSel[k], from, cut);
           const lkNM = fitLinkCoefs(A, M, k, ownNM, model.linkSel[k], from, cut);
           const lkM = fitLinkCoefs(A, M, k, ownM, model.linkSel[k], from, cut);
@@ -7751,7 +7756,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     }
 
     function mirrorTestText(L) {
-      const intro = "Mirror: each variable read against its complement, everything that isn't it. The board measures part of that (the rest of the board); the part off the board shows up as unexplained movement. Experimental.";
+      const intro = "Mirror: each variable balanced against its complement, everything that isn't it. It switches on only where a variable is pulled against the rest of the board (variables that simply move together are covered by relationships). The part off the board shows up as unexplained movement. Experimental.";
       if (FIELD_IDS.length < 2) {
         return `${intro}\nOnly one variable: there's no measured complement, so the mirror can't be tested here.`;
       }
@@ -7770,20 +7775,22 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         : `Overall: on for ${onIds.length} of ${ids.length}; ` + (t.mirrorGain > 0.005 ? `forecast ${(t.mirrorGain * 100).toFixed(1)}% better.`
           : t.mirrorGain < -0.005 ? `forecast ${(-t.mirrorGain * 100).toFixed(1)}% worse.` : "no measurable change to the forecast.");
 
-      const lines = ids.map(id => {
+      // Only variables where the mirror passed every practice check get their own line.
+      // For the rest, a single test window is too short to say anything per variable
+      // (the swings are mostly chance), so they're simply listed as off.
+      const lines = onIds.map(id => {
         const g = by[id] || 0;
         const w = pv[id].mirrorW;
         const ratio = pv[id].mode === "ratio" ? " · read in ratios" : "";
-        let status;
-        if (pv[id].mirror) {
-          const strength = w != null && w < 0.999 ? ` at ${Math.round(w * 100)}%` : "";
-          const dir = pv[id].mu > 0 ? " · balances against the rest" : pv[id].mu < 0 ? " · moves with the rest" : "";
-          status = `on${strength} · ` + (g > 0.005 ? `helps ${pc(g)}` : g < -0.005 ? `hurts ${pc(g)}` : "no change") + dir;
-        } else {
-          status = g > 0.005 ? `off · would help ${pc(g)}, not consistently` : "off · no help";
-        }
-        return `• ${labelOf(id)}: ${status}${ratio}`;
+        const strength = w != null && w < 0.999 ? ` at ${Math.round(w * 100)}%` : "";
+        const dir = pv[id].mu > 0 ? " · balances against the rest" : pv[id].mu < 0 ? " · moves with the rest" : "";
+        const eff = g > 0.005 ? `helps ${pc(g)}` : g < -0.005 ? `hurts ${pc(g)}` : "no change";
+        return `• ${labelOf(id)}: on${strength} · ${eff}${dir}${ratio}`;
       });
+      const offIds = ids.filter(id => !pv[id].mirror);
+      if (offIds.length && onIds.length) {
+        lines.push(`Off (no consistent effect): ${offIds.map(labelOf).join(", ")}.`);
+      }
 
       const ex = t.explained;
       const complete = ex == null ? ""
