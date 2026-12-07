@@ -5591,7 +5591,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 06:55 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 07:02 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6292,9 +6292,8 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       return DIM_IDS.every(id => (a[id] ?? 0) === (b[id] ?? 0));
     }
 
-    // Adds a point to history. Rapid changes are merged, and a "hold" point is
-    // inserted so the graph shows a step at the moment of change instead of a
-    // slow fake slope from the previous point.
+    // Adds a point to history. Rapid changes are merged. The graph draws a
+    // straight line from the previous point to this one.
     function recordState(state, t) {
       const last = stateHistory[stateHistory.length - 1];
 
@@ -6306,13 +6305,6 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         return;
       }
 
-      if (last) {
-        const gap = t - last.t;
-        const holdT = t - Math.min(2000, gap / 2);
-        if (holdT > last.t) {
-          stateHistory.push({ t: holdT, state: { ...last.state } });
-        }
-      }
       stateHistory.push({ t, state: { ...state } });
     }
 
@@ -9744,6 +9736,10 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       }
       if (classic && before) points.unshift({ t: startTime, state: before.state });
       if (!points.length) return;
+      // Classic: straight lines from one check-in to the next. Older history
+      // saved "hold" copies of the previous state just before each change (to
+      // draw steps); skip those so every change is one straight line.
+      if (classic) points = points.filter((p, i) => i === 0 || !statesEqual(p.state, points[i - 1].state));
 
       if (classic) {
         // Live tail: extend the current state to "now"
