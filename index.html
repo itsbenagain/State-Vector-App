@@ -2106,6 +2106,17 @@
        BOARDS: switcher, custom board builder, log entry
        ------------------------------------------------------------------ */
     /* Hideable toolbar: keeps the board menu, Log entry and the check-in badge */
+    .preview-warn {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 183, 77, 0.55);
+      background: rgba(255, 183, 77, 0.1);
+      color: #ffe7c2;
+      font-size: 0.8rem;
+    }
+    .preview-warn b { color: #fff3dd; }
+
     .mode-switch {
       display: inline-flex;
       border: 1px solid rgba(143, 180, 255, 0.4);
@@ -2704,6 +2715,8 @@
     @media (max-width: 768px) {
       /* Phone: Classic's Reading tab also shows the history graph */
       body[data-board="classic"][data-tab="analysis"] .panel [data-section="history"] { display: block; }
+      /* …underneath the reading, so the tab opens on the reading, not a copy of History */
+      body[data-tab="analysis"] .panel > [data-section="history"] { order: 90 !important; }
     }
 
     .tp-dim {
@@ -5329,7 +5342,7 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
       </div>
       <div class="onboarding-footer">
         <div id="storeFootNote" class="onboarding-footer-left import-note">
-          Free during preview: purchases apply right away, no payment taken.
+          Free during preview: purchases apply right away, no payment taken. Anything added for free is deleted when payments go live.
         </div>
         <div class="onboarding-footer-right">
           <button type="button" id="storeClose" class="btn-secondary">Close</button>
@@ -5626,7 +5639,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 09:09 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 09:46 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6898,7 +6911,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       factoryResetting = true;                    // stop auto-saves from writing the old data back
       // Kept: Classic (history, check-ins, layout), the sign-in, and every
       // board's fader space (entitlements). Everything else about custom boards goes.
-      const keep = new Set([ACCOUNT_KEY, ENT_KEY,
+      const keep = new Set([ACCOUNT_KEY, ENT_KEY, EVER_SIGNED_KEY,
         CHECKIN_KEY, ONBOARDING_FLAG_KEY, "stateBoardDeepOpen_v1", "stateBoardIntroSeen_v1"]);
       const isClassicKey = (k) => /^fieldBoard/.test(k) || /_classic$/.test(k);
       try {
@@ -7566,7 +7579,13 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         sync();
       });
       new MutationObserver(() => requestAnimationFrame(sync)).observe(el, { childList: true, characterData: true, subtree: true });
-      if (window.ResizeObserver) new ResizeObserver(() => sync()).observe(el);
+      // Run on the next frame: changing the height inside the observer's own
+      // callback makes browsers log a harmless "ResizeObserver loop" error
+      let rq = 0;
+      if (window.ResizeObserver) new ResizeObserver(() => {
+        if (rq) return;
+        rq = requestAnimationFrame(() => { rq = 0; sync(); });
+      }).observe(el);
       requestAnimationFrame(sync);
     }
 
@@ -10247,6 +10266,77 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       assignSlots();
     }
 
+    // ---- Payments on: only what's owned stays -------------------------------
+    // With real payments, a board needs a slot you own: the free 12-fader board,
+    // a board you paid for, or (signed out) one linked to your account. Anything
+    // that was only "bought" during the free preview is erased, data included:
+    //  • boards without an owned slot are deleted with all their entries
+    //  • boards with more faders than their slot holds are cut back to its size
+    //    (the extra faders' columns are removed from the entries too)
+    // The free board is only cut back when the server's word is known: signed in,
+    // or nobody has ever signed in on this device (so nothing could have been paid).
+    const EVER_SIGNED_KEY = "stateBoardEverSignedIn_v1";
+    const BOARD_KEY_PREFIXES = ["sbTarget_", "sbFolds_", "sbGraphSel_", "sbWindow_", "sbFieldScope_", "sbEntryMode_", "sbLayout_"];
+
+    function wipeBoardData(b) {
+      safeRemove(entriesKey(b));
+      safeRemove(lastKey(b));
+      safeRemove(learnedKey(b));
+      BOARD_KEY_PREFIXES.forEach(p => safeRemove(p + b.id));
+    }
+
+    // Keep only the first `keep` faders; drop the rest from the saved entries
+    function trimBoard(b, keep) {
+      const kept = b.sliders.slice(0, keep);
+      const keepIds = new Set(kept.map(x => x.id));
+      const raw = safeGet(entriesKey(b));
+      if (raw) {
+        try {
+          const o = JSON.parse(raw);
+          if (o && Array.isArray(o.ids) && Array.isArray(o.rows)) {
+            const cols = o.ids.map((id, k) => keepIds.has(id) ? k : -1).filter(k => k >= 0);
+            const out = { ids: cols.map(k => o.ids[k]), rows: o.rows.map(r => [r[0], ...cols.map(k => r[k + 1])]) };
+            if (o.notes) out.notes = o.notes;
+            safeSet(entriesKey(b), JSON.stringify(out));
+          }
+        } catch { /* leave entries as they are */ }
+      }
+      safeRemove(lastKey(b));
+      safeRemove(learnedKey(b));
+      b.sliders = kept;
+    }
+
+    function enforceOwnership() {
+      if (!SERVER_URL) return;
+      const gone = boards.filter(b => !b.demo && !slotById(b.slotId) && !accountSlotId(b.slotId));
+      const freeKnown = !!account || safeGet(EVER_SIGNED_KEY) !== "1";
+      const cut = [];
+      boards.forEach(b => {
+        if (b.demo || gone.includes(b)) return;
+        const slot = slotById(b.slotId);
+        if (!slot || b.sliders.length <= slot.sliders) return;
+        if (slot.free && !freeKnown) return;
+        cut.push({ name: b.name, from: b.sliders.length, to: slot.sliders, id: b.id });
+        trimBoard(b, slot.sliders);
+      });
+      if (!gone.length && !cut.length) return;
+      gone.forEach(wipeBoardData);
+      boards = boards.filter(b => !gone.includes(b));
+      saveBoards();
+      const lines = [];
+      if (gone.length) lines.push(`${gone.map(b => `"${b.name}"`).join(", ")} ${gone.length === 1 ? "was a preview board and has" : "were preview boards and have"} been removed.`);
+      cut.forEach(c => lines.push(`"${c.name}" is back to its ${c.to} faders (the ${c.from - c.to} added during the preview were removed).`));
+      setTimeout(() => {
+        const active = typeof activeBoard !== "undefined" && activeBoard;
+        if (active && (gone.some(b => b.id === active.id) || cut.some(c => c.id === active.id))) {
+          setActiveBoard(gone.some(b => b.id === active.id) ? "classic" : active.id);
+        } else if (active && typeof updateBoardChrome === "function") updateBoardChrome();
+        sbNotice("The free preview is over",
+          "Thanks for trying StateBoard during the free preview. Boards and faders are paid now, so anything added for free has been cleared.\n\n" +
+          lines.join("\n") + "\n\nClassic, your free 12-fader board and anything you've bought are untouched. Get more boards or faders any time from Get more.");
+      }, 600);
+    }
+
     function saveBoards() {
       safeSet(BOARDS_KEY, JSON.stringify(boards.map(b => ({ ...b, v: 2 }))));
     }
@@ -12403,7 +12493,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       } catch { account = null; }
     }
     function saveAccount() {
-      if (account) safeSet(ACCOUNT_KEY, JSON.stringify(account));
+      if (account) { safeSet(ACCOUNT_KEY, JSON.stringify(account)); safeSet(EVER_SIGNED_KEY, "1"); }
       else { try { localStorage.removeItem(ACCOUNT_KEY); } catch { /* ignore */ } }
     }
 
@@ -12632,6 +12722,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         });
       }
       if (changed) saveBoards();
+      enforceOwnership();
     }
 
     // A slot no board is using yet (a purchased board waiting to be set up)
@@ -12760,7 +12851,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const foot = document.getElementById("storeFootNote");
       if (!SERVER_URL) {
         el.classList.add("hidden-el");
-        foot.textContent = "Free during preview: purchases apply right away, no payment taken.";
+        foot.textContent = "Free during preview: purchases apply right away, no payment taken. Anything added for free is deleted when payments go live.";
         return;
       }
       el.classList.remove("hidden-el");
@@ -13025,6 +13116,13 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         note.textContent = isOwnerMode()
           ? "You're signed in as the owner, so this is added right away with no charge."
           : "StateBoard is in preview, so this is free for now: no payment is taken. Prices show what it will cost once checkout opens.";
+        if (!isOwnerMode()) {
+          const warn = document.createElement("div");
+          warn.className = "preview-warn";
+          warn.innerHTML = "<b>Heads up:</b> anything added for free during the preview is <b>deleted when payments go live</b>, " +
+            "including the data on it. Export CSV first if you'll want to keep it.";
+          note.appendChild(warn);
+        }
         const go = document.createElement("button");
         go.type = "button";
         go.className = "btn-primary";
