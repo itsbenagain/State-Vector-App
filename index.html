@@ -614,6 +614,101 @@
       transform: translateY(1px) scale(0.97);
     }
 
+    .states-btn {
+      margin-left: 8px;
+      vertical-align: 1px;
+      background: none;
+      border: 1px solid rgba(143, 180, 255, 0.35);
+      border-radius: 999px;
+      color: #a9bcf0;
+      font: inherit;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      padding: 2px 9px;
+      cursor: pointer;
+    }
+    .states-btn:hover { border-color: rgba(143, 180, 255, 0.8); color: #e3ebff; }
+
+    .sample-top-btn {
+      border-color: rgba(127, 255, 176, 0.5);
+      color: #c9ffe0;
+    }
+
+    .states-modal, .samples-modal { max-width: 720px; }
+    .states-group { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: #8fb5ff; margin: 12px 0 6px; }
+    .states-group:first-child { margin-top: 0; }
+    .state-item {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 2px 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+    }
+    .state-item + .state-item { border-top-color: rgba(143, 180, 255, 0.08); }
+    .state-item.current {
+      border-color: rgba(127, 255, 176, 0.55);
+      background: rgba(127, 255, 176, 0.07);
+    }
+    .state-emoji { grid-row: span 3; font-size: 1.5rem; line-height: 1.2; text-align: center; }
+    .state-name { font-weight: 600; color: #eef3ff; font-size: 0.9rem; }
+    .state-name .now-tag {
+      margin-left: 8px; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: #0b1a10; background: #7fffb0; border-radius: 999px; padding: 1px 7px; vertical-align: 1px;
+    }
+    .state-mean { color: #c9cfe6; font-size: 0.8rem; }
+    .state-when { color: #8f96b5; font-size: 0.72rem; }
+
+    .samples-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .samples-grid { grid-template-columns: 1fr; } }
+    .sample-card {
+      display: flex; flex-direction: column; gap: 6px; text-align: left;
+      padding: 12px; border-radius: 12px; cursor: pointer; font: inherit; color: #dfe6fa;
+      background: rgba(10, 14, 30, 0.75); border: 1px solid rgba(143, 180, 255, 0.25);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .sample-card:hover, .sample-card:focus-visible { border-color: rgba(127, 255, 176, 0.7); transform: translateY(-2px); }
+    .sample-card .sc-emoji { font-size: 1.6rem; }
+    .sample-card .sc-name { font-weight: 600; font-size: 0.95rem; }
+    .sample-card .sc-meta { font-size: 0.7rem; color: #7fffb0; letter-spacing: 0.04em; }
+    .sample-card .sc-desc { font-size: 0.76rem; color: #aab2cf; }
+    .sample-card .sc-go { margin-top: auto; font-size: 0.75rem; color: #a9bcf0; }
+
+    .board.has-banner { grid-template-rows: auto; }
+    .builder-start {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
+      padding: 10px; margin-bottom: 12px; border-radius: 12px;
+      border: 1px solid rgba(127, 255, 176, 0.3); background: rgba(10, 20, 16, 0.45);
+    }
+    .builder-start .bs-head { flex-basis: 100%; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: #7fffb0; }
+    .builder-start .bs-row { display: contents; }
+    .bs-chip {
+      flex: 1 1 150px; display: flex; gap: 8px; align-items: center; text-align: left;
+      padding: 8px 10px; border-radius: 10px; cursor: pointer; font: inherit; color: #dfe6fa;
+      background: rgba(10, 14, 30, 0.8); border: 1px solid rgba(143, 180, 255, 0.25);
+    }
+    .bs-chip:hover, .bs-chip:focus-visible { border-color: rgba(127, 255, 176, 0.7); }
+    .bs-chip .bs-emoji { font-size: 1.3rem; }
+    .bs-chip b { display: block; font-size: 0.82rem; }
+    .bs-chip small { display: block; font-size: 0.68rem; color: #9aa3c2; }
+    .builder-start .bs-note { flex-basis: 100%; font-size: 0.7rem; color: #8f96b5; }
+
+    .store-sample {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      margin: 4px 0 10px; font-size: 0.8rem; color: #c9d6ea;
+    }
+
+    .empty-board-banner {
+      grid-column: 1 / -1;
+      align-self: start;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+      padding: 10px 12px; border-radius: 12px;
+      border: 1px dashed rgba(127, 255, 176, 0.4);
+      background: rgba(10, 20, 16, 0.55);
+      font-size: 0.8rem; color: #c9d6ea;
+    }
+    .empty-board-banner b { color: #eaffef; }
+
     .panel-section-title {
       font-size: 0.8rem;
       letter-spacing: 0.16em;
@@ -1978,6 +2073,41 @@
     /* ------------------------------------------------------------------
        BOARDS: switcher, custom board builder, log entry
        ------------------------------------------------------------------ */
+    /* Hideable toolbar: keeps the board menu, Log entry and the check-in badge */
+    .tools-toggle { order: 99; margin-left: auto; opacity: 0.75; }
+    .tools-toggle:hover { opacity: 1; }
+    body.tools-hidden .board-bar > :not(#boardSelect):not(#toolsToggle),
+    body.tools-hidden .look-bar,
+    body.tools-hidden #reviewBtn,
+    body.tools-hidden #clearChaosBtn,
+    body.tools-hidden #restartClockBtn { display: none !important; }
+    body.tools-hidden .tools-toggle { margin-left: 0; opacity: 1; order: 0; }
+    body.tools-hidden .board-bar { display: none; }
+    body.tools-hidden #timestamp { display: none; }
+    .streak-btn .sk-short { display: none; }
+    body.tools-hidden .streak-btn .sk-long { display: none; }
+    body.tools-hidden .streak-btn .sk-short { display: inline; }
+    body.tools-hidden .panel-header { flex-wrap: wrap; row-gap: 6px; }
+    body.tools-hidden .panel-header-left { flex: none; }
+    body.tools-hidden .panel-header-right { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; gap: 5px; }
+    @media (max-width: 640px) {
+      body.tools-hidden .panel-header-right { justify-content: flex-start; }
+      body.tools-hidden .panel-header-right #boardSelect { max-width: 175px !important; }
+    }
+    body.tools-hidden .panel-header-right #boardSelect {
+      max-width: 112px !important;
+      padding: 2px 22px 2px 9px !important;
+      font-size: 0.7rem !important;
+      min-height: 0 !important;
+      height: auto !important;
+    }
+    body.tools-hidden .panel-header-right .tools-toggle,
+    body.tools-hidden .panel-header-right .header-btn {
+      font-size: 0.7rem !important;
+      padding: 2px 9px !important;
+      min-height: 0 !important;
+    }
+
     .board-bar {
       display: flex;
       flex-wrap: wrap;
@@ -1985,7 +2115,7 @@
       align-items: center;
     }
 
-    .board-bar select {
+    .board-bar select, #boardSelect {
       background: #11131c;
       border-radius: 999px;
       border: 1px solid rgba(170, 202, 255, 0.5);
@@ -3210,6 +3340,12 @@
         </div>
       </div>
       <div class="onboarding-body">
+        <div id="builderStart" class="builder-start hidden-el">
+          <div class="bs-head">Start from</div>
+          <div class="bs-row" id="builderSamples"></div>
+          <button type="button" id="builderStartImport" class="bs-chip bs-import"><span class="bs-emoji">📄</span><span><b>Your own CSV</b><small>a file or pasted cells</small></span></button>
+          <div class="bs-note">Samples open on the free Sample board and don't use up this board. Or build it by hand below.</div>
+        </div>
         <label class="builder-name">
           Board name
           <input id="builderName" type="text" maxlength="40" />
@@ -5054,6 +5190,45 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
   </script>
 
   <!-- STORE: boards + fader packs (checkout not connected yet) -->
+  <!-- ALL READINGS: every Field Analysis state and what it means -->
+  <div id="statesOverlay" class="onboarding-overlay hidden" role="dialog" aria-labelledby="statesTitle">
+    <div class="onboarding-modal builder-modal states-modal">
+      <div class="onboarding-header">
+        <div>
+          <div class="onboarding-title" id="statesTitle">All readings</div>
+          <div class="onboarding-subtitle" id="statesSub"></div>
+        </div>
+      </div>
+      <div class="onboarding-body" id="statesBody"></div>
+      <div class="onboarding-footer">
+        <div class="onboarding-footer-left import-note" id="statesFoot"></div>
+        <div class="onboarding-footer-right">
+          <button type="button" id="statesClose" class="btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAMPLE DATA: one tap, no file -->
+  <div id="samplesOverlay" class="onboarding-overlay hidden" role="dialog" aria-labelledby="samplesTitle">
+    <div class="onboarding-modal builder-modal samples-modal">
+      <div class="onboarding-header">
+        <div>
+          <div class="onboarding-title" id="samplesTitle">Try sample data</div>
+          <div class="onboarding-subtitle">Pick one and it opens on its own free Sample board, with years of entries already in,
+            so the forecasts, mirror and relationships have something to work with. Your boards aren't touched.</div>
+        </div>
+      </div>
+      <div class="onboarding-body"><div id="samplesGrid" class="samples-grid"></div></div>
+      <div class="onboarding-footer">
+        <div class="onboarding-footer-left import-note">Loading another sample replaces the Sample board. Switch back to your boards any time from the board menu.</div>
+        <div class="onboarding-footer-right">
+          <button type="button" id="samplesClose" class="btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="storeOverlay" class="onboarding-overlay hidden">
     <div class="onboarding-modal builder-modal store-modal">
       <div class="onboarding-header">
@@ -5191,6 +5366,7 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
 
       <div class="board-bar">
         <select id="boardSelect" aria-label="Active board"></select>
+        <button type="button" id="toolsToggle" class="header-btn tools-toggle" aria-expanded="true" title="Hide or show the toolbar">Hide tools ▴</button>
         <button type="button" id="editBoardBtn" class="header-btn hidden-el">Edit board</button>
         <button type="button" id="importBtn" class="header-btn hidden-el">Import data</button>
         <button type="button" id="targetBtn" class="header-btn target-btn">Target</button>
@@ -5198,6 +5374,7 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
         <button type="button" id="readingPrint" class="header-btn" title="The whole reading on one printable page (choose Save as PDF to keep it)">Print reading</button>
         <button type="button" id="readingSave" class="header-btn" title="Download the whole reading as a page you can open, print or share">Download reading</button>
         <button type="button" id="clearHistoryBtn" class="header-btn hidden-el">Clear history</button>
+        <button type="button" id="sampleBtn" class="header-btn sample-top-btn" title="Load real or practice data onto a free sample board, no file needed">Try sample data</button>
         <button type="button" id="newBoardBtn" class="header-btn">+ New board</button>
         <button type="button" id="storeBtn" class="header-btn store-btn">Get more</button>
       </div>
@@ -5330,7 +5507,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       </div>
 
       <div class="panel-section" data-section="analysis">
-        <div class="panel-section-title">Field Analysis</div>
+        <div class="panel-section-title">Field Analysis <button type="button" id="statesBtn" class="states-btn" title="See every reading this section can give, and what each one means">All readings</button></div>
         <div id="ai-analysis" class="ai-analysis"></div>
       </div>
 
@@ -5380,7 +5557,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 05:22 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 06:09 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6231,6 +6408,32 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         boardEl.appendChild(card);
       });
       boardEl.appendChild(buildAddFaderCard());
+      refreshEmptyBanner();
+    }
+
+    // Empty custom board: point at sample data and import
+    function refreshEmptyBanner() {
+      if (!boardEl) return;
+      document.querySelectorAll(".empty-board-banner").forEach(x => x.remove());
+      boardEl.classList.remove("has-banner");
+      if (!isClassic() && activeBoard && !activeBoard.demo && !stateHistory.length) {
+        const ban = document.createElement("div");
+        ban.className = "empty-board-banner";
+        ban.innerHTML = "<span><b>This board is empty.</b> Import your own data, log entries by hand, or see it work first:</span>";
+        const go = document.createElement("button");
+        go.type = "button";
+        go.className = "header-btn sample-top-btn";
+        go.textContent = "Try sample data";
+        go.addEventListener("click", openSamples);
+        const imp = document.createElement("button");
+        imp.type = "button";
+        imp.className = "header-btn";
+        imp.textContent = "Import data";
+        imp.addEventListener("click", () => openImport());
+        ban.append(go, imp);
+        boardEl.insertBefore(ban, boardEl.firstChild);
+        boardEl.classList.add("has-banner");
+      }
     }
 
     function refreshAddFaderCard() {
@@ -7009,6 +7212,106 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     };
     const withSigEmoji = (name) => SIG_EMOJI[name] ? `${SIG_EMOJI[name]} ${name}` : name;
 
+    // When each Classic reading shows up, in plain words. They're checked in
+    // this order and the first one that fits wins (see getSignature).
+    const SIG_WHEN = {
+      "The Long Arc": "Everything lined up at once: coherence above 78%, tension under 35%, and a strong pull back toward your usual pattern.",
+      "Mirror Gate": "The mirror term (μ) is very high and pressure is turning things inward.",
+      "The Reconfiguration": "Both the spread (D) and the mirror term (μ) are high: many areas moving at the same time.",
+      "Fire in the Workshop": "Creative Output is high (about 4 of 5 or more) while Chaos Load is above the middle.",
+      "Scattered Threshold": "Coherence under 45% and tension over 65%.",
+      "Fixed Star": "A strong pull toward your pattern (λ) with little spread (D): steady and predictable.",
+      "The Missing Sixty-Fourth": "Your areas are low overall, with several running low at once.",
+      "The Directed Beam": "Focus and Long-Term Trajectory are both high (about 4 of 5).",
+      "Door Without Floor": "Opportunities are high (above 3.5 of 5) while Money is low (under about 2.25).",
+      "Clean Instrument": "Health and Environment are high and Focus is above the middle.",
+      "Signal Crown": "Social Presence and Creative Output are both high.",
+      "Quiet Battery": "Energy, Focus and Chaos Load are all low (under about 1.75 of 5).",
+      "Unresolved Vector": "None of the others fit. The board is mixed, with no single theme."
+    };
+    const DATA_STATES = [
+      ["Spreading Field", "Surprises are likely.", "The unexplained spread (D) is the biggest term: more is moving than the equation can account for right now."],
+      ["Anchored Field", "Things are settling back.", "The pull term (λ) leads: variables are being drawn back toward their learned pattern."],
+      ["Carried Field", "Momentum is in charge.", "The drift term (v_A) leads: recent directions are carrying the system forward."],
+      ["Mirror Field", "Big swings are being balanced.", "The mirror term (μ) leads: the system answers its large swings through their inverse."]
+    ];
+
+    function openStates() {
+      const body = document.getElementById("statesBody");
+      body.innerHTML = "";
+      const shown = (document.getElementById("anSig") || {}).textContent || "";
+      const isNow = (name) => shown.trim().endsWith(name);
+      const item = (name, mean, when) => {
+        const el = document.createElement("div");
+        el.className = "state-item" + (isNow(name) ? " current" : "");
+        el.innerHTML = `<div class="state-emoji">${SIG_EMOJI[name] || "·"}</div>` +
+          `<div class="state-name">${escapeHtml(name)}${isNow(name) ? '<span class="now-tag">now</span>' : ""}</div>` +
+          `<div class="state-mean">${escapeHtml(mean)}</div>` +
+          `<div class="state-when">Shows up when: ${escapeHtml(when)}</div>`;
+        return el;
+      };
+      const group = (t) => { const g = document.createElement("div"); g.className = "states-group"; g.textContent = t; return g; };
+      const classicNames = Object.keys(SIG_PLAIN);
+      const classicFirst = isClassic();
+      const addClassic = () => {
+        body.appendChild(group(`Classic board · ${classicNames.length} readings`));
+        classicNames.forEach(n => body.appendChild(item(n, SIG_PLAIN[n], SIG_WHEN[n] || "")));
+      };
+      const addData = () => {
+        body.appendChild(group(`Data boards · ${DATA_STATES.length} readings`));
+        DATA_STATES.forEach(([n, mean, when]) => body.appendChild(item(n, mean, when)));
+      };
+      if (classicFirst) { addClassic(); addData(); } else { addData(); addClassic(); }
+      setText("statesSub", classicFirst
+        ? "Classic reads your 12 life areas into one of these. Your current one is highlighted."
+        : "Data boards are read by which term of the equation is leading right now. Your current one is highlighted.");
+      setText("statesFoot", classicFirst
+        ? "The checks run top to bottom and the first one that fits is your reading."
+        : "Classic's life-area readings are listed below for comparison.");
+      document.getElementById("statesOverlay").classList.remove("hidden");
+      body.scrollTop = 0;
+    }
+
+    const SAMPLE_CARDS = [
+      { kind: "planted", emoji: "🧪", name: "Practice data", meta: "A year, daily · 12 faders",
+        desc: "Made-up data with patterns hidden on purpose (ad spend → reach → signups, sleep → mood, a 45-day cycle). The answer key comes with it, so you can see what the app catches." },
+      { kind: "aus", emoji: "🌦️", name: "Australian weather", meta: "2016–2019, daily · 20 faders",
+        desc: "Real highs, lows and rain for 7 cities. Weather travels west to east, so watch for links like Adelaide → Melbourne." },
+      { kind: "rx", emoji: "💊", name: "Prescriptions", meta: "1991–2008, monthly · 75 faders",
+        desc: "Real national prescription counts for 75 drug classes. A big board, and a good one for the mirror term." }
+    ];
+
+    function openSamples() {
+      const grid = document.getElementById("samplesGrid");
+      grid.innerHTML = "";
+      SAMPLE_CARDS.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "sample-card";
+        b.innerHTML = `<span class="sc-emoji">${c.emoji}</span><span class="sc-name">${escapeHtml(c.name)}</span>` +
+          `<span class="sc-meta">${escapeHtml(c.meta)}</span><span class="sc-desc">${escapeHtml(c.desc)}</span>` +
+          `<span class="sc-go">Open it →</span>`;
+        b.addEventListener("click", () => trySample(c.kind));
+        grid.appendChild(b);
+      });
+      document.getElementById("samplesOverlay").classList.remove("hidden");
+    }
+
+    // Load a built-in sample straight onto the Sample board (no import screen)
+    async function trySample(kind) {
+      document.getElementById("samplesOverlay").classList.add("hidden");
+      importState = { raw: "", analysis: null, selected: new Set(), timeIndex: undefined, fmt: "auto",
+        sample: null, sampleName: null, pendingSlot: null };
+      loadSample(kind);
+      if (!importState || !importState.analysis || importState.analysis.error) {
+        importState = null;
+        sbNotice("Couldn't load that sample", "Something went wrong reading the built-in data. Try another sample, or reload the page.");
+        return;
+      }
+      await runImport();
+      importState = null;
+    }
+
     const TRY_THIS = {
       energy: "Protect your sleep tonight, and get some movement or daylight in today.",
       focus: "Pick one task and give it a 25-minute block with your phone in another room.",
@@ -7623,7 +7926,11 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       } else {
         text = streak >= 1 ? `Check in · keep your ${streak}-day streak` : "✓ Check in today";
       }
-      if (btn.textContent !== text) btn.textContent = text;
+      const short = today ? (streak >= 2 ? `🔥 ${streak}` : "✓") : "Check in";
+      if (btn.dataset.key !== text) {
+        btn.dataset.key = text;
+        btn.innerHTML = `<span class="sk-long">${escapeHtml(text)}</span><span class="sk-short">${escapeHtml(short)}</span>`;
+      }
       btn.classList.toggle("due", !today);
       btn.title = today
         ? "You've checked in today. Come back tomorrow to keep the streak going."
@@ -9828,6 +10135,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       updateBoardChrome();
       applyLayout();
       loadFromStorageOrDefaults();
+      refreshEmptyBanner();
       updateBoardChrome();          // again, now that this board's entries are loaded (time unit, counts)
       resizeCanvas();
       if (!opts.boot) tick();
@@ -9929,6 +10237,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       persistLast(rawState, now);
       lastChangeTime = now;
       markCheckin(now);
+      document.querySelectorAll(".empty-board-banner").forEach(x => x.remove());
+      if (boardEl) boardEl.classList.remove("has-banner");
       tick();
     }
 
@@ -10308,6 +10618,22 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       if (select) select.addEventListener("change", () => setActiveBoard(select.value));
       const logBtn = document.getElementById("logEntryBtn");
       if (logBtn) logBtn.addEventListener("click", logEntry);
+      const toolsBtn = document.getElementById("toolsToggle");
+      const boardSel = document.getElementById("boardSelect");
+      const bar = document.querySelector(".board-bar");
+      const headRight = document.querySelector(".panel-header-right");
+      const setTools = (hidden) => {
+        document.body.classList.toggle("tools-hidden", hidden);
+        // Hidden: the board menu and Tools move up into the header row, so no extra line
+          if (hidden) { headRight.append(boardSel, toolsBtn); }
+        else { bar.prepend(boardSel); bar.appendChild(toolsBtn); }
+        toolsBtn.title = hidden ? "Show the toolbar" : "Hide the toolbar";
+        toolsBtn.textContent = hidden ? "☰" : "Hide tools ▴";
+        toolsBtn.setAttribute("aria-expanded", String(!hidden));
+        safeSet("stateBoardToolsHidden_v1", hidden ? "1" : "0");
+      };
+      setTools(safeGet("stateBoardToolsHidden_v1") === "1");
+      toolsBtn.addEventListener("click", () => setTools(!document.body.classList.contains("tools-hidden")));
       const newBtn = document.getElementById("newBoardBtn");
       if (newBtn) newBtn.addEventListener("click", () => openBuilder("new"));
       const editBtn = document.getElementById("editBoardBtn");
@@ -10370,6 +10696,20 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const b = builderDraft.board;
       setText("builderTitle", builderDraft.mode === "new" ? "New board" : "Edit board");
       document.getElementById("builderImport").classList.toggle("hidden-el", builderDraft.mode !== "new");
+      const start = document.getElementById("builderStart");
+      start.classList.toggle("hidden-el", builderDraft.mode !== "new");
+      if (builderDraft.mode === "new") {
+        const row = document.getElementById("builderSamples");
+        row.innerHTML = "";
+        SAMPLE_CARDS.forEach(c => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "bs-chip";
+          b.innerHTML = `<span class="bs-emoji">${c.emoji}</span><span><b>${escapeHtml(c.name)}</b><small>Free sample · ${escapeHtml(c.meta)}</small></span>`;
+          b.addEventListener("click", () => { closeBuilder(); trySample(c.kind); });
+          row.appendChild(b);
+        });
+      }
       document.getElementById("builderFit").classList.toggle("hidden-el", builderDraft.mode !== "edit" || !stateHistory.length);
       document.getElementById("builderName").value = b.name;
       document.getElementById("builderTime").value = TIME_MODES.includes(b.timeMode) ? b.timeMode : "auto";
@@ -10477,6 +10817,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         renderBuilder();
       });
       document.getElementById("builderCancel").addEventListener("click", closeBuilder);
+      document.getElementById("builderStartImport").addEventListener("click", () => document.getElementById("builderImport").click());
       document.getElementById("builderImport").addEventListener("click", () => {
         // Set the new board up from a file instead of by hand
         const d = builderDraft && builderDraft.board;
@@ -11591,6 +11932,14 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
 
     function initImport() {
       document.getElementById("importBtn").addEventListener("click", () => openImport());
+      document.getElementById("sampleBtn").addEventListener("click", openSamples);
+      document.getElementById("samplesClose").addEventListener("click", () => document.getElementById("samplesOverlay").classList.add("hidden"));
+      document.getElementById("statesBtn").addEventListener("click", (e) => { e.stopPropagation(); openStates(); });
+      document.getElementById("statesClose").addEventListener("click", () => document.getElementById("statesOverlay").classList.add("hidden"));
+      ["samplesOverlay", "statesOverlay"].forEach(id => {
+        const ov = document.getElementById(id);
+        ov.addEventListener("click", (e) => { if (e.target === ov) ov.classList.add("hidden"); });
+      });
       document.getElementById("importCancel").addEventListener("click", closeImport);
       document.getElementById("importGo").addEventListener("click", importGoClick);
 
@@ -12159,6 +12508,20 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       if (storeCtx && storeCtx.message) {
         msg.textContent = storeCtx.message;
         msg.classList.remove("hidden-el");
+        if (storeCtx.focus === "boards") {
+          const row = document.createElement("div");
+          row.className = "store-sample";
+          row.appendChild(document.createTextNode("Just want to see it work? Samples are free and don't use a board:"));
+          SAMPLE_CARDS.forEach(c => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "header-btn sample-top-btn";
+            b.textContent = `${c.emoji} ${c.name}`;
+            b.addEventListener("click", () => { closeStore(); trySample(c.kind); });
+            row.appendChild(b);
+          });
+          msg.appendChild(row);
+        }
       } else msg.classList.add("hidden-el");
 
       // Order: "Get more" leads with faders for your boards; + New board leads with boards
