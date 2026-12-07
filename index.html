@@ -5639,7 +5639,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 10:40 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 11:00 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -8632,7 +8632,15 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           : 0,
         // Short lags: the most recent moments of memory, each with its own weight
         i >= 1 ? (mode === 2 ? (x + s) * clampLog(Math.log((A.X[n][i - 1] + s) / (x + s))) : A.X[n][i - 1] - x) : 0,
-        i >= 2 ? (mode === 2 ? (x + s) * clampLog(Math.log((A.X[n][i - 2] + s) / (x + s))) : A.X[n][i - 2] - x) : 0
+        i >= 2 ? (mode === 2 ? (x + s) * clampLog(Math.log((A.X[n][i - 2] + s) / (x + s))) : A.X[n][i - 2] - x) : 0,
+        // A second, longer rhythm stacked on the first (daily on weekly, weekly on
+        // yearly): fitted together with it, so each layer only carries its own part
+        (() => {
+          const P2 = A.P2 ? A.P2[n] : 0;
+          if (!P2 || i + 1 - P2 < 0) return 0;
+          const r2 = A.X[n][i + 1 - P2];
+          return mode === 2 ? (x + s) * clampLog(Math.log((r2 + s) / (m + s))) : r2 - m;
+        })()
       ];
     }
 
@@ -8642,23 +8650,36 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
     function fitOwn(A, M, n, from, to, P, useMirror, prior) {
       if (A.hold && A.hold[n]) return { ...HOLD_COEFS };
-      const k = 11;
+      const k = 12;
       const mode = A.mode ? A.mode[n] : 0;
       const useLags = !!(A.lags && A.lags[n]);
       const G = Array.from({ length: k }, () => new Array(k).fill(0));
       const b = new Array(k).fill(0);
+      // Only the terms in use are summed (the rest are pinned to 0 below anyway)
+      const P2a = P && A.P2 ? A.P2[n] : 0;
+      const on = [0, 1, 4];
+      if (useMirror) on.push(2);
+      if (P) on.push(3);
+      if (mode === 1) on.push(5);
+      if (mode === 2) on.push(6, 7);
+      if (P && A.rstep && A.rstep[n]) on.push(8);
+      if (useLags) on.push(9, 10);
+      if (P2a) on.push(11);
+      const nOn = on.length;
       let rows = 0;
       for (let i = Math.max(1, from); i < Math.min(to, A.T - 1); i++) {
         const f = ownFeat(A, M, n, i, P);
-        if (!useMirror) f[2] = 0;
         const y = A.X[n][i + 1] - A.X[n][i];
-        for (let r = 0; r < k; r++) {
-          b[r] += f[r] * y;
-          for (let c = 0; c < k; c++) G[r][c] += f[r] * f[c];
+        for (let a = 0; a < nOn; a++) {
+          const r = on[a], fr = f[r];
+          b[r] += fr * y;
+          const Gr = G[r];
+          for (let c2 = a; c2 < nOn; c2++) Gr[on[c2]] += fr * f[on[c2]];
         }
         rows++;
       }
-      const pr = [prior.lam, prior.v, useMirror ? prior.mu : 0, 0, prior.c0 || 0, 0, 0, 0, 0, 0, 0];
+      for (let a = 0; a < nOn; a++) for (let c2 = a + 1; c2 < nOn; c2++) G[on[c2]][on[a]] = G[on[a]][on[c2]];
+      const pr = [prior.lam, prior.v, useMirror ? prior.mu : 0, 0, prior.c0 || 0, 0, 0, 0, 0, 0, 0, 0];
       const tau = Math.max(5, rows * 0.15); // stronger pull toward the board-wide values on small data
       for (let r = 0; r < k; r++) {
         // The trend and ratio terms (5–7) are small per step, so their caution is scaled
@@ -8675,13 +8696,16 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       if (!P) pin(3);
       if (!P || !(A.rstep && A.rstep[n])) pin(8);
       if (!useLags) { pin(9); pin(10); }
+      const P2 = P && A.P2 ? A.P2[n] : 0;
+      if (!P2) pin(11);
       if (mode !== 1) pin(5);
       if (mode !== 2) { pin(6); pin(7); }
       const sol = solveSmall(G, b, k);
       if (!sol) return { lam: pr[0], v: pr[1], mu: pr[2], seas: 0, c0: pr[4], P: 0, tr: 0, rp: 0, rt: 0, rs: 0, l1: 0, l2: 0, mode };
       return { lam: sol[0], v: sol[1], mu: useMirror ? sol[2] : 0, seas: P ? sol[3] : 0, c0: sol[4], P: P || 0,
         tr: mode === 1 ? sol[5] : 0, rp: mode === 2 ? sol[6] : 0, rt: mode === 2 ? sol[7] : 0,
-        rs: P && A.rstep && A.rstep[n] ? sol[8] : 0, l1: useLags ? sol[9] : 0, l2: useLags ? sol[10] : 0, mode };
+        rs: P && A.rstep && A.rstep[n] ? sol[8] : 0, l1: useLags ? sol[9] : 0, l2: useLags ? sol[10] : 0,
+        s2: P2 ? sol[11] : 0, P2: P2 || 0, mode };
     }
 
     // Same fit, with the mirror faded in by weight w (0 = off, 1 = full strength)
@@ -8709,7 +8733,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const f = ownFeat(A, M, n, i, c.P);
       return c.lam * f[0] + c.v * f[1] + c.mu * f[2] + c.seas * f[3] + (c.c0 || 0) +
         (c.tr || 0) * f[5] + (c.rp || 0) * f[6] + (c.rt || 0) * f[7] + (c.rs || 0) * f[8] +
-        (c.l1 || 0) * f[9] + (c.l2 || 0) * f[10];
+        (c.l1 || 0) * f[9] + (c.l2 || 0) * f[10] + (c.s2 || 0) * f[11];
     }
 
     // ---- Slow rhythms, found in the levels -------------------------------------
@@ -9005,6 +9029,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const holds = [];
       const savgs = [];
       const slowP = new Array(N).fill(0);
+      const p2s = [];
+      A.P2 = new Int32Array(N);
       // The mirror adapts per variable, and has to earn its place:
       //  • two separate checks must both show it helping: fit on the first half of the
       //    training span and test on the second half, then fit on all of it and test on
@@ -9071,6 +9097,29 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           A.rstep[n] = bestFit ? bestRs : 0;
           A.savg[n] = bestFit ? bestAvg : 0;
           if (bestFit) pick = bestFit;
+          // Stacking: a second, longer rhythm on top of the first. Candidates are the
+          // other rhythm already found, and 7× the first (daily → weekly). Kept only if
+          // the two layers together beat the first alone in both checks. Long records only.
+          A.P2[n] = 0;
+          if (bestFit && T >= 500) {
+            const P1 = pick.P;
+            const c2s = [...new Set([Pd, Pl, P1 * 7])].filter(P => P && P > P1 * 1.5 && P <= (mid - off) / 2);   // 2+ full layers in the early check
+            if (c2s.length) {
+              const e2 = sseVar(A, M, n, c1, c2, pick).s;
+              const e1 = sseVar(A, M, n, mid, c1, fitOwnW(A, M, n, off, mid, P1, w, priorSel)).s;
+              let best2 = 0.02, fit2 = null, P2best = 0;
+              for (const P2 of c2s) {
+                A.P2[n] = P2;
+                const f = fitOwnW(A, M, n, off, c1, P1, w, priorSel);
+                const g = e2 > 0 ? 1 - sseVar(A, M, n, c1, c2, f).s / e2 : 0;
+                if (g <= best2) continue;
+                const g1 = e1 > 0 ? 1 - sseVar(A, M, n, mid, c1, fitOwnW(A, M, n, off, mid, P1, w, priorSel)).s / e1 : 0;
+                if (g1 > 0.02) { best2 = g; fit2 = f; P2best = P2; }
+              }
+              A.P2[n] = P2best;
+              if (fit2) pick = fit2;
+            }
+          }
         }
         // Reading mode: trend or ratio, kept only if it helps by 2%+ in both checks
         if (enough) {
@@ -9119,7 +9168,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           const h2 = sseVar(A, M, n, c1, c2, pick).s;
           if (h1 > naive(mid, c1) && h2 > naive(c1, c2)) {
             A.hold[n] = 1;
-            A.mode[n] = 0; A.rstep[n] = 0; A.lags[n] = 0; A.savg[n] = 0;
+            A.mode[n] = 0; A.rstep[n] = 0; A.lags[n] = 0; A.savg[n] = 0; A.P2[n] = 0;
             w = 0;
             pick = { ...HOLD_COEFS };
           }
@@ -9128,6 +9177,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         modes.push(A.mode[n]);
         rsteps.push(A.rstep[n]);
         savgs.push(A.savg[n]);
+        p2s.push(A.P2[n]);
         lagsArr.push(A.lags[n]);
         mirrorW.push(w);
         mirrors.push(w > 0);
@@ -9156,7 +9206,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       // 2. Relationships, chosen on the window after the fit
       const linkSel = T >= LINKS.MIN_STEPS ? searchLinks(A, M, ownSel, off, c1, c2) : ownSel.map(() => []);
 
-      return { prior, periods, mirrors, mirrorW, modes, rsteps, savgs, slowP, lags: lagsArr, holds, linkSel, c1, c2, off, fitted: true };
+      return { prior, periods, mirrors, mirrorW, modes, rsteps, savgs, slowP, p2s, lags: lagsArr, holds, linkSel, c1, c2, off, fitted: true };
     }
 
     // ---- Saved learning --------------------------------------------------------
@@ -9165,7 +9215,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     // version, the faders and their ranges, which variables are in the field, and every
     // entry. Reopening the board with the same fingerprint loads it instantly; any change
     // to the data or setup makes the fingerprint differ, so it's learned fresh.
-    const ENGINE_VERSION = "ucf-2026-12-07w";
+    const ENGINE_VERSION = "ucf-2026-12-07x";
     const LEARN_SAVE_MS = 1500;      // only save results that took at least this long
     function learnedKey(b) { return "sbBoard_" + b.id + "_learned"; }
     function learnFingerprint() {
@@ -9237,6 +9287,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       A.mode = model.modes ? Int8Array.from(model.modes) : new Int8Array(N);
       A.rstep = model.rsteps ? Int8Array.from(model.rsteps) : new Int8Array(N);
       A.savg = model.savgs ? Int8Array.from(model.savgs) : new Int8Array(N);
+      A.P2 = model.p2s ? Int32Array.from(model.p2s) : new Int32Array(N);
       A.lags = model.lags ? Int8Array.from(model.lags) : new Int8Array(N);
       A.hold = model.holds ? Int8Array.from(model.holds) : new Int8Array(N);
       const fitted = model.fitted;
@@ -9338,7 +9389,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
             const d1 = M[k][i] - A.X[k][i], d2 = A.X[k][i] - A.X[k][i - 1];
             const c = own[k], f = ownFeat(A, M, k, i, c.P);
             // The whole forecast step minus the rhythm (rhythm is reported on its own)
-            const yh = ownPred(A, M, k, i, c) - (c.seas || 0) * f[3] - (c.rs || 0) * f[8];
+            const yh = ownPred(A, M, k, i, c) - (c.seas || 0) * f[3] - (c.rs || 0) * f[8] - (c.s2 || 0) * f[11];
             s11 += d1 * d1; s12 += d1 * d2; s22 += d2 * d2; s1y += d1 * yh; s2y += d2 * yh;
           }
           // One at a time (pull first, then momentum on what's left), so overlapping
@@ -9457,7 +9508,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           mode: fitted && model.modes ? MODE_NAMES[model.modes[k]] : "plain",
           tr: c.tr || 0, rp: c.rp || 0, rt: c.rt || 0, rs: c.rs || 0, lags: !!(c.l1 || c.l2),
           hold: !!(fitted && model.holds && model.holds[k]) };
-        if (c.P) rhythms[id] = { steps: c.P, units: c.P * typicalGap, averaged: fitted && model.savgs ? model.savgs[k] : 0 };
+        if (c.P) rhythms[id] = { steps: c.P, units: c.P * typicalGap, averaged: fitted && model.savgs ? model.savgs[k] : 0,
+          also: c.P2 ? c.P2 * typicalGap : 0 };
         // A slow cycle seen in the levels that didn't make the next forecast better
         // (common: tomorrow is mostly like today, even in summer). Shown, not used.
         const sp = fitted && model.slowP ? model.slowP[k] : 0;
@@ -13862,7 +13914,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const rh = Object.entries(L.rhythms || {});
         const sc = Object.entries(L.slowCycles || {});
         if (rh.length || sc.length) {
-          const used = rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}${r.averaged ? ` (read over several past cycles, ${CYCLE_WEIGHT_NAMES[r.averaged] || "averaged"})` : ""}`);
+          const used = rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}${r.also ? `, with a longer one every ${spanText(r.also)} stacked on top` : ""}${r.averaged ? ` (read over several past cycles, ${CYCLE_WEIGHT_NAMES[r.averaged] || "averaged"})` : ""}`);
           const seen = sc.map(([id, r]) => `${escapeHtml(labelOf(id))}: a slow cycle of about ${spanText(r.units)}`);
           parts.push(foldHtml("relRhythms", "Rhythms", infoTip(HELP.rhythms) +
             (used.length ? `<div class="rel-list">` + moreList(used, 5) + `</div>` : "") +
