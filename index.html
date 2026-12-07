@@ -2024,6 +2024,11 @@
       text-align: right;
     }
 
+    #mirrorTest,
+    #anMirror {
+      white-space: pre-line;
+    }
+
     .rel-list {
       font-size: 0.8rem;
       line-height: 1.5;
@@ -4889,7 +4894,8 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       lambdaValEl, muValEl, timestampEl, aiAnalysisEl, historyCanvas,
       historyCtx, windowSelectEl, historyFiltersEl, clearChaosBtn, restartClockBtn;
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
+      await bigLoad();
       boardEl = document.getElementById("board");
       stateGridEl = document.getElementById("stateGrid");
       paramsEl = document.getElementById("parameters");
@@ -4929,14 +4935,115 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     //  SAFE STORAGE HELPERS
     // -------------------------------------------------------------------------
 
+    // Two places to keep things:
+    //  • small settings (boards list, layout, targets, Classic) → the browser's quick
+    //    storage (localStorage), about 5 MB for the whole site
+    //  • each custom board's data (its entries) → the browser's big storage (IndexedDB),
+    //    which can hold hundreds of MB. It's read into memory once at start-up, so the
+    //    rest of the app reads it instantly; writes are saved in the background.
+    // If big storage isn't available (rare, e.g. some private modes), everything falls
+    // back to quick storage as before.
+    const BIG = { db: null, map: new Map(), warned: false, pending: 0, last: null };
+    // Leaving the page while a save is still being written: ask first
+    window.addEventListener("beforeunload", (e) => {
+      if (BIG.pending > 0) { e.preventDefault(); e.returnValue = ""; }
+    });
+    const isBigKey = (k) => /^sbBoard_.+_(entries|learned)$/.test(k);
+
+    function bigOpen() {
+      return new Promise(res => {
+        try {
+          const r = indexedDB.open("stateBoardData", 1);
+          r.onupgradeneeded = () => { r.result.createObjectStore("kv"); };
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => res(null);
+          r.onblocked = () => res(null);
+        } catch { res(null); }
+      });
+    }
+
+    function bigWrite(key, value) {
+      if (!BIG.db) return Promise.resolve(false);
+      BIG.pending++;
+      const p = new Promise(res => {
+        try {
+          const tx = BIG.db.transaction("kv", "readwrite");
+          if (value == null) tx.objectStore("kv").delete(key);
+          else tx.objectStore("kv").put(value, key);
+          tx.oncomplete = () => res(true);
+          tx.onerror = tx.onabort = () => res(false);
+        } catch { res(false); }
+      }).then(ok => {
+        BIG.pending--;
+        if (!ok && value != null && !BIG.warned) {
+          BIG.warned = true;
+          try {
+            sbNotice("Couldn't save all the data",
+              "This browser ran out of storage space for this board. Recent changes may not be kept after you close the page. " +
+              "Try a smaller import (fewer rows or columns), or free up space on this device.");
+          } catch { /* ignore */ }
+        }
+        return ok;
+      });
+      BIG.last = p;
+      return p;
+    }
+
+    // Start-up: read everything from big storage, and move any board data still in
+    // quick storage (from earlier versions) over to big storage
+    async function bigLoad() {
+      BIG.db = await bigOpen();
+      if (!BIG.db) return;
+      await new Promise(res => {
+        try {
+          const rq = BIG.db.transaction("kv", "readonly").objectStore("kv").openCursor();
+          rq.onsuccess = () => {
+            const c = rq.result;
+            if (c) { BIG.map.set(c.key, c.value); c.continue(); } else res();
+          };
+          rq.onerror = () => res();
+        } catch { res(); }
+      });
+      const old = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && isBigKey(k)) old.push(k);
+        }
+      } catch { /* ignore */ }
+      for (const k of old) {
+        let v = null;
+        try { v = localStorage.getItem(k); } catch { /* ignore */ }
+        if (v == null) continue;
+        if (!BIG.map.has(k)) BIG.map.set(k, v);
+        if (await bigWrite(k, BIG.map.get(k))) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
+      }
+    }
+
     function safeGet(key) {
+      if (BIG.db && isBigKey(key)) return BIG.map.has(key) ? BIG.map.get(key) : null;
       try { return localStorage.getItem(key); } catch { return null; }
     }
 
     let factoryResetting = false;   // once a factory reset starts, nothing may write data back
     function safeSet(key, value) {
       if (factoryResetting) return false;
+      if (BIG.db && isBigKey(key)) {
+        BIG.map.set(key, value);
+        bigWrite(key, value);
+        return true;
+      }
       try { localStorage.setItem(key, value); return true; } catch { return false; }
+    }
+
+    // Remove from wherever it's kept (returns when big storage has finished)
+    function safeRemove(key) {
+      try { localStorage.removeItem(key); } catch { /* ignore */ }
+      if (BIG.map.has(key) || (BIG.db && isBigKey(key))) {
+        BIG.map.delete(key);
+        return bigWrite(key, null);
+      }
+      return Promise.resolve(true);
     }
 
     // Compact format: each point is [t, v1, v2, ... v12] instead of a big object.
@@ -5460,8 +5567,9 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       });
       if (!ok) return;
       try {
-        localStorage.removeItem(entriesKey(b));
-        localStorage.removeItem(lastKey(b));
+        safeRemove(entriesKey(b));
+        safeRemove(lastKey(b));
+        safeRemove(learnedKey(b));
       } catch { /* ignore */ }
       setActiveBoard(b.id);
     }
@@ -5506,6 +5614,10 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         });
         if (blank.length) localStorage.setItem(BOARDS_KEY, JSON.stringify(blank));
       } catch { /* ignore */ }
+      // Board data in big storage goes too (wait for it, so the reload starts clean)
+      const bigKeys = [...BIG.map.keys()].filter(k => !keep.has(k) && !isClassicKey(k));
+      bigKeys.forEach(k => BIG.map.delete(k));
+      await Promise.all(bigKeys.map(k => bigWrite(k, null)));
       sessionSet("sbJustReset", "1");
       try { location.reload(); } catch { /* ignore */ }
       // Some embeds block reloading: say so instead of leaving old data on screen
@@ -5935,10 +6047,10 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       if (u.learned && u.learned.test) {
         const t = u.learned.test;
         lines.push(t.mirrorGain > 0.005
-          ? "The mirror holds: on the practice test, following the inverse field reduced the error."
+          ? "The mirror holds: on the practice test, reading each variable against the rest of the board reduced the error."
           : t.mirrorGain < -0.005
-            ? "The mirror does not hold here: on the practice test, following the inverse field added error."
-            : "The mirror is silent here: on the practice test, the inverse field made no measurable difference.");
+            ? "The mirror does not hold here: on the practice test, reading each variable against the rest of the board added error."
+            : "The mirror is silent here: the rest of the board made no measurable difference as each variable's complement.");
       }
 
       return lines.join("\n") +
@@ -6391,13 +6503,11 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     //      M          = γ ∫ K(t−τ) Ψ(τ) dτ   (kernel-weighted memory = "the pattern")
     //      λ̂·(M − x)  = the binding pull back toward the pattern     (λ/|z|² term)
     //      v̂·drift    = the recent direction carried forward          (−i v_A·∇Ψ term)
-    //      μ̂·A        = the mirror term μ Ψ*(t, 1/z): each variable is measured as a
-    //                   ratio z to its pattern; its inverse 1/z is its mirror image.
-    //                   For small swings the mirror looks like ordinary pull-back
-    //                   (λ already covers that), so A is the part of the inversion
-    //                   that ordinary pull-back can't explain: the asymmetry that
-    //                   appears on large swings. μ̂ measures how strongly the data
-    //                   follows its inverse field beyond simple pull-back.
+    //      μ̂·A        = the mirror term μ Ψ*(t, 1/z): a variable's mirror is everything
+    //                   that is not it. The board measures part of that, the rest of
+    //                   the board (z_c, their combined ratio to pattern); A points the
+    //                   variable toward 1/z_c, the balance with its complement. What's
+    //                   off the board is the unmeasured complement, left in D.
     //      D̂ = σ      = what's left unexplained (the spread / diffusion), sets the cone
     //
     //  Then, as before:
@@ -6563,13 +6673,78 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       return Math.max(-5, Math.min(5, a));
     }
 
+    // ---- The mirror: each variable against its complement ----------------------
+    // The mirror Ψ*(t, 1/z) is "everything that is not this variable". A board can only
+    // measure part of that: the rest of the board. (Everything off the board still acts,
+    // but it shows up only as the unexplained spread D.)
+    // For variable n, the measured complement's ratio to its own pattern is
+    //   z_c = geometric mean, over every other variable, of value / pattern
+    // and the mirror points this variable toward 1/z_c, the balance where
+    // "this times its complement" stays at 1:
+    //   mirror = (M + s)·(1/z_c − 1)     (in the variable's own 0–5 units)
+    // μ̂ > 0: the variable balances against the rest; μ̂ < 0: it moves with the rest.
+    // On/off (two-valued) columns are left out of the complement (a ratio of 0 or 1
+    // means nothing), and a board with one variable has no measured complement.
+    const complementCache = new WeakMap();
+    function complementLogs(A, M) {
+      let c = complementCache.get(M);
+      if (c && c.X === A.X) return c;
+      const { T, N } = A;
+      const r = Array.from({ length: N }, () => new Float64Array(T));
+      const use = new Uint8Array(N);
+      const sum = new Float64Array(T), cnt = new Float64Array(T);
+      for (let n = 0; n < N; n++) {
+        if (isTwoValued(A, n)) continue;
+        use[n] = 1;
+        const s = A.shift ? A.shift[n] : 1;
+        for (let i = 0; i < T; i++) {
+          const z1 = A.X[n][i] + s, m1 = M[n][i] + s;
+          if (z1 > 0 && m1 > 0) { r[n][i] = clampLog(Math.log(z1 / m1)); sum[i] += r[n][i]; cnt[i]++; }
+          else r[n][i] = NaN;
+        }
+      }
+      c = { X: A.X, r, use, sum, cnt };
+      complementCache.set(M, c);
+      return c;
+    }
+
+    // ln z_c for variable n at step i (NaN when the board has no measured complement)
+    function complementLogAt(A, M, n, i) {
+      const c = complementLogs(A, M);
+      let sum = c.sum[i], cnt = c.cnt[i];
+      if (c.use[n] && Number.isFinite(c.r[n][i])) { sum -= c.r[n][i]; cnt--; }
+      return cnt > 0 ? sum / cnt : NaN;
+    }
+
+    function mirrorFromLog(m, s, lzc) {
+      if (!Number.isFinite(lzc)) return 0;
+      const m1 = m + s;
+      if (m1 <= 0) return 0;
+      return Math.max(-5, Math.min(5, m1 * (Math.exp(-lzc) - 1)));
+    }
+
+    function complementMirror(A, M, n, i) {
+      return mirrorFromLog(M[n][i], A.shift ? A.shift[n] : 1, complementLogAt(A, M, n, i));
+    }
+
+    // The same, from plain maps of current values and patterns (0–5 scale)
+    function complementLogFromMaps(id, xs, Ms) {
+      let sum = 0, cnt = 0;
+      FIELD_IDS.forEach(k => {
+        if (k === id || xs[k] == null || Ms[k] == null) return;
+        const s = mirrorShift(k), z1 = xs[k] + s, m1 = Ms[k] + s;
+        if (z1 > 0 && m1 > 0) { sum += clampLog(Math.log(z1 / m1)); cnt++; }
+      });
+      return cnt ? sum / cnt : NaN;
+    }
+
     function termsAt(A, M, n, i) {
       const x = A.X[n][i], m = M[n][i];
       return {
         x,
         pull: m - x,
         drift: i > 0 ? x - M[n][i - 1] : 0,
-        asym: mirrorAsym(x, m, A.shift ? A.shift[n] : 1)
+        asym: complementMirror(A, M, n, i)
       };
     }
 
@@ -6753,7 +6928,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       return [
         m - x,
         i > 0 ? x - M[n][i - 1] : 0,
-        mirrorAsym(x, m, s),
+        complementMirror(A, M, n, i),
         seas,
         1,
         mode === 1 && i >= 3 ? (m - M[n][i - 3]) / 3 : 0,
@@ -7065,7 +7240,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const gain = (a, b) => (a > 0 ? 1 - b / a : 0);
       for (let n = 0; n < N; n++) {
         let w = 0;
-        if (enough && !isTwoValued(A, n)) {
+        if (enough && N > 1 && !isTwoValued(A, n)) {
           const nm1 = fitOwn(A, M, n, off, mid, 0, false, priorSel);
           const wm1 = fitOwn(A, M, n, off, mid, 0, true, priorSel);
           const g1 = gain(sseVar(A, M, n, mid, c1, nm1).s, sseVar(A, M, n, mid, c1, wm1).s);
@@ -7162,11 +7337,56 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       return { prior, periods, mirrors, mirrorW, modes, rsteps, lags: lagsArr, linkSel, c1, c2, off, fitted: true };
     }
 
+    // ---- Saved learning --------------------------------------------------------
+    // Learning a big custom board can take several seconds. The result is saved with the
+    // board (in big storage) under a fingerprint of everything it depends on: the engine
+    // version, the sliders and their ranges, which variables are in the field, and every
+    // entry. Reopening the board with the same fingerprint loads it instantly; any change
+    // to the data or setup makes the fingerprint differ, so it's learned fresh.
+    const ENGINE_VERSION = "ucf-2026-12-06";
+    const LEARN_SAVE_MS = 1500;      // only save results that took at least this long
+    function learnedKey(b) { return "sbBoard_" + b.id + "_learned"; }
+    function learnFingerprint() {
+      let h1 = 0x811c9dc5, h2 = 0x12345678;
+      const mix = (x) => {
+        const v = Number.isFinite(x) ? Math.round(x * 1e6) : -999999937;
+        h1 = Math.imul(h1 ^ (v | 0), 16777619) >>> 0;
+        h2 = Math.imul(h2 ^ ((v / 4294967296) | 0) ^ h1, 2246822519) >>> 0;
+      };
+      stateHistory.forEach(p => {
+        mix(p.t);
+        DIM_IDS.forEach(id => mix(p.state[id]));
+      });
+      const setup = JSON.stringify([ENGINE_VERSION, activeBoard.id, activeBoard.sliders, activeBoard.timeMode,
+        FIELD_IDS, stateHistory.length]);
+      for (let i = 0; i < setup.length; i++) mix(setup.charCodeAt(i));
+      return ENGINE_VERSION + ":" + stateHistory.length + ":" + h1.toString(36) + h2.toString(36);
+    }
+    function loadLearned(fp) {
+      try {
+        const raw = safeGet(learnedKey(activeBoard));
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        return saved && saved.fp === fp ? saved.result : null;
+      } catch { return null; }
+    }
+    function saveLearned(fp, result) {
+      try { safeSet(learnedKey(activeBoard), JSON.stringify({ fp, result })); } catch { /* ignore */ }
+    }
+
     function runUCF() {
       const last = stateHistory.length ? stateHistory[stateHistory.length - 1] : null;
       const cacheKey = activeBoard.id + ":" + boardRev + ":" + fieldScopeKey() + ":" + stateHistory.length + ":" +
         (last ? last.t : 0) + ":" + dayKey(Date.now());
       if (ucfCache.key === cacheKey) return ucfCache.result;
+
+      // Custom boards: reuse saved learning if nothing it depends on has changed
+      const fp = !isClassic() && stateHistory.length ? learnFingerprint() : null;
+      if (fp) {
+        const saved = loadLearned(fp);
+        if (saved) { ucfCache = { key: cacheKey, result: saved }; return saved; }
+      }
+      const learnStart = performance.now();
 
       const series = buildSeries();
       const n = series.length;
@@ -7261,6 +7481,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
             steps: n - 1 - Math.max(3, cut),
             rmseModel: rm(sFull), rmseNoMirror: rm(sNoMir), rmseOwnOnly: rm(sOwnOnly), rmseNaive: rm(sNaive),
             skill: sNaive > 0 ? 1 - Math.sqrt(sFull / sNaive) : 0,
+            explained: sNaive > 0 ? Math.max(0, Math.min(1, 1 - sFull / sNaive)) : null,
             mirrorGain: sNoMir > 0 ? 1 - Math.sqrt(sFull / sNoMir) : 0,
             linkGain: sOwnOnly > 0 ? 1 - Math.sqrt(sFull / sOwnOnly) : 0,
             mirrorByVar,
@@ -7393,7 +7614,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
       // ---- Summary of the last step
       const iL = n - 1;
-      const memory = {}, memoryPrev = {}, drift = {}, contrib = {}, perVar = {}, rhythms = {};
+      const memory = {}, memoryPrev = {}, drift = {}, contrib = {}, perVar = {}, rhythms = {}, compLog = {};
       const typicalGap = (() => {
         const g = Array.from(A.dt.slice(1)).sort((a, b) => a - b);
         return g[Math.floor(g.length / 2)] || 1;
@@ -7407,6 +7628,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         let lk = 0;
         links[k].forEach(L => { const j = iL - L.lag; if (j >= 0) lk += L.b * (A.X[L.m][j] - M[L.m][j]); });
         contrib[id] = { lam: c.lam * t.pull, v: c.v * t.drift, mu: c.mu * t.asym, links: lk };
+        compLog[id] = complementLogAt(A, M, k, iL);
         perVar[id] = { lam: c.lam, v: c.v, mu: c.mu, c0: c.c0 || 0, seas: c.seas, P: c.P, mirror: fitted ? model.mirrors[k] : null, mirrorW: fitted ? model.mirrorW[k] : null,
           mode: fitted && model.modes ? MODE_NAMES[model.modes[k]] : "plain",
           tr: c.tr || 0, rp: c.rp || 0, rt: c.rt || 0, rs: c.rs || 0, lags: !!(c.l1 || c.l2) };
@@ -7482,10 +7704,12 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           assoc,
           events,
           contrib,
+          compLog,
           test
         }
       };
       ucfCache = { key: cacheKey, result };
+      if (fp && performance.now() - learnStart >= LEARN_SAVE_MS) saveLearned(fp, result);
       return result;
     }
 
@@ -7527,41 +7751,44 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     }
 
     function mirrorTestText(L) {
+      const intro = "Mirror: each variable read against its complement, everything that isn't it. The board measures part of that (the rest of the board); the part off the board shows up as unexplained movement. Experimental.";
+      if (FIELD_IDS.length < 2) {
+        return `${intro}\nOnly one variable: there's no measured complement, so the mirror can't be tested here.`;
+      }
       if (!L || !L.test) {
-        return `Mirror test: needs ${UCF.MIN_LEARN} ${unitWord(2)} of history (the newest 30% is hidden while it learns, as a practice test).`;
+        return `${intro}\nToo early to tell: needs ${UCF.MIN_LEARN} ${unitWord(2)} of history (the newest 30% is hidden while it learns, as a practice test).`;
       }
       const t = L.test;
       const pv = L.perVar || {};
-      const pc = (g) => `${g >= 0 ? "+" : "−"}${Math.abs(g * 100).toFixed(1)}%`;
-      const lead = `Practice test on your newest ${t.steps} ${unitWord(t.steps)} (hidden while it learned). `;
-
-      // 1. Symmetry: z → 1/z, where halving and doubling mirror each other (the ratio reading)
-      const symIds = FIELD_IDS.filter(id => pv[id] && pv[id].mode === "ratio");
-      const sb = t.symByVar || {};
-      let sym;
-      if (!symIds.length) {
-        sym = "Mirror symmetry (z → 1/z, halving mirrors doubling): not used; no variable moves by ratios consistently enough.";
-      } else {
-        const g = t.symGain || 0;
-        const overall = g > 0.005 ? `makes the forecast ${(g * 100).toFixed(1)}% better` : g < -0.005 ? `makes the forecast ${(-g * 100).toFixed(1)}% worse` : "makes no measurable overall difference";
-        const each = symIds.slice(0, 4).map(id => `${labelOf(id)} (${pc(sb[id] || 0)})`).join(", ");
-        sym = `Mirror symmetry (z → 1/z, halving mirrors doubling): used for ${each}${symIds.length > 4 ? ` +${symIds.length - 4}` : ""}; it ${overall}.`;
-      }
-
-      // 2. Asymmetry: the extra μ term, beyond the symmetry
-      const used = FIELD_IDS.filter(id => pv[id] && pv[id].mirror).map(id => {
-        const w = pv[id].mirrorW;
-        return w != null && w < 0.999 ? `${labelOf(id)} (at ${Math.round(w * 100)}% strength)` : labelOf(id);
-      });
       const by = t.mirrorByVar || {};
-      const asymOverall = t.mirrorGain > 0.005 ? `makes the forecast ${(t.mirrorGain * 100).toFixed(1)}% better`
-        : t.mirrorGain < -0.005 ? `makes the forecast ${(-t.mirrorGain * 100).toFixed(1)}% worse` : "makes no measurable difference";
-      const asym = used.length
-        ? ` Mirror asymmetry (μ, the extra pull beyond the symmetry): used for ${used.join(", ")}; it ${asymOverall}.`
-        : " Mirror asymmetry (μ, the extra pull beyond the symmetry): didn't earn a place (it has to help consistently).";
-      const helped = FIELD_IDS.filter(id => by[id] > 0.005).sort((a, b) => by[b] - by[a]);
-      const check = helped.length ? ` Forced on as a check, μ would have helped ${helped.slice(0, 3).map(id => `${labelOf(id)} (${pc(by[id])})`).join(", ")}.` : "";
-      return lead + sym + asym + check;
+      const pc = (g) => `${g >= 0 ? "+" : "−"}${Math.abs(g * 100).toFixed(1)}%`;
+      const ids = FIELD_IDS.filter(id => pv[id]);
+      const onIds = ids.filter(id => pv[id].mirror);
+
+      const overall = !onIds.length
+        ? "Overall: off for every variable. Common when the board holds only a small part of what moves these variables."
+        : `Overall: on for ${onIds.length} of ${ids.length}; ` + (t.mirrorGain > 0.005 ? `forecast ${(t.mirrorGain * 100).toFixed(1)}% better.`
+          : t.mirrorGain < -0.005 ? `forecast ${(-t.mirrorGain * 100).toFixed(1)}% worse.` : "no measurable change to the forecast.");
+
+      const lines = ids.map(id => {
+        const g = by[id] || 0;
+        const w = pv[id].mirrorW;
+        const ratio = pv[id].mode === "ratio" ? " · read in ratios" : "";
+        let status;
+        if (pv[id].mirror) {
+          const strength = w != null && w < 0.999 ? ` at ${Math.round(w * 100)}%` : "";
+          const dir = pv[id].mu > 0 ? " · balances against the rest" : pv[id].mu < 0 ? " · moves with the rest" : "";
+          status = `on${strength} · ` + (g > 0.005 ? `helps ${pc(g)}` : g < -0.005 ? `hurts ${pc(g)}` : "no change") + dir;
+        } else {
+          status = g > 0.005 ? `off · would help ${pc(g)}, not consistently` : "off · no help";
+        }
+        return `• ${labelOf(id)}: ${status}${ratio}`;
+      });
+
+      const ex = t.explained;
+      const complete = ex == null ? ""
+        : `\nBoard completeness: the board accounts for about ${Math.round(ex * 100)}% of how these variables move; the other ${100 - Math.round(ex * 100)}% comes from off the board.`;
+      return [intro, `Practice test on your newest ${t.steps} ${unitWord(t.steps)}. ${overall}${complete}`, ...lines].join("\n");
     }
 
     // The trend / ratio / rhythm-step terms in use, as a short equation fragment
@@ -8336,13 +8563,19 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const D = sig5 / 5;                                 // as a share of range
 
       // Per-variable contributions right now: λ̂·pull, v̂·drift, μ̂·mirror
+      const curX = {}, curM = {};
+      FIELD_IDS.forEach(id => {
+        curX[id] = toUnit5(id, state[id]);
+        curM[id] = u.memory && u.memory[id] != null ? u.memory[id] : curX[id];
+      });
       const contrib = {};
       const tot = { lam: 0, v: 0, mu: 0 };
       FIELD_IDS.forEach(id => {
         const x5 = toUnit5(id, state[id]);
         const M = u.memory && u.memory[id] != null ? u.memory[id] : x5;
         const dr = u.drift && u.drift[id] != null ? u.drift[id] : 0;
-        const c = { lam: lambda * (M - x5), v: v * dr, mu: mu * mirrorAsym(x5, M, mirrorShift(id)) };
+        const lzc = complementLogFromMaps(id, curX, curM);
+        const c = { lam: lambda * (M - x5), v: v * dr, mu: mu * mirrorFromLog(M, mirrorShift(id), lzc) };
         contrib[id] = c;
         tot.lam += Math.abs(c.lam); tot.v += Math.abs(c.v); tot.mu += Math.abs(c.mu);
       });
@@ -8819,8 +9052,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const b = builderDraft.board;
         if (!await sbDialog({ title: "Delete board?", body: `Delete "${b.name}" and all of its entries? This can't be undone.`,
           ok: "Delete board", danger: true })) return;
-        try { localStorage.removeItem(entriesKey(b)); } catch { /* ignore */ }
-        try { localStorage.removeItem(lastKey(b)); } catch { /* ignore */ }
+        safeRemove(entriesKey(b));
+        safeRemove(lastKey(b));
+        safeRemove(learnedKey(b));
         boards = boards.filter(x => x.id !== b.id);
         saveBoards();
         closeBuilder();
@@ -8830,7 +9064,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const b = builderDraft.board;
         if (!await sbDialog({ title: "Clear entries?", body: `Clear all entries on "${b.name}"? The board's setup stays. This can't be undone.`,
           ok: "Clear entries", danger: true })) return;
-        try { localStorage.removeItem(entriesKey(b)); } catch { /* ignore */ }
+        safeRemove(entriesKey(b));
+        safeRemove(learnedKey(b));
         closeBuilder();
         setActiveBoard(b.id);
       });
@@ -8882,6 +9117,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     // =========================================================================
 
     const MAX_IMPORT_ROWS = 20000;
+    // Most numbers one board keeps (sliders × rows): about 10–20 s to learn on a desktop,
+    // longer on a phone. Wide imports keep their most recent rows.
+    const MAX_BOARD_CELLS = 1000000;
 
     // ---- Parsing --------------------------------------------------------------
 
@@ -9422,7 +9660,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       aus: "Real daily highs, lows and rainfall for 7 Australian cities from Perth to Brisbane, 2016 to 2019 (Bureau of Meteorology). " +
         "Weather tends to travel west to east, so watch the Relationships panel for links like Adelaide → Melbourne.",
       rx: "Real monthly prescription counts for 75 drug classes from Australia's national medicine scheme (PBS), July 1991 to June 2008. " +
-        "Prescriptions grow and fade by percentages, which is where the mirror's ratio symmetry fits: check the mirror line in the Field section.",
+        "Prescriptions grow and fade by percentages, and drug classes shift against each other within one national scheme, so the mirror (each variable read against the rest of the board) has something to find: check the mirror line in the Field section.",
       planted: "Hidden in this data, for you to check the app against: Ad Spend → IG Reach → Website Visits → Email Signups " +
         "(each a day or two later), Sleep → next-day Mood, Practice → Skill, gig nights lifting Revenue, weekly rhythms, " +
         "a 45-day cycle in Streams, and Temperature, which is connected to nothing."
@@ -9620,7 +9858,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         if (b.demo || b === activeBoard || b.kind === "classic") return;
         const cap = sliderCapacity(b);
         let empty = true;
-        try { empty = !localStorage.getItem(entriesKey(b)); } catch { /* ignore */ }
+        empty = !safeGet(entriesKey(b));
         if (empty && cap >= k) opts.push({ kind: "board", board: b, size: cap });
       });
       opts.sort((x, y) => x.size - y.size);
@@ -9815,6 +10053,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       // Rows → entries; blanks carry the previous value forward
       const ids = sliders.map(s => s.id);
       const prev = {};
+      const maxRows = Math.max(1, Math.floor(MAX_BOARD_CELLS / Math.max(1, chosen.length)));
+      const cut = Math.max(0, a.data.length - maxRows);
       const rows = a.data.map((r, i) => {
         const vals = chosen.map((c, k) => {
           const n = parseNum(r[c.index]);
@@ -9822,7 +10062,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           return prev[k] ?? null;
         });
         return [times[i], ...vals];
-      });
+      }).slice(cut);
 
       const updated = {
         ...board,
@@ -9833,9 +10073,12 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       // New data means new variables: old targets don't carry over
       try { localStorage.removeItem("sbTarget_" + board.id); } catch { /* ignore */ }
       const payloadObj = { ids, rows };
-      if (a.noteCol) payloadObj.notes = a.data.map(r => String(r[a.noteCol.index] ?? "").trim().slice(0, 60));
+      if (a.noteCol) payloadObj.notes = a.data.map(r => String(r[a.noteCol.index] ?? "").trim().slice(0, 60)).slice(cut);
       const payload = JSON.stringify(payloadObj);
-      if (!safeSet(entriesKey(board), payload)) {
+      const saved = safeSet(entriesKey(board), payload);
+      // Big imports: finish writing them before the engine starts learning
+      if (saved && BIG.last) await BIG.last;
+      if (!saved) {
         document.getElementById("importError").textContent =
           "That's more data than this browser can store. Try fewer rows or columns.";
         return;
@@ -9846,6 +10089,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       saveBoards();
       closeImport();
       setActiveBoard(updated.id);
+      if (cut) {
+        sbNotice("Kept the most recent rows",
+          `A board holds up to ${MAX_BOARD_CELLS.toLocaleString()} numbers in total (sliders × rows), so with ${chosen.length} sliders ` +
+          `the most recent ${maxRows.toLocaleString()} rows were kept (${cut.toLocaleString()} older rows left out).`);
+      }
     }
 
     function initImport() {
@@ -9934,9 +10182,10 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       // Smallest purchase. Smaller orders grow to reach it (if the board has room),
       // because card fees eat most of a tiny payment.
       minCharge: 5.00,
-      // Most sliders one board can hold. Data is kept in the browser (about 5 MB for the
-      // whole site), so bigger boards could be bought but not filled.
-      maxPerBoard: 250,
+      // Most sliders one board can hold. Board data lives in the browser's big storage,
+      // and the engine runs on the person's own device, so a board is also capped at
+      // MAX_BOARD_CELLS numbers in total (sliders × rows) to keep learning quick.
+      maxPerBoard: 1000,
       // true once SERVER_URL is filled in
       paymentsLive: !!SERVER_URL,
       boards: [12, 20, 40, 60],   // preset sizes (priced by the same formula)
@@ -10898,15 +11147,17 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     const hasTargets = () => Object.keys(targets).length > 0;
 
     // One step of a variable's own learned course (0–5 scale)
+    // (the rest of the board is held where it is now, so its complement stays fixed)
     function stepOnce(c, x, M, Mprev) {
-      return freshForecast(c, { x, pull: M - x, drift: x - Mprev, asym: mirrorAsym(x, M, c.shift ?? 1) });
+      return freshForecast(c, { x, pull: M - x, drift: x - Mprev, asym: mirrorFromLog(M, c.shift ?? 1, c.lzc) });
     }
 
     // Its own course, run forward with nothing else changing
     function naturalPath(u, id, x5, steps) {
       const L = u.learned;
       const pv = L && L.perVar && L.perVar[id];
-      const c = pv ? { lam: pv.lam, v: pv.v, mu: pv.mu, c0: pv.c0 || 0, shift: mirrorShift(id) }
+      const lzc = L && L.compLog ? L.compLog[id] : NaN;
+      const c = pv ? { lam: pv.lam, v: pv.v, mu: pv.mu, c0: pv.c0 || 0, shift: mirrorShift(id), lzc }
                    : { lam: UCF.DEFAULT.lam, v: UCF.DEFAULT.v, mu: 0, shift: mirrorShift(id) };
       const w = 1 - Math.exp(-(L ? L.kAlpha : UCF.DEFAULT.alpha));
       let M = u.memory && u.memory[id] != null ? u.memory[id] : x5;
@@ -11187,7 +11438,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         // Mirror
         const mir = Object.entries(L.perVar || {}).filter(([, c]) => c.mirror).map(([id]) => id);
         parts.push(`<div class="ucf-sub">Mirror (inverse-field) behavior</div>`);
-        parts.push(`<div class="rel-list">${escapeHtml(mirrorTestText(L))}</div>`);
+        parts.push(`<div class="rel-list">${escapeHtml(mirrorTestText(L)).replace(/\n/g, "<br>")}</div>`);
         // Independent
         const linked = new Set();
         L.links.forEach(l => { linked.add(l.from); linked.add(l.to); });
