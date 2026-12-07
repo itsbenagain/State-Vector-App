@@ -69,13 +69,236 @@
       }
     }
 
+    /* Fader cards wear skateboard griptape: a grit texture drawn once at start-up
+       (see GRIPTAPE), under a soft light from the top */
     .card {
-      background: radial-gradient(
-        circle at top,
-        #191c24 0%,
-        #0c0e14 60%,
-        #05060a 100%
-      );
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.07) 0%, rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.55) 100%),
+        linear-gradient(var(--card-tint, rgba(16, 17, 22, 0)), var(--card-tint, rgba(16, 17, 22, 0))),
+        var(--griptape, #101116);
+      background-color: var(--card-base, #101116);
+    }
+
+    .add-fader-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 160px;
+      cursor: pointer;
+      color: #9fb4ff;
+      font: inherit;
+      border: 1.5px dashed rgba(140, 165, 255, 0.45) !important;
+      opacity: 0.8;
+      transition: opacity 0.15s, transform 0.15s, border-color 0.15s;
+    }
+    .add-fader-card:hover,
+    .add-fader-card:focus-visible {
+      opacity: 1;
+      transform: translateY(-2px);
+      border-color: rgba(160, 185, 255, 0.85) !important;
+    }
+    .add-fader-card .afc-plus {
+      font-size: 2.1rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+    .add-fader-card .afc-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .add-fader-card .afc-sub {
+      font-size: 0.7rem;
+      opacity: 0.65;
+    }
+
+    .field-bg,
+    .field-tex {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .field-bg {
+      image-rendering: auto;
+    }
+
+    .field-tex {
+      background-image: var(--carbon);
+      mix-blend-mode: overlay;
+      opacity: 0.68;
+    }
+
+    .mood-emoji {
+      font-size: 1.35rem;
+      line-height: 1;
+      height: 1.5rem;
+      margin: -2px 0 4px;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+    }
+
+    .mood-emoji.mood-pop {
+      animation: moodPop 0.35s ease-out;
+    }
+
+    @keyframes moodPop {
+      0% { transform: scale(0.6); opacity: 0.3; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mood-emoji.mood-pop { animation: none; }
+    }
+
+    body[data-fsize="s"] .mood-emoji { font-size: 1rem; height: 1.1rem; }
+    body[data-fsize="l"] .mood-emoji { font-size: 1.8rem; height: 2rem; }
+
+    /* The top of the panel (title, board buttons, look controls) on griptape */
+    .panel-top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: -2px -6px 2px;
+      padding: 10px 10px 10px;
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.12) 60%, rgba(0, 0, 0, 0.5) 100%),
+        linear-gradient(var(--card-tint, rgba(16, 17, 22, 0)), var(--card-tint, rgba(16, 17, 22, 0))),
+        var(--griptape, #101116);
+      background-color: var(--card-base, #101116);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 10px 22px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    body[data-skin="smooth"] .panel-top {
+      background: radial-gradient(circle at top, var(--card-top, #191c24) 0%, var(--card-mid, #0c0e14) 60%, var(--card-bot, #05060a) 100%);
+    }
+
+    .look-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      align-items: center;
+      margin-top: -2px;
+    }
+
+    .skin-pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: #8f96b5;
+    }
+
+    .skin-pick input[type="color"] {
+      width: 22px;
+      height: 18px;
+      padding: 0;
+      border: 1px solid rgba(143, 180, 255, 0.3);
+      border-radius: 4px;
+      background: none;
+      cursor: pointer;
+    }
+
+    .skin-pick select {
+      background: rgba(5, 8, 20, 0.85);
+      color: #c8d2f0;
+      border: 1px solid rgba(143, 180, 255, 0.3);
+      border-radius: 6px;
+      font: inherit;
+      padding: 1px 4px;
+    }
+
+    /* Fader size (Small / Medium / Large, at the bottom of the panel). Medium is the
+       original layout; phones keep their own touch-sized layout. */
+    @media (min-width: 641px) {
+      body[data-fsize="s"] .board { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; grid-auto-rows: min-content; align-content: start; }
+      body[data-fsize="s"] .card { padding: 6px 3px; }
+      body[data-fsize="s"] .card h3 { font-size: 0.62rem; margin-bottom: 4px; }
+      body[data-fsize="s"] .ticks,
+      body[data-fsize="s"] .slider-vertical { height: 72px; }
+      body[data-fsize="s"] .slider-btn { transform: scale(0.85); }
+      body[data-fsize="s"] .value-label { font-size: 0.7rem; }
+
+      body[data-fsize="l"] .board { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      body[data-fsize="l"] .card { padding: 14px 8px; }
+      body[data-fsize="l"] .card h3 { font-size: 0.9rem; margin-bottom: 8px; }
+      body[data-fsize="l"] .ticks,
+      body[data-fsize="l"] .slider-vertical { height: 160px; }
+      body[data-fsize="l"] .ticks { font-size: 0.7rem; }
+      body[data-fsize="l"] .slider-vertical { width: 28px; }
+      body[data-fsize="l"] .value-label { font-size: 0.95rem; }
+    }
+    /* Phones: Small fits 4 across, Medium is 2 across, Large is one big fader per row */
+    @media (max-width: 640px) {
+      body[data-fsize="s"] .board { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      body[data-fsize="s"] .card { padding: 6px 2px; }
+      body[data-fsize="s"] .card h3 { font-size: 0.56rem; margin-bottom: 3px; letter-spacing: 0.04em; }
+      body[data-fsize="s"] .card .mood-emoji { display: none; }
+      body[data-fsize="s"] .ticks,
+      body[data-fsize="s"] .slider-vertical { height: 78px; }
+      body[data-fsize="s"] .slider-vertical { width: 20px; }
+      body[data-fsize="s"] .ticks { font-size: 0.5rem; }
+      body[data-fsize="s"] .slider-buttons { gap: 4px; }
+      body[data-fsize="s"] .slider-btn { width: 24px; height: 24px; font-size: 0.8rem; border-radius: 7px; }
+      body[data-fsize="s"] .value-label { font-size: 0.66rem; }
+      body[data-fsize="s"] .add-fader-card { min-height: 110px; }
+      body[data-fsize="s"] .add-fader-card .afc-plus { font-size: 1.4rem; }
+      body[data-fsize="s"] .add-fader-card .afc-label,
+      body[data-fsize="s"] .add-fader-card .afc-sub { font-size: 0.55rem; }
+
+      body[data-fsize="l"] .board { grid-template-columns: 1fr; gap: 10px; }
+      body[data-fsize="l"] .card { padding: 16px 10px; }
+      body[data-fsize="l"] .card h3 { font-size: 1rem; margin-bottom: 8px; }
+      body[data-fsize="l"] .ticks,
+      body[data-fsize="l"] .slider-vertical { height: 230px; }
+      body[data-fsize="l"] .slider-vertical { width: 38px; }
+      body[data-fsize="l"] .ticks { font-size: 0.78rem; }
+      body[data-fsize="l"] .slider-buttons { gap: 12px; }
+      body[data-fsize="l"] .slider-btn { width: 52px; height: 52px; font-size: 1.4rem; border-radius: 12px; }
+      body[data-fsize="l"] .value-label { font-size: 1.1rem; }
+    }
+    @media (min-width: 641px) and (max-width: 1024px) {
+      body[data-fsize="s"] .board { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      body[data-fsize="l"] .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Fader cards: griptape or smooth, in any color (picker at the bottom of the
+       panel). Griptape = the grit tile tinted with the color; smooth = a soft
+       gradient of the color, lit from the top. */
+    /* The main reading (Field Analysis) wears the same finish and color as the faders */
+    .panel > .panel-section[data-block="analysis"] {
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.12) 60%, rgba(0, 0, 0, 0.5) 100%),
+        linear-gradient(var(--card-tint, rgba(16, 17, 22, 0)), var(--card-tint, rgba(16, 17, 22, 0))),
+        var(--griptape, #101116);
+      background-color: var(--card-base, #101116);
+      border-radius: 12px;
+      padding: 10px 12px 12px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 10px 22px rgba(0, 0, 0, 0.6);
+    }
+
+    .panel > .panel-section[data-block="analysis"] .ai-analysis {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+
+    body[data-skin="smooth"] .panel > .panel-section[data-block="analysis"] {
+      background: radial-gradient(circle at top, var(--card-top, #191c24) 0%, var(--card-mid, #0c0e14) 60%, var(--card-bot, #05060a) 100%);
+    }
+
+    body[data-skin="smooth"] .card {
+      background: radial-gradient(circle at top, var(--card-top, #191c24) 0%, var(--card-mid, #0c0e14) 60%, var(--card-bot, #05060a) 100%);
+    }
+
+    .card {
       border-radius: 12px;
       padding: 10px 6px 10px;
       display: flex;
@@ -85,6 +308,11 @@
       box-shadow:
         0 0 0 1px rgba(255, 255, 255, 0.04),
         0 16px 26px rgba(0, 0, 0, 0.8);
+    }
+
+    .card h3,
+    .card .value-label {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
     }
 
     .card h3 {
@@ -170,9 +398,9 @@
     .panel {
       background: radial-gradient(
         circle at top,
-        #181b24 0%,
-        #070910 55%,
-        #05060a 100%
+        rgba(24, 27, 36, 0.86) 0%,
+        rgba(7, 9, 16, 0.86) 55%,
+        rgba(5, 6, 10, 0.88) 100%
       );
       border-radius: 14px;
       padding: 10px 14px 8px;
@@ -205,6 +433,145 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    /* Classic only: the slogan and its string-art ramp (lines A10, B9, C8 … drawing a quarter pipe) */
+    .sb-tag {
+      display: none;
+      align-items: flex-end;
+      gap: 5px;
+      margin-left: 2px;
+      align-self: flex-end;
+      padding-bottom: 2px;
+    }
+
+    body[data-board="classic"] .sb-tag {
+      display: inline-flex;
+    }
+
+    .sb-ramp {
+      width: 1.9em;
+      height: auto;
+      flex: none;
+    }
+
+    .sb-tagtext {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+      gap: 1px;
+    }
+
+    .sb-mode {
+      font-size: 0.56rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #7fffb0;
+      white-space: nowrap;
+      opacity: 0.9;
+    }
+
+    .sb-slogan {
+      font-size: 0.6rem;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: lowercase;
+      color: #9fb0e0;
+      white-space: nowrap;
+    }
+
+    .sb-logo {
+      cursor: zoom-in;
+    }
+
+    /* Big logo view (click the logo) */
+    .logo-view {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: rgba(3, 4, 10, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      cursor: zoom-out;
+      animation: logoFade 0.25s ease-out;
+    }
+
+    .logo-view.hidden-el { display: none; }
+
+    .logo-view .lv-logo {
+      width: min(70vw, 520px);
+      height: auto;
+      filter: drop-shadow(0 0 28px rgba(69, 224, 255, 0.35));
+      animation: logoGrow 0.45s cubic-bezier(.2, 1.3, .4, 1);
+    }
+
+    .logo-view .lv-logo rect[fill="#45e0ff"] { animation: capA 3.2s ease-in-out infinite; }
+    .logo-view .lv-logo rect[fill="#7fffb0"] { animation: capB 2.7s ease-in-out infinite; }
+    .logo-view .lv-logo rect[fill="#8f7bff"] { animation: capA 3.6s ease-in-out infinite reverse; }
+    .logo-view .lv-logo rect[fill="#ff5fa8"] { animation: capB 3s ease-in-out infinite reverse; }
+
+    .logo-view .lv-name {
+      font-size: clamp(1.8rem, 6vw, 3.4rem);
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      color: #eaf3ff;
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .logo-view .lv-tag {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      color: #9fb0e0;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      font-size: clamp(0.9rem, 2.4vw, 1.2rem);
+    }
+
+    .logo-view .lv-tag svg { width: 3.2em; height: auto; }
+
+    #aboutOverlay { z-index: 10000; background: rgba(3, 4, 10, 0.95); }
+    .about-modal { max-width: 620px; }
+    .about-body p { margin: 0 0 10px; line-height: 1.5; }
+    .about-links { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+    .about-links a { color: #8fd8ff; text-decoration: none; border-bottom: 1px solid rgba(143, 216, 255, 0.3); align-self: flex-start; }
+    .about-links a:hover { color: #e7f6ff; border-bottom-color: #e7f6ff; }
+    .logo-view .lv-about {
+      margin-top: 2px;
+      background: none;
+      border: 1px solid rgba(143, 180, 255, 0.35);
+      border-radius: 999px;
+      color: #9fb4ff;
+      font: inherit;
+      font-size: 0.78rem;
+      padding: 3px 12px;
+      cursor: pointer;
+    }
+    .logo-view .lv-about:hover { color: #fff; border-color: rgba(143, 180, 255, 0.8); }
+
+    .logo-view .lv-hint {
+      font-size: 0.72rem;
+      color: #6f7898;
+      letter-spacing: 0.06em;
+    }
+
+    @keyframes logoFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes logoGrow { from { transform: scale(0.25) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes capA { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes capB { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-view, .logo-view .lv-logo, .logo-view .lv-logo rect { animation: none !important; }
     }
 
     .sb-logo {
@@ -418,6 +785,152 @@
       display: inline-flex;
       gap: 4px;
       margin-right: 4px;
+    }
+
+    details.fold {
+      margin: 4px 0 2px;
+      border-top: 1px solid rgba(143, 180, 255, 0.12);
+      padding-top: 4px;
+    }
+
+    details.fold > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 3px 0;
+      user-select: none;
+      min-width: 0;
+    }
+
+    details.fold > summary::-webkit-details-marker { display: none; }
+
+    details.fold > summary .fold-title {
+      flex: none;
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9fb0e0;
+    }
+
+    details.fold > summary .fold-title::before {
+      content: "▸ ";
+      color: #8fb4ff;
+    }
+
+    details.fold[open] > summary .fold-title::before { content: "▾ "; }
+
+    details.fold > summary .fold-peek {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.74rem;
+      color: #8f96b5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    details.fold[open] > summary .fold-peek { display: none; }
+
+    details.fold > summary:hover .fold-title { color: #dfe8ff; }
+
+    details.fold > .fold-body {
+      padding: 2px 0 4px;
+    }
+
+    .clamp {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .clamp.clamp-fade {
+      -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    }
+
+    /* the equation's main three lines stay fully clear; only the gap below fades */
+    .eq-full.clamp.clamp-fade {
+      -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+    }
+
+    .clamp-toggle {
+      display: inline-block;
+      background: none;
+      border: none;
+      padding: 0 0 4px;
+      font: inherit;
+      font-size: 0.72rem;
+      color: #8fb4ff;
+      cursor: pointer;
+    }
+
+    .clamp-toggle::before { content: "▸ "; }
+    .clamp-open + .clamp-toggle::before { content: "▾ "; }
+
+    .an-row .clamp-toggle {
+      grid-column: 2;
+      justify-self: start;
+    }
+
+    .clamp-toggle {
+      text-align: left;
+      align-self: flex-start;
+    }
+
+    .reading-actions {
+      float: right;
+      display: inline-flex;
+      gap: 4px;
+      margin-right: 44px;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .reading-btn {
+      background: none;
+      border: 1px solid rgba(143, 180, 255, 0.35);
+      border-radius: 999px;
+      color: #9fb4ff;
+      font: inherit;
+      font-size: 0.66rem;
+      padding: 1px 8px;
+      cursor: pointer;
+    }
+
+    .reading-btn:hover {
+      color: #e7f0ff;
+      border-color: rgba(143, 180, 255, 0.7);
+    }
+
+    .low-skill-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 196, 107, 0.45);
+      color: #ffc46b;
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      vertical-align: middle;
+      cursor: help;
+    }
+
+    .pill.pill-low {
+      border-color: rgba(255, 196, 107, 0.45);
+    }
+
+    .pill.pill-low .value {
+      color: #ffc46b;
+    }
+
+    .low-skill-note {
+      margin: 2px 0 6px;
+      font-size: 0.74rem;
+      color: #ffc46b;
+      opacity: 0.85;
     }
 
     .field-scope {
@@ -908,7 +1421,8 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
-      max-height: 380px;
+      max-height: none;
+      overflow: visible;
       line-height: 1.4;
     }
 
@@ -1074,6 +1588,36 @@
       max-height: 260px;
       overflow-y: auto;
     }
+
+    /* Closed fold: a sneak of the top few bars, so you can see it's alive */
+    details.fold > summary { flex-wrap: wrap; }
+    .kappa-sneak {
+      flex-basis: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px 14px;
+      margin: 3px 0 1px;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+      mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    }
+    .kappa-sneak:empty { display: none; }
+    details.fold[open] > summary .kappa-sneak { display: none; }
+    .kappa-sneak .kappa-row { font-size: 0.66rem; grid-template-columns: 90px 1fr 30px; }
+    .kappa-sneak .kappa-label { color: #9ea6c4; }
+
+    .kappa-more {
+      margin-top: 6px;
+      background: none;
+      border: 1px solid rgba(143, 180, 255, 0.3);
+      border-radius: 999px;
+      color: #a9bcf0;
+      font: inherit;
+      font-size: 0.72rem;
+      padding: 3px 12px;
+      cursor: pointer;
+    }
+    .kappa-more:hover { border-color: rgba(143, 180, 255, 0.7); color: #dfe8ff; }
 
     .kappa-row {
       display: grid;
@@ -2471,8 +3015,47 @@
   </style>
 </head>
 <body data-tab="board">
+  <!-- Living field: slow waves behind everything, calm when the board is coherent,
+       choppier when it's tense, under a carbon-weave texture -->
+  <canvas id="fieldBg" class="field-bg" aria-hidden="true"></canvas>
+  <div id="fieldTex" class="field-tex" aria-hidden="true"></div>
 
   <!-- ONBOARDING OVERLAY -->
+  <!-- About StateBoard (first visit after the splash, and the About link) -->
+  <div id="aboutOverlay" class="onboarding-overlay hidden" role="dialog" aria-labelledby="aboutTitle">
+    <div class="onboarding-modal about-modal">
+      <div class="onboarding-header">
+        <div>
+          <div class="onboarding-title" id="aboutTitle">About StateBoard</div>
+          <div class="onboarding-subtitle">A mixing console for your life, or for any data. Ride your life.</div>
+        </div>
+      </div>
+      <div class="onboarding-body about-body">
+        <p><strong>What it is.</strong> Each fader is one thing you track. Move them as things change, or import a
+          spreadsheet, and the board learns how they move: their patterns and rhythms, which ones lead others, and where
+          they're likely headed next.</p>
+        <p><strong>Two ways to ride.</strong> <em>Classic</em> is twelve areas of your life (energy, focus, money,
+          relationships and more) for quick daily check-ins. <em>Your own boards</em> take any data, from a habit
+          tracker to weather, traffic or sales, with as many faders as you need.</p>
+        <p><strong>What drives it.</strong> Underneath is the <em>Unified Consciousness Field</em>, an equation by
+          Benjamin Miller, built on the shape of the equations physics uses for waves: a pull back toward your pattern,
+          momentum, memory, spread, and a mirror term. StateBoard learns each part from your own data and then tests
+          itself on entries it hid from itself, so it tells you honestly how well it knows you.</p>
+        <p><strong>Your data stays yours.</strong> Everything you log is kept in this browser on this device.</p>
+        <div class="about-links">
+          <a href="https://www.benjaminmillermusic.com/ouroboreality#featuredpost" target="_blank" rel="noopener">Read about the equation: the featured post on Ouroboreality ↗</a>
+          <a href="https://www.benjaminmillermusic.com/ouroboreality#stateboard" target="_blank" rel="noopener">StateBoard on benjaminmillermusic.com ↗</a>
+        </div>
+      </div>
+      <div class="onboarding-footer">
+        <div class="onboarding-footer-left import-note">© Benjamin N. Miller / Third Motion Studios</div>
+        <div class="onboarding-footer-right">
+          <button type="button" id="aboutGo" class="btn-primary">Start</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="onboardingOverlay" class="onboarding-overlay hidden">
     <div class="onboarding-modal">
       <div class="onboarding-header">
@@ -2486,7 +3069,7 @@
 
       <div class="onboarding-body">
         <p>
-          <strong>How to use it:</strong> move the sliders based on how you feel
+          <strong>How to use it:</strong> move the faders based on how you feel
           <em>right now</em> in each area. The state vector feeds into the
           working field equation and updates the analysis in real time.
         </p>
@@ -2499,7 +3082,7 @@
           If you want, you can do a quick starting pass below so the board
           doesn’t begin from a generic “3 across the board.”
           Use integers 0–5 (0 = empty / offline, 5 = maximally charged).
-          You can always refine with the sliders afterwards.
+          You can always refine with the faders afterwards.
         </p>
 
         <div class="onboarding-quiz-grid">
@@ -2622,7 +3205,7 @@
         <div>
           <div class="onboarding-title" id="builderTitle">New board</div>
           <div class="onboarding-subtitle">
-            Each slider is one variable in the state vector. The equation runs on whatever you put here.
+            Each fader is one variable in the state vector. The equation runs on whatever you put here.
           </div>
         </div>
       </div>
@@ -2651,24 +3234,25 @@
           why every entry needs a timestamp. Leave this on <b>Real time</b> unless you want to fix the unit yourself.
         </div>
         <div class="builder-help">
-          <b>Direction</b> is optional. Leave it on Neutral and the engine treats the slider as pure data,
+          <b>Direction</b> is optional. Leave it on Neutral and the engine treats the fader as pure data,
           judging it only against its own learned pattern. Set better/worse only if you want the reading to judge it.
           The engine learns how the equation's terms (λ pull, v drift, μ mirror, D spread) act on
-          each slider from the history, so there's nothing to assign by hand.
+          each fader from the history, so there's nothing to assign by hand.
         </div>
         <div class="builder-head">
-          <span>Slider name</span><span>Min</span><span>Max</span><span>Step</span><span>Direction (optional)</span><span></span>
+          <span>Fader name</span><span>Min</span><span>Max</span><span>Step</span><span>Direction (optional)</span><span></span>
         </div>
         <div class="ts-row">
-          <span class="ts-name">⏱ Timestamp <span class="ts-req">required · not a slider</span></span>
+          <span class="ts-name">⏱ Timestamp <span class="ts-req">required · not a fader</span></span>
           <span class="ts-desc">Recorded automatically each time you log an entry (your local time).
             Imported files must include a timestamp column, format <code>YYYY-MM-DD HH:MM:SS</code>
             (date-only <code>YYYY-MM-DD</code> also works).</span>
         </div>
         <div id="builderRows"></div>
         <div class="builder-actions">
-          <button type="button" id="builderAdd" class="btn-secondary">+ Add slider</button>
+          <button type="button" id="builderAdd" class="btn-secondary">+ Add fader</button>
           <button type="button" id="builderClassic" class="btn-secondary">Use Classic's 12 areas</button>
+          <button type="button" id="builderFit" class="btn-secondary hidden-el" title="Set each fader's min and max to fit the values it actually has">Fit ranges to data</button>
           <span id="builderCount"></span>
         </div>
         <div id="builderError" class="lock-error"></div>
@@ -2709,7 +3293,7 @@
           <div class="onboarding-title">Import data</div>
           <div class="onboarding-subtitle">
             Copy cells from Excel, Google Sheets or Numbers and paste them here, or choose a CSV file.
-            Every number column becomes a slider and every row becomes an entry.
+            Every number column becomes a fader and every row becomes an entry.
           </div>
         </div>
       </div>
@@ -2720,7 +3304,7 @@
             <li><b>A date (or date and time) for each row.</b> Like <code>2026-12-01</code> or
               <code>2026-12-01 09:30</code>. US and European dates, months like <code>Jan 2024</code> or
               <code>2024-01</code>, quarters, plain years and Unix time all work.</li>
-            <li><b>A column for each thing you track, with numbers in it.</b> Each one becomes a slider.</li>
+            <li><b>A column for each thing you track, with numbers in it.</b> Each one becomes a fader.</li>
             <li><b>Optional:</b> a text column of events (like "Gig night"), shown as notes.</li>
           </ol>
           <div class="ig-example-label">Example (click "Example CSV" below to download it)</div>
@@ -2755,7 +3339,7 @@
             <input id="importFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden />
           </label>
           <button type="button" id="importTemplate" class="btn-secondary" title="Two weeks of example check-ins: a Date column, one column per thing you track, and optional Notes">Example CSV</button>
-          <button type="button" id="importTemplateBoard" class="btn-secondary hidden-el" title="Your board's slider names as columns, with dates to fill in">Blank sheet for this board</button>
+          <button type="button" id="importTemplateBoard" class="btn-secondary hidden-el" title="Your board's fader names as columns, with dates to fill in">Blank sheet for this board</button>
           <span id="importFileName"></span>
         </div>
         <div id="importTimeRow" class="import-time hidden-el">
@@ -2776,13 +3360,13 @@
         </div>
         <div id="importSummary" class="import-summary"></div>
         <div id="importPlan" class="import-plan hidden-el"></div>
-        <div id="importColsHead" class="ucf-sub hidden-el">Columns to use as sliders</div>
+        <div id="importColsHead" class="ucf-sub hidden-el">Columns to use as faders</div>
         <div id="importCols" class="import-cols"></div>
         <div id="importError" class="lock-error"></div>
       </div>
       <div class="onboarding-footer">
         <div class="onboarding-footer-left import-note">
-          Importing replaces this board's sliders and entries.
+          Importing replaces this board's faders and entries.
         </div>
         <div class="onboarding-footer-right">
           <button type="button" id="importCancel" class="btn-secondary">Cancel</button>
@@ -4469,14 +5053,14 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
 2026-12-31,,28.14,1.1,0,4380,260,13,84.8,7.8,6.9,2994,163.02,28.4
   </script>
 
-  <!-- STORE: boards + slider packs (checkout not connected yet) -->
+  <!-- STORE: boards + fader packs (checkout not connected yet) -->
   <div id="storeOverlay" class="onboarding-overlay hidden">
     <div class="onboarding-modal builder-modal store-modal">
       <div class="onboarding-header">
         <div>
-          <div class="onboarding-title">More boards &amp; sliders</div>
+          <div class="onboarding-title">More boards &amp; faders</div>
           <div class="onboarding-subtitle">
-            Free includes Classic plus one 12-slider board. Add boards or sliders whenever your data grows.
+            Free includes Classic plus one 12-fader board. Add boards or faders whenever your data grows.
           </div>
         </div>
       </div>
@@ -4491,12 +5075,18 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
             <div class="ucf-sub">Fit your spreadsheet</div>
             <div id="storeFit" class="store-grid"></div>
           </div>
-          <div class="ucf-sub">New boards</div>
-          <div id="storeBoards" class="store-grid"></div>
-          <div class="ucf-sub store-pack-head">
-            Add sliders to <select id="storePackTarget"></select>
+          <div id="storeOrder">
+            <div id="storeSecFaders">
+              <div class="ucf-sub store-pack-head">
+                Add faders to <select id="storePackTarget"></select>
+              </div>
+              <div id="storePacks" class="store-grid"></div>
+            </div>
+            <div id="storeSecBoards">
+              <div class="ucf-sub">New boards</div>
+              <div id="storeBoards" class="store-grid"></div>
+            </div>
           </div>
-          <div id="storePacks" class="store-grid"></div>
         </div>
       </div>
       <div class="onboarding-footer">
@@ -4544,11 +5134,12 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
   <!-- END TARGET EDITOR -->
 
   <div class="app">
-    <!-- LEFT: Slider Board -->
+    <!-- LEFT: Fader Board -->
     <div class="board" id="board"></div>
 
     <!-- RIGHT: Equation / Parameters Panel -->
     <div class="panel">
+      <div class="panel-top">
       <div class="panel-header">
         <div class="panel-header-left">
           <h1 class="sb-brand"><svg class="sb-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 34" aria-hidden="true" focusable="false">
@@ -4582,7 +5173,7 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
   <rect x="24.5" y="12" width="7" height="4" rx="1.3" fill="#7fffb0"/>
   <rect x="32.5" y="15.5" width="7" height="4" rx="1.3" fill="#8f7bff"/>
   <rect x="40.5" y="13" width="7" height="4" rx="1.3" fill="#ff5fa8"/>
-</svg><span>STATEBOARD</span></h1>
+</svg><span>STATEBOARD</span><span class="sb-tag"><svg class="sb-ramp" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 26" aria-hidden="true" focusable="false"><g stroke-width="1.1" stroke-linecap="round" opacity="0.95"><line x1="42.00" y1="24" x2="42" y2="2.00" stroke="#45e0ff"/><line x1="38.00" y1="24" x2="42" y2="4.20" stroke="#5fd6ff"/><line x1="34.00" y1="24" x2="42" y2="6.40" stroke="#6fd0f0"/><line x1="30.00" y1="24" x2="42" y2="8.60" stroke="#7fffb0"/><line x1="26.00" y1="24" x2="42" y2="10.80" stroke="#9de8a8"/><line x1="22.00" y1="24" x2="42" y2="13.00" stroke="#8f7bff"/><line x1="18.00" y1="24" x2="42" y2="15.20" stroke="#a47bff"/><line x1="14.00" y1="24" x2="42" y2="17.40" stroke="#c46fe0"/><line x1="10.00" y1="24" x2="42" y2="19.60" stroke="#e066c4"/><line x1="6.00" y1="24" x2="42" y2="21.80" stroke="#ff5fa8"/><line x1="2.00" y1="24" x2="42" y2="24.00" stroke="#ff5fa8"/></g><circle cx="42" cy="2" r="1.3" fill="#7fffb0"/></svg><span class="sb-tagtext"><span class="sb-mode">Classic mode</span><span class="sb-slogan">ride your life</span></span></span></h1>
           <div class="mini-metrics">
             <span>Coherence <b id="miniCoh">—</b></span>
             <span>Tension <b id="miniTen">—</b></span>
@@ -4604,9 +5195,28 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
         <button type="button" id="importBtn" class="header-btn hidden-el">Import data</button>
         <button type="button" id="targetBtn" class="header-btn target-btn">Target</button>
         <button type="button" id="exportBtn" class="header-btn">Export CSV</button>
+        <button type="button" id="readingPrint" class="header-btn" title="The whole reading on one printable page (choose Save as PDF to keep it)">Print reading</button>
+        <button type="button" id="readingSave" class="header-btn" title="Download the whole reading as a page you can open, print or share">Download reading</button>
         <button type="button" id="clearHistoryBtn" class="header-btn hidden-el">Clear history</button>
         <button type="button" id="newBoardBtn" class="header-btn">+ New board</button>
         <button type="button" id="storeBtn" class="header-btn store-btn">Get more</button>
+      </div>
+      <div class="look-bar">
+        <label class="skin-pick">Fader cards
+          <select id="skinPick" aria-label="Fader card finish">
+            <option value="griptape">Griptape</option>
+            <option value="smooth">Smooth</option>
+          </select>
+          <input type="color" id="skinColor" value="#101116" aria-label="Fader card color" title="Fader card color">
+        </label>
+        <label class="skin-pick">Size
+          <select id="sizePick" aria-label="Fader size">
+            <option value="s">Small</option>
+            <option value="m">Medium</option>
+            <option value="l">Large</option>
+          </select>
+        </label>
+      </div>
       </div>
 
 
@@ -4646,23 +5256,23 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <div class="panel-section-title">Current Parameters from Board</div>
         <div id="parameters" class="state-line"></div>
         <div class="metrics-row">
-          <div class="pill">
+          <div class="pill" id="pillCoh" title="">
             <span class="label">Coherence</span>
             <span class="value" id="coherenceVal">—</span>
           </div>
-          <div class="pill">
+          <div class="pill" id="pillTen" title="">
             <span class="label">Trajectory Tension</span>
             <span class="value" id="tensionVal">—</span>
           </div>
-          <div class="pill">
+          <div class="pill" id="pillD" title="">
             <span class="label">D</span>
             <span class="value" id="dVal">—</span>
           </div>
-          <div class="pill">
+          <div class="pill" id="pillLam" title="">
             <span class="label greek">λ</span>
             <span class="value" id="lambdaVal">—</span>
           </div>
-          <div class="pill">
+          <div class="pill" id="pillMu" title="">
             <span class="label greek">μ</span>
             <span class="value" id="muVal">—</span>
           </div>
@@ -4677,35 +5287,46 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
           <div id="unityLabel" class="unity-label"></div>
         </div>
         <div class="metrics-row">
-          <div class="pill" title="Survival score: how well the last forecast matched your actual check-in"><span class="label">S</span><span class="value" id="ucfS">—</span></div>
-          <div class="pill" title="Memory inertia: how closely today matches your kernel-weighted past"><span class="label greek">γ</span><span class="value" id="ucfGamma">—</span></div>
-          <div class="pill" title="Drift: how fast you're moving away from your recent pattern"><span class="label greek">|v<sub>A</sub>|</span><span class="value" id="ucfV">—</span></div>
-          <div class="pill" title="Aliasing rate: + means the model is missing more, − means it's learning you"><span class="label greek">Γ</span><span class="value" id="ucfBigGamma">—</span></div>
-          <div class="pill" title="Unmodeled influence: typical size of forecast misses"><span class="label greek">η</span><span class="value" id="ucfEta">—</span></div>
-          <div class="pill" title="Weight given to the old forecast when fusing with the new one"><span class="label greek">α</span><span class="value" id="ucfAlpha">—</span></div>
-          <div class="pill" title="Uncertainty cone multiplier applied to D"><span class="label">Cone</span><span class="value" id="ucfCone">—</span></div>
+          <div class="pill" title="Survival score, 0–100%: how close the newest entry landed to the forecast. 100% = exactly on it; about 70% is a typical, normal-sized miss; under 30% means something unusual happened. It jumps around from entry to entry."><span class="label">S</span><span class="value" id="ucfS">—</span></div>
+          <div class="pill" title="Memory inertia, 0–1: how close the current values sit to their remembered pattern. 1 = right on the pattern; 0.5 = about 20% of each fader's range away on average; near 0 = far from anything it remembers."><span class="label greek">γ</span><span class="value" id="ucfGamma">—</span></div>
+          <div class="pill" title="Drift, 0 and up (in fifths of a fader's range per step): how fast the remembered pattern itself is moving. 0 = steady; 0.5 ≈ the pattern shifting 10% of the range each step; above 1 = changing fast."><span class="label greek">|v<sub>A</sub>|</span><span class="value" id="ucfV">—</span></div>
+          <div class="pill" title="Aliasing rate, usually between −0.1 and +0.1: how fast the unexplained part (|Ψc|²) is changing. Near 0 = steady; + = the forecasts are starting to miss more; − = the model is catching up with the data."><span class="label greek">Γ</span><span class="value" id="ucfBigGamma">—</span></div>
+          <div class="pill" title="Unmodeled influence, 0 and up (in fifths of a fader's range): the typical size of recent forecast misses. 0.25 ≈ misses of 5% of the range; 0.5 ≈ 10%; above 1 = large, frequent surprises."><span class="label greek">η</span><span class="value" id="ucfEta">—</span></div>
+          <div class="pill" title="Fusion weight, 0–1: how much the previous forecast still counts when it's blended with the fresh one. 0 = only the fresh forecast; 1 = keep the old one; it drops when entries are far apart or the last forecast missed."><span class="label greek">α</span><span class="value" id="ucfAlpha">—</span></div>
+          <div class="pill" title="Cone size, ×1 to ×4: how much the forecast range has widened after surprises. ×1 = normal width; ×2 = twice as wide; ×4 is the most it widens. It shrinks back as forecasts start landing again."><span class="label">Cone</span><span class="value" id="ucfCone">—</span></div>
         </div>
-        <div class="ucf-sub">Learned from your history, then put to a practice test</div>
+        <div class="ucf-sub">Learned from your history, then put to a practice test <span id="lowSkillTag" class="low-skill-tag hidden-el" title="On the practice test, this board's forecast doesn't beat a simple &quot;same as last time&quot; guess. Treat its readings as rough until it has more history.">low skill</span></div>
         <details class="info"><summary>How does it check itself?</summary><div>While learning, the app hides your newest 30% of entries.
           Then it predicts them as if they were the future and compares with what really happened, like a practice exam
           it hasn't seen the answers to. The scores below come from that test.</div></details>
         <div class="metrics-row">
-          <div class="pill" title="λ, combined: how much of the gap to its pattern a value closes each step, from every term that pulls back (pull, ratio pull, lags). Negative means it tends to move away."><span class="label greek">λ pull</span><span class="value" id="lrnLam">—</span></div>
-          <div class="pill" title="v, combined: how much of the last step's move carries into the next one. Negative means moves tend to reverse."><span class="label greek">v momentum</span><span class="value" id="lrnV">—</span></div>
-          <div class="pill" title="μ: how many variables the mirror term earned a place on (it has to help consistently on the practice checks)"><span class="label greek">μ mirror on</span><span class="value" id="lrnMu">—</span></div>
-          <div class="pill" title="D̂ = σ: the typical unexplained miss (share of range); sets the cone"><span class="label greek">D spread</span><span class="value" id="lrnD">—</span></div>
-          <div class="pill" title="How much better the forecast is than guessing 'no change', on the practice test (the newest entries, hidden while it learned)"><span class="label">Skill</span><span class="value" id="lrnSkill">—</span></div>
+          <div class="pill" title="Combined, usually 0–100%: how much of the gap to its pattern a value closes each step, from every term that pulls back (pull, ratio pull, lags). 100% = snaps straight back; 20% = drifts back slowly; above 100% = overshoots; negative = tends to move away. 'Cycle-led' means its rhythm, not a pull, drives the return."><span class="label greek">λ pull</span><span class="value" id="lrnLam">—</span></div>
+          <div class="pill" title="−100% to +100%: how much of the last step's move carries into the next one. 0 = no carry-over; +30% = moves tend to continue; negative = moves tend to reverse."><span class="label greek">v momentum</span><span class="value" id="lrnV">—</span></div>
+          <div class="pill" title="A count from 0 to the number of variables: how many variables the mirror term earned a place on. It has to help consistently on the practice checks; 0 is normal for most data."><span class="label greek">μ mirror on</span><span class="value" id="lrnMu">—</span></div>
+          <div class="pill" title="0–100% of a fader's range: the typical unexplained miss, which sets the cone. Under 5% = tight; 5–15% = moderate; above 20% = very noisy."><span class="label greek">D spread</span><span class="value" id="lrnD">—</span></div>
+          <div class="pill" id="lrnSkillPill" title="Up to +100%: how much smaller the forecast's misses are than a 'no change' guess, on the practice test (the newest entries, hidden while it learned). 0% = no better than 'same as last time'; +10–20% = useful; +30% or more = strong; negative = 'no change' wins."><span class="label">Skill</span><span class="value" id="lrnSkill">—</span></div>
           <div class="pill" id="lrnCoverPill" title="How well the forecast cone is sized, out of 100"><span class="label">Cone calibration</span><span class="value" id="lrnCover">—</span></div>
-          <div class="pill" title="How much the learned relationships between variables improve forecasts on the practice test"><span class="label greek">Σ C links</span><span class="value" id="lrnLinks">—</span></div>
+          <div class="pill" title="Relationships: how many links between variables were kept, and how much they improve forecasts on the practice test. +1–5% is typical when they help; 0% or negative = each variable is best forecast on its own."><span class="label greek">Σ C links</span><span class="value" id="lrnLinks">—</span></div>
         </div>
-        <div id="mirrorTest" class="ucf-forecast" style="margin-top:4px"></div>
-        <div id="kernelLine" class="unity-label"></div>
+        <div class="ucf-sub">Next check-in forecast</div>
+        <div id="forecastLine" class="ucf-forecast"></div>
+        <details class="fold" data-fold="loopMirror" data-def="0">
+          <summary><span class="fold-title">Mirror and memory</span><span class="fold-peek" id="loopMirrorPeek"></span></summary>
+          <div class="fold-body">
+            <div id="mirrorTest" class="ucf-forecast" style="margin-top:4px"></div>
+            <div id="kernelLine" class="unity-label"></div>
+          </div>
+        </details>
+        <details class="fold" data-fold="loopKappa" data-def="0">
+          <summary><span class="fold-title">How predictable each one is (<span class="greek">κ<sub>n</sub></span>)</span><span class="fold-peek" id="loopKappaPeek"></span><span class="kappa-sneak" id="kappaSneak"></span></summary>
+          <div class="fold-body">
         <div class="ucf-sub">Basis coupling <span class="greek">κ<sub>n</sub></span>: how predictable each area is for you</div>
         <details class="info"><summary>What's this?</summary><div>Each bar is how well the app can predict that variable, from 0 to 1.
           Higher means it follows its patterns closely; lower means it's driven more by things the app can't see.</div></details>
         <div id="kappaGrid" class="kappa-grid"></div>
-        <div class="ucf-sub">Next check-in forecast</div>
-        <div id="forecastLine" class="ucf-forecast"></div>
+        <button type="button" id="kappaMore" class="kappa-more hidden-el"></button>
+          </div>
+        </details>
       </div>
 
       <div class="panel-section" data-section="analysis">
@@ -4742,22 +5363,26 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
           </div>
         </div>
         <canvas id="historyCanvas"></canvas>
-        <div id="historyFilters" class="history-filters"></div>
+        <details class="fold" data-fold="graphVars" data-def="0">
+          <summary><span class="fold-title">Variables on the graph</span><span class="fold-peek" id="graphVarsPeek"></span></summary>
+          <div class="fold-body"><div id="historyFilters" class="history-filters"></div></div>
+        </details>
         <div id="fieldScopeBox" class="field-scope hidden-el">
           <span class="fs-label">Field analysis uses</span>
           <label><input type="radio" name="fieldScope" value="all" checked> all variables</label>
-          <label><input type="radio" name="fieldScope" value="graph"> only the ones checked above</label>
+          <label><input type="radio" name="fieldScope" value="graph"> only the ones checked on the graph</label>
           <span id="fieldScopeHint" class="fs-hint"></span>
         </div>
       </div>
 
       <div class="layout-reset-row">
+        <button type="button" id="aboutBtn" class="lock-link">About</button>
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 00:41 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 05:22 ET</div>
       <div class="footer-note" id="footerNote">
-        Move the sliders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
+        Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
     </div>
   </div>
@@ -4785,8 +5410,8 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
   <script>
     // -------------------------------------------------------------------------
     //  ACCESS
-    //  StateBoard is free to open: Classic plus one 12-slider board, forever.
-    //  Extra boards and sliders are bought in the store (see STORE and ACCOUNT).
+    //  StateBoard is free to open: Classic plus one 12-fader board, forever.
+    //  Extra boards and faders are bought in the store (see STORE and ACCOUNT).
     // -------------------------------------------------------------------------
     const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -4905,7 +5530,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
     // Timing
     const TICK_MS = 1000;                 // how often the field re-reads itself
-    const SMOOTH_TAU_SEC = 20;            // how fast readings follow the sliders
+    const SMOOTH_TAU_SEC = 20;            // how fast readings follow the faders
     const TENSION_LAG_TAU_SEC = 600;      // how slowly money/health/relationships/environment relieve tension
     const MOVER_WINDOW_SEC = 120;         // "movement" = change over the last 2 minutes
     const COALESCE_MS = 3000;             // rapid clicks within 3s are merged into one history point
@@ -4923,7 +5548,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     };
 
     let stateHistory = [];        // [{ t, state }]
-    let rawState = null;          // exactly what the sliders say
+    let rawState = null;          // exactly what the faders say
     let smoothedState = null;     // what the field "feels" (follows rawState over time)
     let tensionLagState = null;   // very slow version, used only for tension relief
     let snapshotBuffer = [];      // recent smoothed states, for the MOVEMENT line
@@ -4939,18 +5564,308 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
     // Phones can't show hover tooltips, so every row of pills that has them gets a
     // "What do these mean?" listing each one
+    function pillHelpItems(row) {
+      return [...row.querySelectorAll(".pill[title]")].filter(p => p.getAttribute("title")).map(p => {
+        const label = p.querySelector(".label");
+        return `<b>${label ? label.innerHTML : ""}</b>: ${escapeHtml(p.getAttribute("title"))}`;
+      });
+    }
     function addPillHelp() {
       document.querySelectorAll(".metrics-row").forEach(row => {
         if (row.dataset.help) return;
-        const items = [...row.querySelectorAll(".pill[title]")].map(p => {
-          const label = p.querySelector(".label");
-          return `<b>${label ? label.innerHTML : ""}</b>: ${escapeHtml(p.getAttribute("title"))}`;
-        });
+        const items = pillHelpItems(row);
         if (!items.length) return;
         row.dataset.help = "1";
         row.insertAdjacentHTML("afterend", infoTip(items.join("<br>"), "What do these mean?"));
       });
     }
+    // Titles that change with the board (Classic vs data boards): refresh their list
+    function refreshPillHelp(pill) {
+      const row = pill && pill.closest(".metrics-row");
+      if (!row) return;
+      const items = pillHelpItems(row);
+      if (!items.length) return;
+      if (!row.dataset.help) { addPillHelp(); return; }
+      const box = row.nextElementSibling;
+      const body = box && box.matches("details.info") ? box.querySelector(":scope > div") : null;
+      if (body) body.innerHTML = items.join("<br>");
+    }
+
+    // =========================================================================
+    //  GRIPTAPE
+    //  The fader cards' texture: black skateboard grip. Dense dark grit with
+    //  lighter grains and the odd glint, as one small seamless tile.
+    // =========================================================================
+    function makeGriptape() {
+      try {
+        const size = 160;
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        const g = c.getContext("2d");
+        const im = g.createImageData(size, size);
+        const d = im.data;
+        let seed = 20261207;
+        const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+        for (let i = 0; i < d.length; i += 4) {
+          const r = rnd();
+          let v = 15 + rnd() * 9;                    // the black base
+          if (r > 0.86) v = 30 + rnd() * 22;         // grains catching light
+          else if (r < 0.10) v = 6 + rnd() * 5;      // pits between grains
+          if (r > 0.9965) v = 105 + rnd() * 60;      // the odd glint of grit
+          d[i] = v; d[i + 1] = v; d[i + 2] = v + 3; d[i + 3] = 255;
+        }
+        g.putImageData(im, 0, 0);
+        // A few slightly bigger grains, wrapped so the tile repeats seamlessly
+        for (let k = 0; k < 220; k++) {
+          const x = rnd() * size, y = rnd() * size, rad = 0.6 + rnd() * 0.9, sh = 26 + rnd() * 34;
+          g.fillStyle = `rgb(${sh},${sh},${sh + 3})`;
+          [[0, 0], [size, 0], [-size, 0], [0, size], [0, -size]].forEach(([ox, oy]) => {
+            g.beginPath(); g.arc(x + ox, y + oy, rad, 0, Math.PI * 2); g.fill();
+          });
+        }
+        document.documentElement.style.setProperty("--griptape", `url(${c.toDataURL("image/png")})`);
+      } catch { /* plain dark cards if the canvas isn't available */ }
+    }
+    makeGriptape();
+
+    // ---- Big logo (click the logo) ------------------------------------------
+    // ---- First visit: the big logo ("tap anywhere to start"), then About, then
+    //      the welcome screen. Later: About from the footer or the big logo. ----
+    const INTRO_KEY = "stateBoardIntroSeen_v1";
+    let logoMode = "view";   // "view" (closes) or "start" (first visit)
+
+    function openAbout(first) {
+      const o = document.getElementById("aboutOverlay");
+      if (!o) return;
+      const go = document.getElementById("aboutGo");
+      if (go) go.textContent = first ? "Start" : "Close";
+      o.classList.remove("hidden");
+    }
+    function closeAbout() {
+      const o = document.getElementById("aboutOverlay");
+      if (o) o.classList.add("hidden");
+      safeSet(INTRO_KEY, "1");
+    }
+
+    function openLogoView() {
+      let v = document.getElementById("logoView");
+      const logo = document.querySelector(".sb-brand .sb-logo");
+      const ramp = document.querySelector(".sb-brand .sb-ramp");
+      if (!logo) return;
+      if (!v) {
+        v = document.createElement("div");
+        v.id = "logoView";
+        v.className = "logo-view hidden-el";
+        v.setAttribute("role", "dialog");
+        v.setAttribute("aria-label", "StateBoard logo");
+        document.body.appendChild(v);
+        v.addEventListener("click", closeLogoView);
+      }
+      const big = logo.cloneNode(true);
+      big.setAttribute("class", "lv-logo");
+      // the clone's gradient ids must not clash with the original's
+      big.querySelectorAll("[id]").forEach(el => {
+        const old = el.id, nu = old + "Big";
+        el.id = nu;
+        big.querySelectorAll("*").forEach(n => {
+          ["fill", "stroke"].forEach(a => {
+            const val = n.getAttribute(a);
+            if (val === `url(#${old})`) n.setAttribute(a, `url(#${nu})`);
+          });
+        });
+      });
+      v.innerHTML = "";
+      v.appendChild(big);
+      const name = document.createElement("div");
+      name.className = "lv-name";
+      name.textContent = "STATEBOARD";
+      v.appendChild(name);
+      const tag = document.createElement("div");
+      tag.className = "lv-tag";
+      if (ramp) tag.appendChild(ramp.cloneNode(true));
+      tag.appendChild(document.createTextNode("ride your life"));
+      v.appendChild(tag);
+      if (logoMode === "view") {
+        const about = document.createElement("button");
+        about.type = "button";
+        about.className = "lv-about";
+        about.textContent = "About StateBoard";
+        about.addEventListener("click", (e) => { e.stopPropagation(); closeLogoView(); openAbout(false); });
+        v.appendChild(about);
+      }
+      const hint = document.createElement("div");
+      hint.className = "lv-hint";
+      hint.textContent = logoMode === "start" ? "tap anywhere to start"
+        : ((document.getElementById("buildStamp") || {}).textContent || "") + " · tap anywhere to close";
+      v.appendChild(hint);
+      v.classList.remove("hidden-el");
+    }
+    function closeLogoView() {
+      const v = document.getElementById("logoView");
+      if (!v || v.classList.contains("hidden-el")) return;
+      v.classList.add("hidden-el");
+      if (logoMode === "start") {
+        logoMode = "view";
+        openAbout(true);
+      }
+    }
+    function startIntroIfNew() {
+      if (safeGet(INTRO_KEY) === "1") return;
+      logoMode = "start";
+      openLogoView();
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const lv = document.getElementById("logoView");
+      if (lv && !lv.classList.contains("hidden-el")) closeLogoView();
+      else if (!document.getElementById("aboutOverlay").classList.contains("hidden")) closeAbout();
+    });
+    document.addEventListener("click", (e) => {
+      if (e.target && e.target.closest && e.target.closest(".sb-brand .sb-logo")) openLogoView();
+    });
+
+    // ---- Fader card finish and color -------------------------------------------
+    const SKIN_KEY = "stateBoardSkin_v2";
+    function applySkin(saved) {
+      let v = { finish: "griptape", color: "#101116" };
+      try { v = { ...v, ...(JSON.parse(saved || "{}") || {}) }; } catch { /* defaults */ }
+      if (!["griptape", "smooth"].includes(v.finish)) v.finish = "griptape";
+      if (!/^#[0-9a-f]{6}$/i.test(v.color)) v.color = "#101116";
+      const n = parseInt(v.color.slice(1), 16);
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      const root = document.documentElement.style;
+      root.setProperty("--card-base", v.color);
+      root.setProperty("--card-tint", `rgba(${r}, ${g}, ${b}, 0.55)`);
+      root.setProperty("--card-top", `rgb(${Math.min(255, Math.round(r * 1.5 + 12))}, ${Math.min(255, Math.round(g * 1.5 + 12))}, ${Math.min(255, Math.round(b * 1.5 + 14))})`);
+      root.setProperty("--card-mid", v.color);
+      root.setProperty("--card-bot", `rgb(${Math.round(r * 0.4)}, ${Math.round(g * 0.4)}, ${Math.round(b * 0.4)})`);
+      document.body.dataset.skin = v.finish;
+      const sel = document.getElementById("skinPick");
+      if (sel) sel.value = v.finish;
+      const col = document.getElementById("skinColor");
+      if (col) col.value = v.color;
+      return v;
+    }
+
+    // =========================================================================
+    //  LIVING FIELD (background)
+    //  Four slow wave sources interfering, drawn small and stretched smooth.
+    //  Calm, broad and cyan when the board is coherent; tighter, faster and
+    //  toward magenta when it's tense. Paused when the tab is hidden; still for
+    //  anyone whose device asks for reduced motion.
+    // =========================================================================
+    const FIELD = { mood: 0.25, target: 0.25, t: 0, strength: 0.9 };
+    function setFieldMood(coherencePct, tensionPct) {
+      const c = Number(coherencePct), tn = Number(tensionPct);
+      if (!Number.isFinite(c) || !Number.isFinite(tn)) return;
+      FIELD.target = Math.max(0, Math.min(1, (tn + (100 - c)) / 200));
+    }
+
+    function makeCarbon() {
+      try {
+        const size = 48;
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        const g = c.getContext("2d");
+        const im = g.createImageData(size, size);
+        const d = im.data;
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+          const u = (x + y) % 12, w = (x - y + 1200) % 12;
+          const cell = (Math.floor((x + y) / 12) + Math.floor((x - y + 1200) / 12)) % 2;
+          const v = cell ? Math.sin(u / 12 * Math.PI) * 0.6 : Math.sin(w / 12 * Math.PI) * 0.6 - 0.2;
+          const gv = Math.max(0, Math.min(255, 128 + v * 160));
+          const o = (y * size + x) * 4;
+          d[o] = d[o + 1] = d[o + 2] = gv; d[o + 3] = 230;
+        }
+        g.putImageData(im, 0, 0);
+        document.documentElement.style.setProperty("--carbon", `url(${c.toDataURL("image/png")})`);
+      } catch { /* no texture */ }
+    }
+
+    function startField() {
+      const cv = document.getElementById("fieldBg");
+      if (!cv || !cv.getContext) return;
+      const ctx = cv.getContext("2d");
+      const SC = 7;                       // draw at 1/7 size, the browser smooths it
+      let W = 0, H = 0, img = null, last = 0;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const srcs = [[0.2, 0.3], [0.8, 0.25], [0.55, 0.85], [0.1, 0.9]];
+      const size = () => {
+        W = Math.max(8, Math.ceil(window.innerWidth / SC));
+        H = Math.max(8, Math.ceil(window.innerHeight / SC));
+        cv.width = W; cv.height = H;
+        img = ctx.createImageData(W, H);
+      };
+      const draw = () => {
+        FIELD.mood += (FIELD.target - FIELD.mood) * 0.02;
+        const m = FIELD.mood, F = FIELD.strength;
+        const k = (0.06 + 0.22 * m) * SC / 4, amp = (0.10 + 0.06 * m) * F * 1.6;
+        const d = img.data;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          let s = 0;
+          for (let i = 0; i < 4; i++) {
+            const dx = x - srcs[i][0] * W, dy = y - srcs[i][1] * H;
+            s += Math.sin(Math.sqrt(dx * dx + dy * dy) * k - FIELD.t * (1 + i * 0.3));
+          }
+          const v = Math.max(0, s / 8 + 0.5) * amp;
+          const vg = 1 - Math.min(0.5, (x - W / 2) ** 2 / (W * W * 0.5) + (y - H / 2) ** 2 / (H * H * 0.6));
+          const o = (y * W + x) * 4;
+          d[o] = (8 + v * (70 + 185 * m) * 1.4) * vg;
+          d[o + 1] = (10 + v * (224 - 130 * m) * 1.2) * vg;
+          d[o + 2] = (22 + v * (255 - 87 * m) * 1.3) * vg;
+          d[o + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+      };
+      const loop = (now) => {
+        if (!document.hidden && now - last > 50) {          // about 20 frames a second
+          last = now;
+          FIELD.t += 0.012 + 0.05 * FIELD.mood;
+          draw();
+        }
+        requestAnimationFrame(loop);
+      };
+      size();
+      window.addEventListener("resize", () => { size(); draw(); });
+      if (reduce) { draw(); setInterval(draw, 4000); }      // still picture, mood updates slowly
+      else requestAnimationFrame(loop);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      makeCarbon();
+      startField();
+      startIntroIfNew();
+      const aboutGo = document.getElementById("aboutGo");
+      if (aboutGo) aboutGo.addEventListener("click", closeAbout);
+      const aboutBtn = document.getElementById("aboutBtn");
+      if (aboutBtn) aboutBtn.addEventListener("click", () => openAbout(false));
+      const aboutOv = document.getElementById("aboutOverlay");
+      if (aboutOv) aboutOv.addEventListener("click", (e) => { if (e.target === aboutOv) closeAbout(); });
+      applySkin(safeGet(SKIN_KEY));
+      const sel = document.getElementById("skinPick");
+      const col = document.getElementById("skinColor");
+      const save = () => {
+        const v = JSON.stringify({ finish: sel.value, color: col.value });
+        safeSet(SKIN_KEY, v);
+        applySkin(v);
+      };
+      if (sel) sel.addEventListener("change", save);
+      if (col) col.addEventListener("input", save);
+      // Fader size
+      const SIZE_KEY = "stateBoardFaderSize_v1";
+      const sizeSel = document.getElementById("sizePick");
+      const applySize = (v) => {
+        const sz = ["s", "m", "l"].includes(v) ? v : "m";
+        document.body.dataset.fsize = sz;
+        if (sizeSel) sizeSel.value = sz;
+      };
+      applySize(safeGet(SIZE_KEY));
+      if (sizeSel) sizeSel.addEventListener("change", () => {
+        safeSet(SIZE_KEY, sizeSel.value);
+        applySize(sizeSel.value);
+        requestAnimationFrame(() => { if (typeof resizeCanvas === "function") { resizeCanvas(); renderHistory(); } });
+      });
+    });
 
     document.addEventListener("DOMContentLoaded", async () => {
       await bigLoad();
@@ -5206,6 +6121,15 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         title.textContent = dim.label;
         card.appendChild(title);
 
+        // Classic: a little face for each area that changes with its level
+        if (isClassic() && CLASSIC_MOODS[dim.id]) {
+          const mood = document.createElement("div");
+          mood.className = "mood-emoji";
+          mood.id = dim.id + "-emoji";
+          mood.setAttribute("aria-hidden", "true");
+          card.appendChild(mood);
+        }
+
         if (!isClassic()) {
           const tag = document.createElement("div");
           tag.className = "role-tag";
@@ -5267,7 +6191,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         wrapper.appendChild(slider);
         wrapper.appendChild(buttons);
 
-        // The value under the slider is a box you can type an exact number into
+        // The value under the fader is a box you can type an exact number into
         const valLabel = document.createElement("input");
         valLabel.type = "text";
         valLabel.inputMode = "decimal";
@@ -5275,9 +6199,13 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         valLabel.id = dim.id + "-value";
         valLabel.value = fmtVal(dim.id, defaultVal(dim.id));
         valLabel.setAttribute("aria-label", dim.label + " value");
-        valLabel.title = `Type a value (${fmtVal(dim.id, dim.min)} to ${fmtVal(dim.id, dim.max)})`;
+        valLabel.title = isClassic() || activeBoard.demo
+          ? `Type a value (${fmtVal(dim.id, dim.min)} to ${fmtVal(dim.id, dim.max)})`
+          : `Type a value. Past ${fmtVal(dim.id, dim.min)}–${fmtVal(dim.id, dim.max)}, the range grows to fit it.`;
         const commitTyped = () => {
           const n = parseNum(valLabel.value);
+          const cur = DIM_MAP[dim.id] || dim;
+          if (Number.isFinite(n) && (n > cur.max || n < cur.min) && growRangeFor(dim.id, n)) return;
           if (Number.isFinite(n)) {
             slider.value = String(clampVal(dim.id, n));
             onBoardChange(true);
@@ -5302,6 +6230,48 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         card.appendChild(tLine);
         boardEl.appendChild(card);
       });
+      boardEl.appendChild(buildAddFaderCard());
+    }
+
+    function refreshAddFaderCard() {
+      if (!boardEl) return;
+      const old = boardEl.querySelector(".add-fader-card");
+      const fresh = buildAddFaderCard();
+      if (old) old.replaceWith(fresh); else boardEl.appendChild(fresh);
+    }
+
+    // The last card on a custom board: "+1". Uses open space on the board if
+    // there is some; otherwise opens the store with more faders up top.
+    function buildAddFaderCard() {
+      const frag = document.createDocumentFragment();
+      if (isClassic() || !activeBoard || activeBoard.demo) return frag;
+      const cap = sliderCapacity(activeBoard);
+      const open = cap - activeBoard.sliders.length;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "card add-fader-card";
+      card.title = open > 0 ? `You have ${open} open fader${open === 1 ? "" : "s"} on this board: add one` : "Get more faders for this board";
+      const plus = document.createElement("div");
+      plus.className = "afc-plus";
+      plus.textContent = "+1";
+      const lab = document.createElement("div");
+      lab.className = "afc-label";
+      lab.textContent = open > 0 ? "Add a fader" : "Get more faders";
+      const sub = document.createElement("div");
+      sub.className = "afc-sub";
+      sub.textContent = open > 0 ? `${open} open on this board` : `${activeBoard.sliders.length} of ${cap} used`;
+      card.append(plus, lab, sub);
+      card.addEventListener("click", () => {
+        if (sliderCapacity(activeBoard) > activeBoard.sliders.length) {
+          openBuilder("edit");
+          if (builderDraft) document.getElementById("builderAdd").click();
+        } else {
+          openStore({ packTarget: activeBoard.slotId, focus: "faders",
+            message: `"${activeBoard.name}" is using all ${cap} of its faders. Add more below.` });
+        }
+      });
+      frag.appendChild(card);
+      return frag;
     }
 
     function buildStatePills() {
@@ -5495,8 +6465,8 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     // -------------------------------------------------------------------------
 
     function attachListeners() {
-      // (Slider and +/− listeners are attached in buildSliderCards, since
-      //  the sliders are rebuilt every time you switch boards.)
+      // (Fader and +/− listeners are attached in buildSliderCards, since
+      //  the faders are rebuilt every time you switch boards.)
       if (windowSelectEl) {
         windowSelectEl.addEventListener("change", () => {
           activeWindowKey = windowSelectEl.value;
@@ -5522,7 +6492,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       const changed = !rawState || !statesEqual(rawState, newState);
       rawState = newState;
 
-      // Custom boards: moving sliders only changes the live state.
+      // Custom boards: moving faders only changes the live state.
       // An entry is saved when you tap "Log entry".
       if (!isClassic()) {
         renderRawLabels();
@@ -5612,7 +6582,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       return sbDialog({ title, body, ok: "OK", cancel: false });
     }
 
-    // Custom boards: wipe the logged entries, keep the sliders and their setup
+    // Custom boards: wipe the logged entries, keep the faders and their setup
     async function handleClearHistory() {
       if (isClassic()) return;
       const b = activeBoard;
@@ -5620,7 +6590,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       if (!n) { sbNotice("Nothing to clear", `"${b.name}" has no entries yet.`); return; }
       const ok = await sbDialog({
         title: "Clear history?",
-        body: `This deletes all ${n.toLocaleString()} entries on "${b.name}". The sliders and their names and ranges stay, ` +
+        body: `This deletes all ${n.toLocaleString()} entries on "${b.name}". The faders and their names and ranges stay, ` +
           `and the learned patterns start over.\n\nExport CSV first if you want to keep the data. This can't be undone.`,
         ok: "Clear history", danger: true
       });
@@ -5642,18 +6612,18 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       const unused = getEnt().slots.filter(x => !usedSlots.has(x.id));
       const ok = await sbDialog({
         title: "Factory reset?",
-        body: "This wipes the data on your custom boards: every entry, slider name and range, target and layout. " +
+        body: "This wipes the data on your custom boards: every entry, fader name and range, target and layout. " +
           "The sample board is removed.\n\n" +
-          `Your boards themselves stay, with all their slider space (${own.length === 1 ? "1 board" : own.length + " boards"}: ` +
-          `${sizes.join(", ")} sliders), blank and ready for new data.` +
-          (unused.length ? ` Boards you haven't set up yet stay too (${unused.map(x => x.sliders).join(", ")} sliders).` : "") +
+          `Your boards themselves stay, with all their fader space (${own.length === 1 ? "1 board" : own.length + " boards"}: ` +
+          `${sizes.join(", ")} faders), blank and ready for new data.` +
+          (unused.length ? ` Boards you haven't set up yet stay too (${unused.map(x => x.sliders).join(", ")} faders).` : "") +
           " Nothing you've added or bought is lost.\n\n" +
           "Classic and its history aren't touched.\n\nExport anything you want to keep first, then type RESET to confirm.",
         ok: "Factory reset", danger: true, typeToConfirm: "RESET"
       });
       if (!ok) return;
 
-      // Blank versions of the same boards, each keeping its slot (its slider space)
+      // Blank versions of the same boards, each keeping its slot (its fader space)
       const blank = own.map((b, i) => {
         const size = sliderCapacity(b);
         return { id: b.id, kind: "custom", name: i === 0 ? "My Board" : `Board ${i + 1}`,
@@ -5661,9 +6631,9 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       });
       factoryResetting = true;                    // stop auto-saves from writing the old data back
       // Kept: Classic (history, check-ins, layout), the sign-in, and every
-      // board's slider space (entitlements). Everything else about custom boards goes.
+      // board's fader space (entitlements). Everything else about custom boards goes.
       const keep = new Set([ACCOUNT_KEY, ENT_KEY,
-        CHECKIN_KEY, ONBOARDING_FLAG_KEY, "stateBoardDeepOpen_v1"]);
+        CHECKIN_KEY, ONBOARDING_FLAG_KEY, "stateBoardDeepOpen_v1", "stateBoardIntroSeen_v1"]);
       const isClassicKey = (k) => /^fieldBoard/.test(k) || /_classic$/.test(k);
       try {
         const keys = [];
@@ -5749,7 +6719,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
           tensionLagState[id] += lagAlpha * (smoothedState[id] - tensionLagState[id]);
         });
       } else {
-        // Data boards read exactly what's on the sliders (no settling).
+        // Data boards read exactly what's on the faders (no settling).
         smoothedState = { ...rawState };
         tensionLagState = { ...rawState };
       }
@@ -5766,6 +6736,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       updateAIAnalysis(smoothedState, params);
       renderTargetPlan(params);
       renderRelations();
+      applyClamps();
       renderTimestamp();
       renderHistory();
       updateLogButton();
@@ -5883,11 +6854,45 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     //  RENDERING
     // -------------------------------------------------------------------------
 
+    // Classic's areas, each with three states: low (0–1), middle (2–3), high (4–5).
+    // Chaos Load reads the other way: calm when low, a storm when high.
+    const CLASSIC_MOODS = {
+      energy: ["🪫", "🔋", "⚡"],
+      focus: ["😵‍💫", "🙂", "🎯"],
+      money: ["💸", "💵", "💰"],
+      relationships: ["💔", "🤝", "💞"],
+      creativeOutput: ["🫥", "✏️", "🎨"],
+      skillGrowth: ["🌰", "🌱", "🌳"],
+      health: ["🤒", "🙂", "💪"],
+      environment: ["🌧️", "⛅", "☀️"],
+      socialPresence: ["🙈", "👋", "🎤"],
+      opportunities: ["🌫️", "🚪", "🌟"],
+      chaosLoad: ["🧘", "🌀", "🌪️"],
+      longTermTrajectory: ["📉", "➡️", "📈"]
+    };
+    function moodFor(id, v) {
+      const set = CLASSIC_MOODS[id];
+      if (!set) return "";
+      return set[v <= 1 ? 0 : v <= 3 ? 1 : 2];
+    }
+
     function renderRawLabels() {
       if (!rawState) return;
       DIM_IDS.forEach((id) => {
         const labelEl = document.getElementById(id + "-value");
         const pillEl = document.getElementById(id + "-pill");
+        if (isClassic()) {
+          const em = document.getElementById(id + "-emoji");
+          if (em) {
+            const e = moodFor(id, Number(rawState[id]));
+            if (em.textContent !== e) {
+              em.textContent = e;
+              em.classList.remove("mood-pop");
+              void em.offsetWidth;
+              em.classList.add("mood-pop");
+            }
+          }
+        }
         if (labelEl && document.activeElement !== labelEl) labelEl.value = fmtVal(id, rawState[id]);
         if (pillEl) pillEl.textContent = fmtVal(id, rawState[id]);
       });
@@ -5905,12 +6910,30 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
           ` + ${muf} ψ*(t, 1/z)`;
       }
 
+      setFieldMood(coherencePercent, tensionScale);
       if (coherenceEl) coherenceEl.textContent = coherencePercent + " %";
       if (tensionEl) tensionEl.textContent = tensionScale + " %";
       const miniCoh = document.getElementById("miniCoh");
       const miniTen = document.getElementById("miniTen");
       if (miniCoh) miniCoh.textContent = coherencePercent + "%";
       if (miniTen) miniTen.textContent = tensionScale + "%";
+      // What each number means, with its range (also listed under "What do these mean?")
+      const tips = isClassic() ? {
+        pillCoh: "0–100%: how lined up your life areas are. Above 70% = well aligned; 40–70% = mixed; under 40% = pulling in different directions.",
+        pillTen: "0–100%: how much pressure the board is under. Under 30% = easy; 30–60% = noticeable; above 60% = heavy.",
+        pillD: "Spread, 0–1.6: how scattered things are. Under 0.4 = settled; 0.4–1 = unsettled; above 1 = chaotic.",
+        pillLam: "Pull, 0–1.5: how strongly things are drawn back to your center. Under 0.3 = loose; 0.3–0.8 = steady; above 0.8 = strongly anchored.",
+        pillMu: "Mirror strength, 0–1.5: how strongly the mirror term is acting. Near 0 = barely; 0.3–0.8 = present; above 0.8 = strong."
+      } : {
+        pillCoh: "0–100%: how well recent entries fit what the field expects. Above 70% = steady and predictable; 40–70% = mixed; under 40% = something new is going on.",
+        pillTen: "0–100%: how far the current values are being pulled from their patterns. Under 30% = settled; 30–60% = stretched; above 60% = strained.",
+        pillD: "Spread, 0–1, a share of each fader's range: the typical unexplained miss. Under 0.05 = tight; 0.05–0.15 = moderate; above 0.2 = very noisy.",
+        pillLam: "Pull, usually 0–1: the share of the gap to its pattern a value closes each step. 0 = no pull; 0.2 = slow return; 1 = snaps straight back; above 1 = overshoots.",
+        pillMu: "Mirror strength, usually between −0.1 and +0.1: the strength of the mirror term. 0 = off; positive = each variable is pulled against the rest; it stays small even when it helps."
+      };
+      let tipsChanged = false;
+      Object.entries(tips).forEach(([id, t]) => { const el = document.getElementById(id); if (el && el.title !== t) { el.title = t; tipsChanged = true; } });
+      if (tipsChanged) refreshPillHelp(document.getElementById("pillCoh"));
       if (dValEl) dValEl.textContent = Df;
       if (lambdaValEl) lambdaValEl.textContent = lf;
       if (muValEl) muValEl.textContent = muf;
@@ -5963,6 +6986,28 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       "Quiet Battery": "Low energy and low focus, but also low chaos. A recharge phase: rest is the productive move.",
       "Unresolved Vector": "A mixed picture, with no single theme standing out."
     };
+
+    // A symbol for each reading (Classic's field states, then the data boards')
+    const SIG_EMOJI = {
+      "The Long Arc": "🏹",
+      "Mirror Gate": "🪞",
+      "The Reconfiguration": "🧩",
+      "Fire in the Workshop": "🔥",
+      "Scattered Threshold": "💥",
+      "Fixed Star": "⭐",
+      "The Missing Sixty-Fourth": "🕳️",
+      "The Directed Beam": "🔦",
+      "Door Without Floor": "🚪",
+      "Clean Instrument": "🎻",
+      "Signal Crown": "👑",
+      "Quiet Battery": "🌙",
+      "Unresolved Vector": "🧭",
+      "Spreading Field": "🌊",
+      "Anchored Field": "⚓",
+      "Carried Field": "⛵",
+      "Mirror Field": "🪞"
+    };
+    const withSigEmoji = (name) => SIG_EMOJI[name] ? `${SIG_EMOJI[name]} ${name}` : name;
 
     const TRY_THIS = {
       energy: "Protect your sleep tonight, and get some movement or daylight in today.",
@@ -6049,8 +7094,12 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
           <div class="an-row"><span class="an-label">Going well</span><span id="anGood"></span></div>
           <div class="an-row"><span class="an-label">Weighing on you</span><span id="anWeigh"></span></div>
           <div class="an-row"><span class="an-label">Needs attention</span><span id="anNeed"></span></div>
-          <div class="an-row"><span class="an-label">Recent changes</span><span id="anMove"></span></div>
           <div class="an-row"><span class="an-label">Where you're heading</span><span id="anHead"></span></div>
+        </div>
+        <div class="an-try"><span class="an-label">Try this</span><span id="anTry"></span></div>
+        ${foldHtml("anMore", "More readings", `
+        <div class="an-grid">
+          <div class="an-row"><span class="an-label">Recent changes</span><span id="anMove"></span></div>
           <div class="an-row"><span class="an-label">How well it knows you</span><span id="anKnow"></span></div>
           <div class="an-row"><span class="an-label">What it learned</span><span id="anLearn"></span></div>
           <div class="an-row"><span class="an-label">Mirror test</span><span id="anMirror"></span></div>
@@ -6060,11 +7109,10 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
           <div id="anMetrics"></div>
           <div class="an-explain">Coherence = how lined up your life areas are (higher is better). Tension = how much pressure you're under (lower is easier).</div>
         </div>
-        <div class="an-try"><span class="an-label">Try this</span><span id="anTry"></span></div>
         <details class="an-details" id="anDetails">
           <summary>Field reading (the deeper layer)</summary>
           <div class="an-deep" id="anDeep"></div>
-        </details>`;
+        </details>`, { peek: "recent changes, how well it knows you, what it learned, mirror, relationships" })}`;
 
       const details = document.getElementById("anDetails");
       if (details) {
@@ -6072,6 +7120,106 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         details.addEventListener("toggle", () => safeSet("stateBoardDeepOpen_v1", details.open ? "1" : "0"));
       }
       analysisBuilt = "classic";
+    }
+
+    // =========================================================================
+    //  FOLDS
+    //  Each part of a section can fold up to a one-line header with a short peek
+    //  at what's inside, so the whole board fits on screen at a glance. What's
+    //  open or closed is remembered per board.
+    // =========================================================================
+    function loadFolds() {
+      try { const f = JSON.parse(safeGet("sbFolds_" + activeBoard.id) || "{}"); return f && typeof f === "object" ? f : {}; }
+      catch { return {}; }
+    }
+    function foldOpen(key, def) {
+      const f = loadFolds();
+      return key in f ? !!f[key] : !!def;
+    }
+    function foldHtml(key, title, inner, opts = {}) {
+      return `<details class="fold" data-fold="${key}"${foldOpen(key, opts.open) ? " open" : ""}>` +
+        `<summary><span class="fold-title">${title}</span>${opts.peek ? `<span class="fold-peek">${opts.peek}</span>` : ""}</summary>` +
+        `<div class="fold-body">${inner}</div></details>`;
+    }
+    // Folds written into the page (not rebuilt): set them from what was saved
+    function applyStaticFolds() {
+      document.querySelectorAll("details.fold[data-def]").forEach(d => {
+        const want = foldOpen(d.dataset.fold, d.dataset.def === "1");
+        if (d.open !== want) { d.dataset.quiet = "1"; d.open = want; }
+      });
+    }
+    document.addEventListener("toggle", (e) => {
+      const d = e.target;
+      if (!d || !d.matches || !d.matches("details.fold[data-fold]")) return;
+      if (d.dataset.quiet) { delete d.dataset.quiet; return; }
+      const f = loadFolds();
+      f[d.dataset.fold] = d.open;
+      safeSet("sbFolds_" + activeBoard.id, JSON.stringify(f));
+      if (d.dataset.fold === "graphVars") requestAnimationFrame(() => { resizeCanvas(); renderHistory(); });
+    }, true);
+
+    // =========================================================================
+    //  SHORT BY DEFAULT
+    //  Long readouts show their first lines, with "more" to open the rest. The
+    //  toggle only appears when the text is actually longer than that, and an
+    //  opened one stays open while its text updates.
+    // =========================================================================
+    const CLAMPS = [
+      ["#anLearn", 2], ["#anKnow", 2], ["#anMirror", 2], ["#anRoles", 2], ["#anRel", 2],
+      ["#kernelLine", 1], ["#relationsBody > .tp-note", 1],
+      [".eq-full", 4], ["#stateGrid", { px: 124 }]
+    ];
+    const openClamps = new Set();
+
+    function clampify(el, lines, key) {
+      if (!el || el.dataset.clamp) return;
+      el.dataset.clamp = typeof lines === "object" ? lines.px + "px" : String(lines);
+      el.classList.add("clamp");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "clamp-toggle hidden-el";
+      el.insertAdjacentElement("afterend", btn);
+      const lineH = () => {
+        const cs = getComputedStyle(el);
+        const lh = parseFloat(cs.lineHeight);
+        return Number.isFinite(lh) ? lh : parseFloat(cs.fontSize) * 1.4;
+      };
+      const sync = () => {
+        const open = openClamps.has(key);
+        el.classList.toggle("clamp-open", open);
+        const cs = getComputedStyle(el);
+        const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+        el.style.maxHeight = open ? "" : (typeof lines === "object" ? lines.px : Math.ceil(lineH() * lines + pad + 2)) + "px";
+        btn.textContent = open ? "less" : "more";
+        const long = open || el.scrollHeight > el.clientHeight + 3;
+        btn.classList.toggle("hidden-el", !long || !el.textContent.trim());
+        el.classList.toggle("clamp-fade", !open && long);
+      };
+      btn.addEventListener("click", () => {
+        if (openClamps.has(key)) openClamps.delete(key); else openClamps.add(key);
+        sync();
+      });
+      new MutationObserver(() => requestAnimationFrame(sync)).observe(el, { childList: true, characterData: true, subtree: true });
+      if (window.ResizeObserver) new ResizeObserver(() => sync()).observe(el);
+      requestAnimationFrame(sync);
+    }
+
+    function applyClamps() {
+      CLAMPS.forEach(([sel, lines]) => {
+        document.querySelectorAll(sel).forEach((el, i) => clampify(el, lines, sel + "#" + i));
+      });
+    }
+
+    // A quiet marker when the forecast doesn't beat "same as last time" on the practice test
+    let lowSkillOn = false;
+    function markLowSkill(on) {
+      lowSkillOn = on && !isClassic();
+      const tag = document.getElementById("lowSkillTag");
+      if (tag) tag.classList.toggle("hidden-el", !lowSkillOn);
+      const pill = document.getElementById("lrnSkillPill");
+      if (pill) pill.classList.toggle("pill-low", lowSkillOn);
+      const note = document.getElementById("anLowSkill");
+      if (note) note.classList.toggle("hidden-el", !lowSkillOn);
     }
 
     function setText(id, text) {
@@ -6186,7 +7334,7 @@ S=${S.toFixed(2)}   γ=${u.gammaMem.toFixed(2)}   |v_A|=${u.vA.toFixed(2)}   Γ=
       const { n, aliasGap, inversionPressure, gravityWell, phaseSpin, coherence, tension } = m;
       const signature = getSignature(state, params);
 
-      // What the person actually set on the sliders
+      // What the person actually set on the faders
       const raw = rawState || state;
       const val = (id) => Math.round(raw[id] ?? 0);
 
@@ -6253,7 +7401,7 @@ S=${S.toFixed(2)}   γ=${u.gammaMem.toFixed(2)}   |v_A|=${u.vA.toFixed(2)}   Γ=
         tryText = TRY_THIS[need];
       }
 
-      setText("anSig", signature);
+      setText("anSig", withSigEmoji(signature));
       setText("anPlain", SIG_PLAIN[signature] || "");
       setText("anGood", goodText);
       setText("anWeigh", weighText);
@@ -6349,7 +7497,7 @@ S=${S.toFixed(2)}   γ=${u.gammaMem.toFixed(2)}   |v_A|=${u.vA.toFixed(2)}   Γ=
       if (n.focus > 0.7 && n.creativeOutput > 0.7) counselBank.push("Counsel: this is a build window, not merely a think window.");
       const counsel = counselBank.length
         ? seededPick(counselBank, seed + 3)
-        : "Counsel: adjust one slider honestly and watch which term changes first. That term is the active gate.";
+        : "Counsel: adjust one fader honestly and watch which term changes first. That term is the active gate.";
 
       setText("anDeep",
 `${equationReading}
@@ -6479,7 +7627,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       btn.classList.toggle("due", !today);
       btn.title = today
         ? "You've checked in today. Come back tomorrow to keep the streak going."
-        : "Update a slider, or tap here if nothing has changed, to check in for today.";
+        : "Update a fader, or tap here if nothing has changed, to check in for today.";
     }
 
 
@@ -7061,7 +8209,11 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     }
 
     // Fit one variable's own coefficients on [from, to), shrunk toward `prior`
+    // A variable the model can't beat with "no change" is held at its last value
+    const HOLD_COEFS = Object.freeze({ lam: 0, v: 0, mu: 0, seas: 0, c0: 0, P: 0, hold: true });
+
     function fitOwn(A, M, n, from, to, P, useMirror, prior) {
+      if (A.hold && A.hold[n]) return { ...HOLD_COEFS };
       const k = 11;
       const mode = A.mode ? A.mode[n] : 0;
       const useLags = !!(A.lags && A.lags[n]);
@@ -7236,7 +8388,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     // Fit link coefficients for target n jointly, on own-model residuals over [from, to)
     function fitLinkCoefs(A, M, n, c, picks, from, to) {
       const k = picks.length;
-      if (!k) return [];
+      if (!k || (c && c.hold)) return [];
       const G = Array.from({ length: k }, () => new Array(k).fill(0));
       const b = new Array(k).fill(0);
       let rows = 0;
@@ -7346,6 +8498,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       A.mode = new Int8Array(N);
       A.rstep = new Int8Array(N);
       A.lags = new Int8Array(N);
+      A.hold = new Int8Array(N);
+      const holds = [];
       // The mirror adapts per variable, and has to earn its place:
       //  • two separate checks must both show it helping: fit on the first half of the
       //    training span and test on the second half, then fit on all of it and test on
@@ -7422,7 +8576,24 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
             if (Math.min(gain(noL.e1, withL.e1), gain(noL.e2, withL.e2)) >= 0.02) pick = withL.fit;
             else A.lags[n] = 0;
           } else A.lags[n] = 0;
+          // Hold: data that barely changes (a setting left alone, rain that's 0 for weeks)
+          // is best forecast as "no change". If the model loses to that in both checks,
+          // the variable is held at its last value instead of being pulled around.
+          const naive = (a, b) => {
+            let sN = 0;
+            for (let i = Math.max(3, a); i < Math.min(b, A.T - 1); i++) sN += (A.X[n][i + 1] - A.X[n][i]) ** 2;
+            return sN;
+          };
+          const h1 = sseVar(A, M, n, mid, c1, fitOwnW(A, M, n, off, mid, pick.P, w, priorSel)).s;
+          const h2 = sseVar(A, M, n, c1, c2, pick).s;
+          if (h1 > naive(mid, c1) && h2 > naive(c1, c2)) {
+            A.hold[n] = 1;
+            A.mode[n] = 0; A.rstep[n] = 0; A.lags[n] = 0;
+            w = 0;
+            pick = { ...HOLD_COEFS };
+          }
         }
+        holds.push(A.hold[n]);
         modes.push(A.mode[n]);
         rsteps.push(A.rstep[n]);
         lagsArr.push(A.lags[n]);
@@ -7453,16 +8624,16 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       // 2. Relationships, chosen on the window after the fit
       const linkSel = T >= LINKS.MIN_STEPS ? searchLinks(A, M, ownSel, off, c1, c2) : ownSel.map(() => []);
 
-      return { prior, periods, mirrors, mirrorW, modes, rsteps, lags: lagsArr, linkSel, c1, c2, off, fitted: true };
+      return { prior, periods, mirrors, mirrorW, modes, rsteps, lags: lagsArr, holds, linkSel, c1, c2, off, fitted: true };
     }
 
     // ---- Saved learning --------------------------------------------------------
     // Learning a big custom board can take several seconds. The result is saved with the
     // board (in big storage) under a fingerprint of everything it depends on: the engine
-    // version, the sliders and their ranges, which variables are in the field, and every
+    // version, the faders and their ranges, which variables are in the field, and every
     // entry. Reopening the board with the same fingerprint loads it instantly; any change
     // to the data or setup makes the fingerprint differ, so it's learned fresh.
-    const ENGINE_VERSION = "ucf-2026-12-07";
+    const ENGINE_VERSION = "ucf-2026-12-07h";
     const LEARN_SAVE_MS = 1500;      // only save results that took at least this long
     function learnedKey(b) { return "sbBoard_" + b.id + "_learned"; }
     function learnFingerprint() {
@@ -7534,6 +8705,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       A.mode = model.modes ? Int8Array.from(model.modes) : new Int8Array(N);
       A.rstep = model.rsteps ? Int8Array.from(model.rsteps) : new Int8Array(N);
       A.lags = model.lags ? Int8Array.from(model.lags) : new Int8Array(N);
+      A.hold = model.holds ? Int8Array.from(model.holds) : new Int8Array(N);
       const fitted = model.fitted;
 
       // ---- Honest test on the last 30%: refit on [0, 70%) with the chosen structure
@@ -7750,7 +8922,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         compLog[id] = complementLogAt(A, M, k, iL);
         perVar[id] = { lam: c.lam, v: c.v, mu: c.mu, c0: c.c0 || 0, seas: c.seas, P: c.P, mirror: fitted ? model.mirrors[k] : null, mirrorW: fitted ? model.mirrorW[k] : null,
           mode: fitted && model.modes ? MODE_NAMES[model.modes[k]] : "plain",
-          tr: c.tr || 0, rp: c.rp || 0, rt: c.rt || 0, rs: c.rs || 0, lags: !!(c.l1 || c.l2) };
+          tr: c.tr || 0, rp: c.rp || 0, rt: c.rt || 0, rs: c.rs || 0, lags: !!(c.l1 || c.l2),
+          hold: !!(fitted && model.holds && model.holds[k]) };
         if (c.P) rhythms[id] = { steps: c.P, units: c.P * typicalGap };
       });
 
@@ -7835,6 +9008,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
     // ---- Display of the adaptive loop -------------------------------------
     let ucfBuilt = null; // which board the κ grid was built for
+    const KAPPA_SHOW = 12;   // big boards: how many κ bars before "Show all"
+    let kappaShowAll = false;
 
     function buildUCFPanel() {
       const key = activeBoard.id + ":" + boardRev;
@@ -7854,6 +9029,15 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         grid.appendChild(row);
       });
       ucfBuilt = key;
+      kappaShowAll = false;
+      const more = document.getElementById("kappaMore");
+      if (more && !more.dataset.wired) {
+        more.dataset.wired = "1";
+        more.addEventListener("click", () => {
+          kappaShowAll = !kappaShowAll;
+          if (lastUCFParams) renderUCF(lastUCFParams);
+        });
+      }
     }
 
     function unitWord(n) {
@@ -7968,7 +9152,9 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(digits);
     }
 
+    let lastUCFParams = null;
     function renderUCF(params) {
+      lastUCFParams = params;
       buildUCFPanel();
       const u = runUCF();
 
@@ -8000,18 +9186,51 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       setText("ucfAlpha", u.alpha == null ? "—" : u.alpha.toFixed(2));
       setText("ucfCone", "×" + (u.cone ?? 1).toFixed(2));
 
-      // κₙ bars
+      // κₙ bars: sorted most → least predictable. Big boards show the top
+      // KAPPA_SHOW and the bottom few, with a button for the rest.
+      const ks = FIELD_IDS.slice().sort((a, b) => (u.kappa[b] ?? 0) - (u.kappa[a] ?? 0));
+      if (FIELD_IDS.length > 1 && u.ready) {
+        setText("loopKappaPeek", `most: ${labelOf(ks[0])} · least: ${labelOf(ks[ks.length - 1])}`);
+      } else setText("loopKappaPeek", "");
+      const scope = new Set(FIELD_IDS);
+      const grid = document.getElementById("kappaGrid");
+      const capped = !kappaShowAll && ks.length > KAPPA_SHOW + 2;
+      const visible = new Set(capped ? ks.slice(0, KAPPA_SHOW - 2).concat(ks.slice(-2)) : ks);
       DIM_IDS.forEach(id => {
-        const inScope = FIELD_IDS.includes(id);
+        const inScope = scope.has(id);
         const k = u.kappa[id] ?? 0.5;
         const fill = document.getElementById("kappa-" + id);
         if (fill) fill.style.width = inScope ? (k * 100).toFixed(0) + "%" : "0%";
         const row = fill && fill.closest(".kappa-row");
-        if (row) row.classList.toggle("hidden-el", !inScope);
+        if (row) row.classList.toggle("hidden-el", !visible.has(id));
         setText("kappaVal-" + id, inScope ? k.toFixed(2) : "—");
       });
+      if (grid && u.ready) ks.forEach(id => {                   // order rows by κ
+        const row = document.getElementById("kappa-" + id)?.closest(".kappa-row");
+        if (row) grid.appendChild(row);
+      });
+      const more = document.getElementById("kappaMore");
+      if (more) {
+        const extra = ks.length - visible.size;
+        more.classList.toggle("hidden-el", !(capped || (kappaShowAll && ks.length > KAPPA_SHOW + 2)));
+        more.textContent = capped ? `Show all ${ks.length} (${extra} more in the middle)` : "Show fewer";
+      }
+      // Sneak: top 4 bars under the closed heading
+      const sneak = document.getElementById("kappaSneak");
+      if (sneak) {
+        sneak.innerHTML = "";
+        if (u.ready && ks.length > 1) ks.slice(0, 4).forEach(id => {
+          const k = u.kappa[id] ?? 0.5;
+          const row = document.createElement("span");
+          row.className = "kappa-row";
+          row.innerHTML = `<span class="kappa-label">${escapeHtml(labelOf(id))}</span>` +
+            `<span class="kappa-track"><span class="kappa-fill" style="width:${(k * 100).toFixed(0)}%;background:${colorOf(id)}"></span></span>` +
+            `<span class="kappa-val">${k.toFixed(2)}</span>`;
+          sneak.appendChild(row);
+        });
+      }
 
-      // Forecast (the engine works on a 0–5 internal scale; shown in each slider's own units)
+      // Forecast (the engine works on a 0–5 internal scale; shown in each fader's own units)
       if (u.ready && u.forecast) {
         const lastEntry = stateHistory[stateHistory.length - 1];
         const base = isClassic() ? (rawState || {}) : (lastEntry ? lastEntry.state : rawState || {});
@@ -8040,7 +9259,10 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         setText("lrnV", pct(L.momentum));
         setText("lrnMu", L.fitted ? `${L.mirrorCount} of ${FIELD_IDS.length}` : "—");
         setText("lrnD", Math.round((L.sigma / 5) * 100) + "%");
-        setText("lrnSkill", L.test ? (L.test.skill >= 0 ? "+" : "−") + Math.abs(Math.round(L.test.skill * 100)) + "%" : "—");
+        // Far below zero only means "no change" is nearly perfect on this data: cap it readably
+        markLowSkill(!!(L.test && L.test.skill < 0));
+        setText("lrnSkill", !L.test ? "—" : L.test.skill >= 0 ? "+" + Math.round(L.test.skill * 100) + "%"
+          : L.test.skill < -0.5 ? "below" : "−" + Math.abs(Math.round(L.test.skill * 100)) + "%");
         // Cone calibration out of 100: a ±σ cone should hold about 68% of new values.
         // 100 = exactly that; it falls toward 0 as the cone gets too narrow (nothing inside)
         // or too wide (everything inside).
@@ -8063,10 +9285,18 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         setText("lrnLinks", L.test && L.test.linkGain != null
           ? `${L.links.length} · ${L.test.linkGain >= 0 ? "+" : "−"}${Math.abs(L.test.linkGain * 100).toFixed(1)}%` : "—");
         setHtml("mirrorTest", mirrorHtml(L));
+        {
+          const pvAll = Object.values(L.perVar || {});
+          const mOn = pvAll.filter(v => v.mirror).length;
+          setText("loopMirrorPeek", (mOn ? `mirror on for ${mOn} of ${pvAll.length}` : "mirror off") +
+            (L.halfLife ? ` · memory half-life ${spanText(L.halfLife)}` : ""));
+        }
         setText("kernelLine", kernelText(L));
       } else {
         ["lrnLam", "lrnV", "lrnMu", "lrnD", "lrnSkill", "lrnCover", "lrnLinks"].forEach(id => setText(id, "—"));
+        markLowSkill(false);
         setHtml("mirrorTest", "");
+        setText("loopMirrorPeek", "");
         setText("kernelLine", "");
       }
 
@@ -8127,11 +9357,11 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const leftPad = classic ? 22 : 34;
       const rightPad = 6;
       const topPad = 8;
-      const bottomPad = 8;
+      const bottomPad = 18;   // room for the time labels
       const plotW = width - leftPad - rightPad;
       const plotH = height - topPad - bottomPad;
 
-      // Grid. Classic shows 0–5; custom boards show % of each slider's range.
+      // Grid. Classic shows 0–5; custom boards show % of each fader's range.
       historyCtx.strokeStyle = "rgba(255,255,255,0.12)";
       historyCtx.lineWidth = 1;
       historyCtx.fillStyle = "rgba(200,206,230,0.55)";
@@ -8181,11 +9411,71 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         if (points.length < 2) return;
       }
 
-      const tMin = points[0].t;
-      const tMax = classic ? now : points[points.length - 1].t;
+      // A chosen window (a week, a month…) is drawn at its true length, so a
+      // shorter history isn't stretched to look like more: the time before the
+      // first entry is shown as an empty, marked stretch.
+      const finite = Number.isFinite(windowMs);
+      const firstT = points[0].t;
+      const tMin = finite ? startTime : firstT;
+      const tMax = classic ? now : (finite ? anchor : points[points.length - 1].t);
       const xSpan = (tMax - tMin) || 1;
-      const single = points.length === 1;
+      const single = points.length === 1 && !finite;
       const xOf = (p) => single ? leftPad + plotW / 2 : leftPad + ((p.t - tMin) / xSpan) * plotW;
+
+      // Time labels along the bottom
+      const fmtAxis = (t) => {
+        const d = new Date(t);
+        if (xSpan <= 2 * 86400000) return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        if (xSpan <= 400 * 86400000) return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        return String(d.getFullYear());
+      };
+      historyCtx.save();
+      historyCtx.font = "10px system-ui, sans-serif";
+      historyCtx.fillStyle = "rgba(200, 210, 240, 0.55)";
+      historyCtx.textBaseline = "alphabetic";
+      historyCtx.textAlign = "left";
+      historyCtx.fillText(fmtAxis(tMin), leftPad, height - 4);
+      historyCtx.textAlign = "right";
+      historyCtx.fillText(classic ? "now" : fmtAxis(tMax), leftPad + plotW, height - 4);
+      historyCtx.restore();
+
+      // No history yet for the start of the window: shade it and mark where it begins
+      if (finite && firstT - tMin > xSpan * 0.015) {
+        const gx = Math.min(leftPad + plotW, xOf({ t: firstT }));
+        historyCtx.save();
+        historyCtx.fillStyle = "rgba(120, 130, 170, 0.08)";
+        historyCtx.fillRect(leftPad, topPad, gx - leftPad, plotH);
+        historyCtx.strokeStyle = "rgba(160, 175, 220, 0.18)";
+        historyCtx.lineWidth = 1;
+        historyCtx.save();                                       // faint hatching
+        historyCtx.beginPath();
+        historyCtx.rect(leftPad, topPad, gx - leftPad, plotH);
+        historyCtx.clip();
+        for (let hx = leftPad - plotH; hx < gx; hx += 10) {
+          historyCtx.beginPath();
+          historyCtx.moveTo(hx, topPad + plotH);
+          historyCtx.lineTo(hx + plotH, topPad);
+          historyCtx.stroke();
+        }
+        historyCtx.restore();
+        historyCtx.setLineDash([4, 4]);
+        historyCtx.strokeStyle = "rgba(200, 210, 240, 0.6)";
+        historyCtx.beginPath();
+        historyCtx.moveTo(gx, topPad);
+        historyCtx.lineTo(gx, topPad + plotH);
+        historyCtx.stroke();
+        historyCtx.setLineDash([]);
+        historyCtx.font = "10px system-ui, sans-serif";
+        historyCtx.fillStyle = "rgba(220, 228, 250, 0.8)";
+        const label = gx - leftPad > 110 ? "no history yet" : "";
+        if (label) {
+          historyCtx.textAlign = "center";
+          historyCtx.fillText(label, leftPad + (gx - leftPad) / 2, topPad + plotH / 2);
+        }
+        historyCtx.textAlign = gx > leftPad + plotW - 60 ? "right" : "left";
+        historyCtx.fillText(`history starts ${fmtAxis(firstT)}`, gx + (historyCtx.textAlign === "left" ? 4 : -4), topPad + 11);
+        historyCtx.restore();
+      }
       const showDots = !classic && points.length <= 150;
 
       dimensions.forEach((dim) => {
@@ -8234,7 +9524,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     //  BOARDS
     //  The Classic board is the original StateBoard with its hand-tuned engine.
     //  Custom boards are any N variables: the adaptive UCF engine runs on them
-    //  as-is, and D / λ / μ come from each slider's direction and role.
+    //  as-is, and D / λ / μ come from each fader's direction and role.
     // =========================================================================
     const BOARDS_KEY = "stateBoardBoards_v1";
     const ACTIVE_BOARD_KEY = "stateBoardActiveBoard_v1";
@@ -8244,12 +9534,12 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     const FREE_SLIDERS_PER_BOARD = 12;
 
     // Owner mode: signed in with the owner email set on the payment server
-    // (unlimited boards and sliders, no charge).
+    // (unlimited boards and faders, no charge).
     function isOwnerMode() {
       return !!(account && account.owner);
     }
-    // How many sliders a board can hold = the size of the slot it lives in
-    // (12 for the free slot, more for purchased boards and slider packs).
+    // How many faders a board can hold = the size of the slot it lives in
+    // (12 for the free slot, more for purchased boards and fader packs).
     function sliderCapacity(board) {
       if (board && board.demo) return board.sliders.length;   // free sample board: holds its sample, no more
       const slot = board ? slotById(board.slotId) : null;
@@ -8338,14 +9628,14 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       return Number(mid.toFixed(Math.min(10, stepDecimals(d.step) + 2)));
     }
 
-    // 0–1 position within the slider's range
+    // 0–1 position within the fader's range
     function unitX(id, v) {
       const d = DIM_MAP[id];
       if (!d || d.max === d.min) return 0;
       return Math.max(0, Math.min(1, (Number(v) - d.min) / (d.max - d.min)));
     }
 
-    // The UCF engine runs on a common 0–5 scale (Classic sliders already are).
+    // The UCF engine runs on a common 0–5 scale (Classic faders already are).
     function toUnit5(id, v) { return unitX(id, v) * 5; }
     function fromUnit5(id, u) {
       const d = DIM_MAP[id];
@@ -8413,7 +9703,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           if (Array.isArray(arr) && arr.some(b => b && (!(b.v >= 2) || (/^Sample: /.test(String(b.name || "")) && b.demo !== true)))) saveBoards();
         } catch { boards = []; }
       }
-      // First run: everyone gets their own 12-slider board, ready to rename.
+      // First run: everyone gets their own 12-fader board, ready to rename.
       if (raw === null) {
         boards = [{ id: newBoardId(), kind: "custom", name: "My Board", sliders: makeDefaultSliders(12), timeMode: "auto", slotId: "free", nextId: 13 }];
         saveBoards();
@@ -8445,6 +9735,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       clearTimeout(scopeTimer);
       FIELD_IDS = scopedIds();
       boardRev++;
+      applyStaticFolds();
     }
 
     // =========================================================================
@@ -8492,6 +9783,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
     // "Analyzing 7 of 20: …" under the graph and at the top of the Field section
     function renderScopeNote(pending) {
+      const shown = DIM_IDS.filter(id => activeDimensions.has(id)).length;
+      setText("graphVarsPeek", shown === DIM_IDS.length ? `all ${DIM_IDS.length} shown` : `${shown} of ${DIM_IDS.length} shown`);
       const box = document.getElementById("fieldScopeBox");
       const note = document.getElementById("fieldScopeNote");
       if (!box || !note) return;
@@ -8542,7 +9835,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
     // ---- Custom board storage ----------------------------------------------
     // Entries are saved with their column ids, so editing the board later
-    // (adding, removing, reordering sliders) never scrambles old data.
+    // (adding, removing, reordering faders) never scrambles old data.
 
     function encodeEntries(list) {
       const ids = DIM_IDS.slice();
@@ -8572,7 +9865,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         const state = {};
         DIM_IDS.forEach(id => {
           const v = col[id] != null ? row[col[id]] : null;
-          // A new slider with no past data carries the previous value forward
+          // A new fader with no past data carries the previous value forward
           state[id] = v == null ? (prev ? prev[id] : defaultVal(id)) : clampVal(id, v);
         });
         const entry = { t, state };
@@ -8646,8 +9939,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       setText("logEntryBtn", pending ? "Log entry •" : "Log entry");
       btn.classList.toggle("pending", pending);
       btn.title = pending
-        ? "The sliders have changed since your last entry. Tap to save this as a new entry."
-        : "Save the current sliders as a new entry (one time step for the engine).";
+        ? "The faders have changed since your last entry. Tap to save this as a new entry."
+        : "Save the current faders as a new entry (one time step for the engine).";
     }
 
     // ---- The generic engine: D / λ / μ, coherence and tension for any board ---
@@ -8658,7 +9951,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       return dir < 0 ? 1 - x : x;
     }
 
-    // 0–1: how far each slider sits from its kernel-weighted pattern (half the
+    // 0–1: how far each fader sits from its kernel-weighted pattern (half the
     // range away or more = 1). Before any entries exist, distance from mid-range.
     function patternDeviation(state) {
       const u = runUCF();
@@ -8711,7 +10004,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const judged = FIELD_IDS.filter(id => !neutral(id));
       let coherence, tension;
       if (judged.length) {
-        // Coherence: your better/worse sliders sitting high AND evenly
+        // Coherence: your better/worse faders sitting high AND evenly
         const gs = judged.map(id => goodness(id, unitX(id, state[id])));
         const mean = avgOf(gs);
         const sd = Math.sqrt(avgOf(gs.map(g => (g - mean) * (g - mean))));
@@ -8766,6 +10059,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const nR = pvs.filter(v => v.mode === "ratio").length, nT = pvs.filter(v => v.mode === "trend").length;
       if (nR) parts.push(`${nR === 1 ? "one variable moves" : nR + " variables move"} by percentages, so ${nR === 1 ? "it's" : "they're"} read in ratios`);
       if (nT) parts.push(`${nT === 1 ? "one variable is" : nT + " variables are"} trending, so ${nT === 1 ? "its" : "their"} center is allowed to keep moving`);
+      const nH = pvs.filter(v => v.hold).length;
+      if (nH) parts.push(`${nH === 1 ? "one variable barely changes, so it's" : nH + " variables barely change, so they're"} forecast as "no change"`);
       parts.push(`memory half-life ${spanText(L.halfLife)}`);
       let text = parts.join("; ") + ".";
       text = text.charAt(0).toUpperCase() + text.slice(1);
@@ -8773,7 +10068,9 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         const sk = Math.round(L.test.skill * 100);
         text += sk > 0
           ? ` On the practice test (your newest ${unitWord(2)}, hidden while it learned) it beats a "no change" guess by ${sk}%`
-          : ` On the practice test (your newest ${unitWord(2)}, hidden while it learned) it doesn't beat a "no change" guess yet (${sk}%)`;
+          : sk < -50
+            ? ` On the practice test (your newest ${unitWord(2)}, hidden while it learned) a "no change" guess still wins: this data changes so little that "same as last time" is hard to beat`
+            : ` On the practice test (your newest ${unitWord(2)}, hidden while it learned) it doesn't beat a "no change" guess yet (${sk}%)`;
         text += L.test.linkGain > 0.005 ? `, and relationships between variables add ${(L.test.linkGain * 100).toFixed(1)}%.` : ".";
       }
       return text;
@@ -8785,11 +10082,15 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         aiAnalysisEl.innerHTML = `
           <div class="sig-name" id="anSig"></div>
           <div class="sig-plain" id="anPlain"></div>
+          <div id="anLowSkill" class="low-skill-note hidden-el">Low skill: on the practice test this board's forecast doesn't beat "same as last time" yet, so treat these readings as rough.</div>
           <div class="an-grid">
             <div class="an-row"><span class="an-label" id="anStrongL">Strongest</span><span id="anStrong"></span></div>
             <div class="an-row"><span class="an-label" id="anWeakL">Weakest</span><span id="anWeak"></span></div>
-            <div class="an-row"><span class="an-label">Since last entry</span><span id="anMove"></span></div>
             <div class="an-row"><span class="an-label">Next entry forecast</span><span id="anHead"></span></div>
+          </div>
+          ${foldHtml("anMore", "More readings", `
+          <div class="an-grid">
+            <div class="an-row"><span class="an-label">Since last entry</span><span id="anMove"></span></div>
             <div class="an-row"><span class="an-label">How well it knows this data</span><span id="anKnow"></span></div>
             <div class="an-row"><span class="an-label">What it learned</span><span id="anLearn"></span></div>
             <div class="an-row"><span class="an-label">Mirror test</span><span id="anMirror"></span></div>
@@ -8803,13 +10104,15 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           <details class="an-details" id="anDetails">
             <summary>Field reading (the deeper layer)</summary>
             <div class="an-deep" id="anDeep"></div>
-          </details>`;
+          </details>`, { peek: "how well it knows this data, what it learned, mirror, relationships" })}`;
         const details = document.getElementById("anDetails");
         if (details) {
           details.open = safeGet("stateBoardDeepOpen_v1") === "1";
           details.addEventListener("toggle", () => safeSet("stateBoardDeepOpen_v1", details.open ? "1" : "0"));
         }
         analysisBuilt = key;
+        const lowNote = document.getElementById("anLowSkill");
+        if (lowNote) lowNote.classList.toggle("hidden-el", !lowSkillOn);
       }
 
       const { D, lambda, mu, v, contrib, lead, coherencePercent, tensionScale } = params;
@@ -8821,10 +10124,10 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const show = (id) => `${labelOf(id)} ${fmtVal(id, raw[id])} (${pct(id)}% of range)`;
 
       // Which term of the learned equation leads right now
-      setText("anSig", FIELD_NAMES[lead][0]);
+      setText("anSig", withSigEmoji(FIELD_NAMES[lead][0]));
       setText("anPlain", FIELD_NAMES[lead][1]);
 
-      // Strongest / weakest (judged sliders) or furthest / closest to what was expected (pure data)
+      // Strongest / weakest (judged faders) or furthest / closest to what was expected (pure data)
       let ue = null;
       if (judged.length) {
         const sorted = pool.slice().sort((a, b) => score(b) - score(a));
@@ -8872,7 +10175,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const last = stateHistory[stateHistory.length - 1];
       let moveText;
       if (!last) {
-        moveText = "No entries yet. Set the sliders, then tap Log entry.";
+        moveText = "No entries yet. Set the faders, then tap Log entry.";
       } else {
         const moves = FIELD_IDS
           .map(id => ({ id, dx: unitX(id, raw[id]) - unitX(id, last.state[id]) }))
@@ -8936,7 +10239,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       setText("anMetrics",
         `Coherence ${coherencePercent}% (${coherenceBand(coherencePercent)})  ·  Tension ${tensionScale}% (${tensionBand(tensionScale)})`);
       setText("anExplain", judged.length
-        ? "Coherence = how high and how evenly your better/worse sliders sit. Tension = how much is pulling the wrong way."
+        ? "Coherence = how high and how evenly your better/worse faders sit. Tension = how much is pulling the wrong way."
         : "Coherence = how well the engine predicts this data. Tension = how fast it's drifting from its own pattern. No value is treated as good or bad.");
 
       // Deeper layer
@@ -8969,7 +10272,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         add("classic", "Classic StateBoard");
         boards.forEach(b => add(b.id, b.demo
           ? `${b.name} (${b.sliders.length}, free sample)`
-          : `${b.name} (${b.sliders.length}/${sliderCapacity(b)} sliders)`));
+          : `${b.name} (${b.sliders.length}/${sliderCapacity(b)} faders)`));
         select.value = activeBoard.id;
       }
 
@@ -8988,9 +10291,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       toggle("clearHistoryBtn", !classic);
 
       setText("footerNote", classic
-        ? "Move the sliders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field."
+        ? "Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field."
         : (activeBoard.demo ? `This is a free sample board: explore it freely, but it can't be edited or logged to. To track your own data, switch to one of your boards. ` :
-          `Set the sliders, then Log entry. `) +
+          `Set the faders, then Log entry. `) +
           `The ${FIELD_IDS.length}-variable state vector drives (D, λ, μ), and the adaptive loop learns from every entry. ` +
           (boardTimeUnit()
             ? `Δt between entries is real clock time, in ${TIME_UNIT_NAMES[boardTimeUnit()]}s${activeBoard.timeMode === "auto" ? " (picked automatically)" : ""}.`
@@ -9015,10 +10318,12 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       initTarget();
       initLayout();
       document.getElementById("exportBtn").addEventListener("click", exportCSV);
+      document.getElementById("readingPrint").addEventListener("click", printReading);
+      document.getElementById("readingSave").addEventListener("click", downloadReading);
       if (sessionGet("sbJustReset") === "1") {
         try { sessionStorage.removeItem("sbJustReset"); } catch { /* ignore */ }
         setTimeout(() => sbNotice("Factory reset done",
-          "Your custom boards are blank and ready for new data, with all of their slider space kept. Classic and its history weren't touched."), 400);
+          "Your custom boards are blank and ready for new data, with all of their fader space kept. Classic and its history weren't touched."), 400);
       }
     }
 
@@ -9030,6 +10335,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const slot = openSlot();
         if (!slot) {
           openStore({
+            focus: "boards",
             message: "All of your boards are in use. Get another board below, or rebuild one you have with Edit board."
           });
           return;
@@ -9064,6 +10370,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const b = builderDraft.board;
       setText("builderTitle", builderDraft.mode === "new" ? "New board" : "Edit board");
       document.getElementById("builderImport").classList.toggle("hidden-el", builderDraft.mode !== "new");
+      document.getElementById("builderFit").classList.toggle("hidden-el", builderDraft.mode !== "edit" || !stateHistory.length);
       document.getElementById("builderName").value = b.name;
       document.getElementById("builderTime").value = TIME_MODES.includes(b.timeMode) ? b.timeMode : "auto";
       document.getElementById("builderError").textContent = "";
@@ -9102,7 +10409,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           return el;
         };
 
-        row.appendChild(input("label", "text", "f-label", `Slider ${i + 1} name`));
+        row.appendChild(input("label", "text", "f-label", `Fader ${i + 1} name`));
         row.appendChild(input("min", "number", "f-min", "Min"));
         row.appendChild(input("max", "number", "f-max", "Max"));
         row.appendChild(input("step", "number", "f-step", "Step"));
@@ -9126,8 +10433,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const atCap = b.sliders.length >= cap;
       const addBtn = document.getElementById("builderAdd");
       addBtn.disabled = false;
-      addBtn.textContent = atCap ? "Get more sliders" : "+ Add slider";
-      setText("builderCount", `${b.sliders.length} of ${cap} sliders`);
+      addBtn.textContent = atCap ? "Get more faders" : "+ Add fader";
+      setText("builderCount", `${b.sliders.length} of ${cap} faders`);
     }
 
     function initBuilder() {
@@ -9140,13 +10447,25 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       document.getElementById("builderAdd").addEventListener("click", () => {
         const b = builderDraft.board;
         if (b.sliders.length >= sliderCapacity(b)) {
-          openStore({ packTarget: b.slotId, message: `"${b.name}" is full at ${sliderCapacity(b)} sliders. Add more below.` });
+          openStore({ packTarget: b.slotId, message: `"${b.name}" is full at ${sliderCapacity(b)} faders. Add more below.` });
           return;
         }
         b.sliders.push({ id: nextSliderId(), label: "Variable " + (b.sliders.length + 1), min: 0, max: 5, step: 1, dir: 0, role: "auto" });
         renderBuilder();
         const rows = document.querySelectorAll("#builderRows .f-label");
         if (rows.length) rows[rows.length - 1].focus();
+      });
+      document.getElementById("builderFit").addEventListener("click", () => {
+        const b = builderDraft.board;
+        let changed = 0;
+        b.sliders.forEach(sl => {
+          const r = fittedRange(sl, stateHistory.map(p => Number(p.state[sl.id])));
+          if (r && (r.min !== sl.min || r.max !== sl.max)) { sl.min = r.min; sl.max = r.max; changed++; }
+        });
+        renderBuilder();
+        setText("builderError", changed
+          ? `Fitted ${changed} fader${changed === 1 ? "" : "s"} to the values in this board's history. Check them, then Save board.`
+          : "Every fader already fits its data.");
       });
       document.getElementById("builderClassic").addEventListener("click", () => {
         const b = builderDraft.board;
@@ -9197,9 +10516,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const err = document.getElementById("builderError");
       const name = String(b.name || "").trim() || "Untitled board";
 
-      if (!b.sliders.length) { err.textContent = "Add at least one slider."; return; }
+      if (!b.sliders.length) { err.textContent = "Add at least one fader."; return; }
       if (b.sliders.length > sliderCapacity(b)) {
-        err.textContent = `This board can have up to ${sliderCapacity(b)} sliders.`;
+        err.textContent = `This board can have up to ${sliderCapacity(b)} faders.`;
         return;
       }
 
@@ -9209,7 +10528,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const n = i + 1;
         const label = String(s.label || "").trim();
         const min = Number(s.min), max = Number(s.max), step = Number(s.step);
-        if (!label) { err.textContent = `Slider ${n} needs a name.`; return; }
+        if (!label) { err.textContent = `Fader ${n} needs a name.`; return; }
         if (!Number.isFinite(min) || !Number.isFinite(max) || s.min === "" || s.max === "") {
           err.textContent = `"${label}": min and max need to be numbers.`; return;
         }
@@ -9234,11 +10553,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     //  SPREADSHEET IMPORT
     //  Paste cells from any spreadsheet (tab-separated) or load a CSV.
     //  Number columns → sliders, rows → entries, a date/time column → real Δt.
-    //  It also works out how many sliders the data needs, so pricing can plug in.
+    //  It also works out how many faders the data needs, so pricing can plug in.
     // =========================================================================
 
     const MAX_IMPORT_ROWS = 20000;
-    // Most numbers one board keeps (sliders × rows): about 10–20 s to learn on a desktop,
+    // Most numbers one board keeps (faders × rows): about 10–20 s to learn on a desktop,
     // longer on a phone. Wide imports keep their most recent rows.
     const MAX_BOARD_CELLS = 1000000;
 
@@ -9707,13 +11026,15 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       return best;
     }
 
-    // Slider range and step that fit a column's values
+    // Fader range and step that fit a column's values
     // A "nice" canvas for a column: round bounds a person would pick (0–100, 20–90,
     // 0–3,000), with a little headroom so the data doesn't sit on the edges.
     function niceRange(lo, hi, header) {
       const h = String(header || "");
-      // Percentages that fit: the natural 0–100 scale
-      if (/%|percent|pct|score/i.test(h) && lo >= 0 && hi <= 100 && hi > 10) return { min: 0, max: 100 };
+      // Percentages that use a good part of the scale: the natural 0–100. Small ones
+      // (a lane that's 2–30% full) get a range that fits them, so the fader isn't
+      // squashed into the bottom fifth.
+      if (/%|percent|pct|score/i.test(h) && lo >= 0 && hi <= 100 && hi > 50) return { min: 0, max: 100 };
       // Whole-number switches and small counts (0/1, 0–3): the exact range reads best
       if (Number.isInteger(lo) && Number.isInteger(hi) && hi - lo <= 3) return { min: lo, max: hi };
       // Ratings on a 1–5 / 1–10 style scale
@@ -9751,6 +11072,57 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       };
     }
 
+    // ---- Adaptive ranges ------------------------------------------------------
+    // A fader's range fitted to a set of values (same rules as a fresh import)
+    function fittedRange(sl, values) {
+      const vals = values.filter(v => Number.isFinite(v));
+      if (!vals.length) return null;
+      let lo = Math.min(...vals), hi = Math.max(...vals);
+      const step = sl.step || 1;
+      if (hi === lo) hi = lo + Math.max(1, step);
+      let { min, max } = niceRange(lo, hi, sl.label);
+      min = Math.floor(min / step) * step;
+      max = Math.ceil(max / step) * step;
+      const fix = (v) => Number(v.toFixed(Math.min(10, stepDecimals(step) + 2)));
+      return { min: fix(min), max: fix(max) };
+    }
+
+    // A typed value past a fader's end: grow the range to the next round number
+    // instead of cutting the value off (data boards; never shrinks)
+    function growRangeFor(id, n) {
+      const sl = activeBoard.sliders.find(x => x.id === id);
+      if (!sl || isClassic() || activeBoard.demo) return false;
+      const step = sl.step || 1;
+      const lo = Math.min(sl.min, n), hi = Math.max(sl.max, n);
+      const r = niceRange(lo, hi, "");
+      const fix = (v) => Number(v.toFixed(Math.min(10, stepDecimals(step) + 2)));
+      if (n > sl.max) sl.max = fix(Math.max(sl.max, Math.ceil(r.max / step) * step));
+      if (n < sl.min) sl.min = fix(Math.min(sl.min, Math.floor(r.min / step) * step));
+      saveBoards();
+      // Update just this fader in place (rebuilding a 1,000-fader board would be slow)
+      const keepSel = new Set(activeDimensions);
+      applyBoardDims();
+      activeDimensions.clear();
+      keepSel.forEach(k => activeDimensions.add(k));
+      ucfCache = { key: null, result: null };
+      const slider = document.getElementById(id);
+      if (slider) {
+        slider.min = String(sl.min);
+        slider.max = String(sl.max);
+        const ticks = slider.parentElement && slider.parentElement.querySelector(".ticks");
+        if (ticks) {
+          [sl.max, (sl.min + sl.max) / 2, sl.min].forEach((v, i) => {
+            if (ticks.children[i]) ticks.children[i].textContent = fmtShort(v);
+          });
+        }
+        slider.value = String(clampVal(id, n));
+      }
+      const box = document.getElementById(id + "-value");
+      if (box) box.title = `Type a value. Past ${fmtVal(id, sl.min)}–${fmtVal(id, sl.max)}, the range grows to fit it.`;
+      onBoardChange(true);
+      return true;
+    }
+
     // ---- UI -------------------------------------------------------------------
     let importState = null; // { raw, analysis, selected: Set<colIndex> }
 
@@ -9765,7 +11137,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       document.getElementById("importFile").value = "";
       setText("importFileName", "");
       clearSample();
-      // "Blank sheet for this board" only when the board has its own slider names
+      // "Blank sheet for this board" only when the board has its own fader names
       const named = !opts.pendingSlot && activeBoard && !activeBoard.demo && !isClassic() &&
         dimensions.some(d => !/^Variable \d+$/.test(d.label));
       document.getElementById("importTemplateBoard").classList.toggle("hidden-el", !named);
@@ -9869,8 +11241,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       if (foot) foot.textContent = importState && importState.sample
         ? "Samples go on their own free board. Your boards stay as they are."
         : importState && importState.pendingSlot
-          ? `This sets up your new ${importState.pendingSlot.slot.sliders}-slider board.`
-          : "Importing replaces this board's sliders and entries.";
+          ? `This sets up your new ${importState.pendingSlot.slot.sliders}-fader board.`
+          : "Importing replaces this board's faders and entries.";
 
       if (!a || a.error) document.getElementById("importTimeRow").classList.add("hidden-el");
       if (!a) { summary.textContent = ""; return; }
@@ -9922,7 +11294,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         html += ` Skipping text column${a.skipped.length === 1 ? "" : "s"}: ${a.skipped.map(c => escapeHtml(c.header)).join(", ")}.`;
       }
       if (a.numeric.length > STORE.maxPerBoard) {
-        html += ` A board holds up to ${STORE.maxPerBoard} sliders, so the first ${STORE.maxPerBoard} columns are checked.`;
+        html += ` A board holds up to ${STORE.maxPerBoard} faders, so the first ${STORE.maxPerBoard} columns are checked.`;
       }
       if (importState.tidyNotes && importState.tidyNotes.length) {
         html += ` <span class="import-tidy">Tidied up: ${importState.tidyNotes.map(escapeHtml).join("; ")}.</span>`;
@@ -9962,7 +11334,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       updateImportGo();
     }
 
-    // The exact purchase that makes room for k sliders on this board
+    // The exact purchase that makes room for k faders on this board
     function extraSlidersItem(board, extra) {
       return addItem(board.slotId, sliderCapacity(board), extra, board.name);
     }
@@ -9987,7 +11359,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     }
 
     function spareLabel(sp) {
-      return sp.kind === "slot" ? `your unused ${sp.size}-slider board` : `"${sp.board.name}" (${sp.size} sliders, empty)`;
+      return sp.kind === "slot" ? `your unused ${sp.size}-fader board` : `"${sp.board.name}" (${sp.size} faders, empty)`;
     }
 
     // The board the import will land on (a new board that isn't created yet counts too)
@@ -10002,7 +11374,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const file = (document.getElementById("importFileName").textContent || "").split(" (")[0].replace(/\.(csv|tsv|txt)$/i, "").trim();
       const name = (file && file.length <= 40 ? file : "Imported data");
       openStore({ fit: { needed: k, board: importTarget(), autoImport: true } });
-      checkout(boardItem(k, `New ${k}-slider board for this data`, (slot) => {
+      checkout(boardItem(k, `New ${k}-fader board for this data`, (slot) => {
         if (importState) importState.pendingSlot = null;
         startBoardForImport(slot, name);
       }));
@@ -10049,17 +11421,17 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       }
       if (k > STORE.maxPerBoard) {
         plan.classList.add("over");
-        plan.textContent = `${found} A board holds up to ${STORE.maxPerBoard} sliders (browsers can only store so much), ` +
+        plan.textContent = `${found} A board holds up to ${STORE.maxPerBoard} faders (browsers can only store so much), ` +
           `so uncheck ${k - STORE.maxPerBoard} column${k - STORE.maxPerBoard === 1 ? "" : "s"} below.`;
         return;
       }
       if (k <= cap) {
-        plan.textContent = `${found} "${tgt.name}" holds ${cap} slider${cap === 1 ? "" : "s"}, so ${k === 0 ? "pick at least one" : "it fits at no cost"}.`;
+        plan.textContent = `${found} "${tgt.name}" holds ${cap} fader${cap === 1 ? "" : "s"}, so ${k === 0 ? "pick at least one" : "it fits at no cost"}.`;
         if (k > 0 && !importState.pendingSlot && stateHistory.length) {
           const keep = document.createElement("div");
           keep.className = "plan-alt";
           keep.textContent = `Importing replaces this board's ${stateHistory.length.toLocaleString()} entries. To keep them, put this data on a new board instead:`;
-          plan.append(keep, newBoardButton(k, `New ${k}-slider board for this data · ${priceTag(quoteBoard(k).amount)}`));
+          plan.append(keep, newBoardButton(k, `New ${k}-fader board for this data · ${priceTag(quoteBoard(k).amount)}`));
         }
         return;
       }
@@ -10074,21 +11446,21 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         addBtn.className = "btn-secondary";
         addBtn.style.marginTop = "6px";
         addBtn.style.marginRight = "6px";
-        addBtn.textContent = `Add ${extra} sliders to "${tgt.name}" instead · ${priceTag(quoteAdd(cap, extra).amount)}`;
+        addBtn.textContent = `Add ${extra} faders to "${tgt.name}" instead · ${priceTag(quoteAdd(cap, extra).amount)}`;
         addBtn.addEventListener("click", () => buyExtraForImport(k));
         plan.append(msg, addBtn);
-        if (!importState.pendingSlot) plan.append(newBoardButton(k, `New ${k}-slider board for this data · ${priceTag(quoteBoard(k).amount)}`));
+        if (!importState.pendingSlot) plan.append(newBoardButton(k, `New ${k}-fader board for this data · ${priceTag(quoteBoard(k).amount)}`));
         return;
       }
       plan.classList.add("over");
       const msg = document.createElement("div");
       const qa = quoteAdd(cap, extra);
-      msg.textContent = `${found} "${tgt.name}" holds ${cap}. Two ways to fit it: add ${extra} slider${extra === 1 ? "" : "s"} ` +
+      msg.textContent = `${found} "${tgt.name}" holds ${cap}. Two ways to fit it: add ${extra} fader${extra === 1 ? "" : "s"} ` +
         `to this board with the Import button for ${priceTag(qa.amount)}` +
         (qa.add > extra && !isOwnerMode() ? ` (the ${money(STORE.minCharge)} minimum gets you ${qa.add}, so ${qa.add - extra} spare for later)` : "") +
-        `, or get a new board sized exactly for these ${k} columns. Uncheck columns below to need fewer sliders.`;
+        `, or get a new board sized exactly for these ${k} columns. Uncheck columns below to need fewer faders.`;
       plan.append(msg);
-      if (!importState.pendingSlot) plan.append(newBoardButton(k, `New ${k}-slider board for this data · ${priceTag(quoteBoard(k).amount)}`));
+      if (!importState.pendingSlot) plan.append(newBoardButton(k, `New ${k}-fader board for this data · ${priceTag(quoteBoard(k).amount)}`));
     }
 
     function updateImportGo() {
@@ -10104,10 +11476,10 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const extra = k - cap;
       const spare = extra > 0 && cap > 0 && !importState.sample ? spareSpaceFor(k) : null;
       go.textContent = extra > 0 && !spare
-        ? `Import ${k} sliders · ${priceTag(quoteAdd(cap, extra).amount)}`
+        ? `Import ${k} faders · ${priceTag(quoteAdd(cap, extra).amount)}`
         : spare
-          ? (spare.kind === "slot" ? `Import into your unused ${spare.size}-slider board` : `Import into "${spare.board.name}"`)
-          : `Import ${k} slider${k === 1 ? "" : "s"}`;
+          ? (spare.kind === "slot" ? `Import into your unused ${spare.size}-fader board` : `Import into "${spare.board.name}"`)
+          : `Import ${k} fader${k === 1 ? "" : "s"}`;
     }
 
     // Import button: if the checked columns need more room, buy exactly that, then import
@@ -10158,7 +11530,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       }
       if (!isSample && stateHistory.length && !await sbDialog({
         title: "Replace this board's data?",
-        body: `Importing replaces "${board.name}" (its sliders and ${stateHistory.length.toLocaleString()} entries) with this data. ` +
+        body: `Importing replaces "${board.name}" (its faders and ${stateHistory.length.toLocaleString()} entries) with this data. ` +
           `Export CSV first if you want to keep it. This can't be undone.`,
         ok: "Replace and import", danger: true })) {
         return;
@@ -10212,7 +11584,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       setActiveBoard(updated.id);
       if (cut) {
         sbNotice("Kept the most recent rows",
-          `A board holds up to ${MAX_BOARD_CELLS.toLocaleString()} numbers in total (sliders × rows), so with ${chosen.length} sliders ` +
+          `A board holds up to ${MAX_BOARD_CELLS.toLocaleString()} numbers in total (faders × rows), so with ${chosen.length} faders ` +
           `the most recent ${maxRows.toLocaleString()} rows were kept (${cut.toLocaleString()} older rows left out).`);
       }
     }
@@ -10270,9 +11642,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
 
     // =========================================================================
     //  STORE: pay per data
-    //  Free = Classic + one 12-slider board. Everything else is bought as:
-    //    • new boards (each one is a "slot" with a slider size)
-    //    • slider packs, added to the slot of a board you already have
+    //  Free = Classic + one 12-fader board. Everything else is bought as:
+    //    • new boards (each one is a "slot" with a fader size)
+    //    • fader packs, added to the slot of a board you already have
     //    • "fit my spreadsheet": the cheapest way to cover a file's columns
     //  With SERVER_URL empty the store is a free preview: purchases apply right
     //  away. With SERVER_URL set, purchases go through Stripe on the payment
@@ -10290,30 +11662,30 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     // ---- Price list (keep identical to PRICING in the payment server) ---------
     const STORE = {
       currency: "$",
-      // ONE price formula for everything (presets, custom sizes, slider packs, imports):
-      //   a new board  = boardBase + the price of its sliders
+      // ONE price formula for everything (presets, custom sizes, fader packs, imports):
+      //   a new board  = boardBase + the price of its faders
       //   more sliders = the price of the extra sliders, continuing from the board's size
-      // Sliders get cheaper in bulk: each band's price applies to sliders in that range.
+      // Faders get cheaper in bulk: each band's price applies to faders in that range.
       boardBase: 2.99,
       bands: [
-        { upTo: 20, each: 0.50 },        // sliders 1–20
-        { upTo: 40, each: 0.40 },        // sliders 21–40
-        { upTo: Infinity, each: 0.30 }   // sliders 41 and up
+        { upTo: 20, each: 0.50 },        // faders 1–20
+        { upTo: 40, each: 0.40 },        // faders 21–40
+        { upTo: Infinity, each: 0.30 }   // faders 41 and up
       ],
       // Smallest purchase. Smaller orders grow to reach it (if the board has room),
       // because card fees eat most of a tiny payment.
       minCharge: 5.00,
-      // Most sliders one board can hold. Board data lives in the browser's big storage,
+      // Most faders one board can hold. Board data lives in the browser's big storage,
       // and the engine runs on the person's own device, so a board is also capped at
-      // MAX_BOARD_CELLS numbers in total (sliders × rows) to keep learning quick.
+      // MAX_BOARD_CELLS numbers in total (faders × rows) to keep learning quick.
       maxPerBoard: 1000,
       // true once SERVER_URL is filled in
       paymentsLive: !!SERVER_URL,
       boards: [12, 20, 40, 60],   // preset sizes (priced by the same formula)
-      packs: [10, 25, 50]          // preset slider packs (shown when they reach the minimum)
+      packs: [10, 25, 50]          // preset fader packs (shown when they reach the minimum)
     };
 
-    // Price of sliders 1..n on one board
+    // Price of faders 1..n on one board
     function sliderCost(n) {
       let cost = 0, prev = 0;
       for (const band of STORE.bands) {
@@ -10324,17 +11696,17 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       }
       return Math.round(cost * 100) / 100;
     }
-    // A new board of n sliders
+    // A new board of n faders
     function boardPrice(n) { return Math.round((STORE.boardBase + sliderCost(n)) * 100) / 100; }
-    // k more sliders on a board that already has `from`
+    // k more faders on a board that already has `from`
     function addPrice(from, k) { return Math.round((sliderCost(from + k) - sliderCost(from)) * 100) / 100; }
-    // The going rate for the next slider on a board of this size (for "each" wording)
+    // The going rate for the next fader on a board of this size (for "each" wording)
     function rateAt(size) {
       const band = STORE.bands.find(b => size < b.upTo) || STORE.bands[STORE.bands.length - 1];
       return band.each;
     }
     function bandsText() {
-      return `${money(STORE.bands[0].each)} each for sliders 1–${STORE.bands[0].upTo}, ` +
+      return `${money(STORE.bands[0].each)} each for faders 1–${STORE.bands[0].upTo}, ` +
         `${money(STORE.bands[1].each)} for ${STORE.bands[0].upTo + 1}–${STORE.bands[1].upTo}, ` +
         `${money(STORE.bands[2].each)} beyond`;
     }
@@ -10592,7 +11964,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           if (next) taken.add(next);
         }
       });
-      // Free preview: a board holding more sliders than its space (space lost while
+      // Free preview: a board holding more faders than its space (space lost while
       // payments were switched on) gets its own space back, sized to fit
       if (!SERVER_URL) {
         boards.forEach(b => {
@@ -10616,14 +11988,14 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     }
 
     // ---- What can be bought (each one is a checkout item) ---------------------
-    //   { label, price, order: { kind: "board", sliders } | { kind: "add", slotId, add },
+    //   { label, price, order: { kind: "board", faders } | { kind: "add", slotId, add },
     //     after(slot) — what to do once it's yours (optional) }
 
     function boardItem(n, label, after) {
       const q = quoteBoard(n);
       const grew = q.sliders > n;
       return {
-        label: (label || `New ${q.sliders}-slider board`) + (grew ? ` (${q.sliders} sliders: the ${money(STORE.minCharge)} minimum covers more than ${n})` : ""),
+        label: (label || `New ${q.sliders}-fader board`) + (grew ? ` (${q.sliders} sliders: the ${money(STORE.minCharge)} minimum covers more than ${n})` : ""),
         price: q.amount,
         order: { kind: "board", sliders: q.sliders },
         after
@@ -10634,7 +12006,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const q = quoteAdd(from, k);
       const grew = q.add > k;
       return {
-        label: `+${q.add} sliders for "${name}"` + (grew ? ` (you asked for ${k}; the ${money(STORE.minCharge)} minimum covers ${q.add})` : ""),
+        label: `+${q.add} faders for "${name}"` + (grew ? ` (you asked for ${k}; the ${money(STORE.minCharge)} minimum covers ${q.add})` : ""),
         price: q.amount,
         order: { kind: "add", slotId, add: q.add }
       };
@@ -10655,6 +12027,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
 
     function closeStore() {
       document.getElementById("storeOverlay").classList.add("hidden");
+      refreshAddFaderCard();
       storeCtx = null;
       stopWaiting();
     }
@@ -10698,7 +12071,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       input.max = String(max);
       input.step = "1";
       input.value = String(Math.min(max, Math.max(min, start)));
-      row.append(input, document.createTextNode(" sliders"));
+      row.append(input, document.createTextNode(" faders"));
       const pr = document.createElement("div");
       pr.className = "sc-price";
       const btn = document.createElement("button");
@@ -10742,7 +12115,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         "What you buy is saved to your email, so sign in on any device to get it back.";
       if (account) {
         const t = document.createElement("span");
-        t.textContent = `Signed in as ${account.email}` + (account.owner ? " · owner: unlimited boards and sliders, no charge" : "");
+        t.textContent = `Signed in as ${account.email}` + (account.owner ? " · owner: unlimited boards and faders, no charge" : "");
         const out = document.createElement("button");
         out.type = "button";
         out.className = "header-btn";
@@ -10788,6 +12161,13 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         msg.classList.remove("hidden-el");
       } else msg.classList.add("hidden-el");
 
+      // Order: "Get more" leads with faders for your boards; + New board leads with boards
+      const order = document.getElementById("storeOrder");
+      const secF = document.getElementById("storeSecFaders"), secB = document.getElementById("storeSecBoards");
+      const hasBoard = boards.some(b => b.slotId && !b.demo && slotById(b.slotId)) || (builderDraft && builderDraft.board && builderDraft.board.slotId);
+      if ((storeCtx && storeCtx.focus === "boards") || !hasBoard) order.append(secB, secF);
+      else order.append(secF, secB);
+
       // Your boards
       const slotsEl = document.getElementById("storeSlots");
       slotsEl.innerHTML = "";
@@ -10800,10 +12180,10 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         if (b) {
           const used = b.sliders.length;
           const open = slot.sliders - used;
-          row.textContent = `${b.name}: using ${used} of ${slot.sliders} sliders` +
+          row.textContent = `${b.name}: using ${used} of ${slot.sliders} faders` +
             (open > 0 ? ` (${open} open, yours to use any time) ` : " ");
         } else {
-          row.textContent = `Unused ${slot.sliders}-slider board: set it up with + New board (by hand or from a CSV). `;
+          row.textContent = `Unused ${slot.sliders}-fader board: set it up with + New board (by hand or from a CSV). `;
         }
         const tag = document.createElement("span");
         tag.textContent = `(${origin})`;
@@ -10819,7 +12199,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       }
       const how = document.createElement("div");
       how.className = "store-how";
-      how.textContent = "Slider space stays with the board. Import a smaller file and the extra space is kept for later; " +
+      how.textContent = "Fader space stays with the board. Import a smaller file and the extra space is kept for later; " +
         "clearing data or a factory reset never takes space away.";
       slotsEl.appendChild(how);
 
@@ -10836,17 +12216,17 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         if (extra > 0 && target.slotId && slotById(target.slotId) && cap + extra <= STORE.maxPerBoard) {
           const item = extraSlidersItem(target, extra);
           fitEl.appendChild(storeCard(
-            `+${item.order.add} sliders`,
-            `What the checked columns need: "${target.name}" goes from ${cap} to ${cap + item.order.add} sliders.` +
+            `+${item.order.add} faders`,
+            `What the checked columns need: "${target.name}" goes from ${cap} to ${cap + item.order.add} faders.` +
               (item.order.add > extra ? ` (${extra} needed; the ${money(STORE.minCharge)} minimum covers ${item.order.add}.)` : ""),
             item.price,
             () => checkout(item),
             true
           ));
         }
-        const nb = boardItem(fit.needed, `New ${fit.needed}-slider board for this data`, (slot) => startBoardForImport(slot));
+        const nb = boardItem(fit.needed, `New ${fit.needed}-fader board for this data`, (slot) => startBoardForImport(slot));
         fitEl.appendChild(storeCard(
-          `New ${nb.order.sliders}-slider board`,
+          `New ${nb.order.sliders}-fader board`,
           `A separate board sized for all ${fit.needed} columns.`,
           nb.price,
           () => checkout(nb),
@@ -10860,8 +12240,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       STORE.boards.forEach(size => {
         const item = boardItem(size);
         boardsEl.appendChild(storeCard(
-          `${size} sliders`,
-          `A new board for another data set (${money(item.price / size)} per slider all-in).`,
+          `${size} faders`,
+          `A new board for another data set (${money(item.price / size)} per fader all-in).`,
           item.price,
           () => checkout(item)
         ));
@@ -10869,13 +12249,13 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const minB = minBoardSize();
       boardsEl.appendChild(storeCustomCard(
         "Custom size",
-        `${minB} to ${STORE.maxPerBoard} sliders: ${money(STORE.boardBase)} per board + sliders at ${bandsText()}.`,
+        `${minB} to ${STORE.maxPerBoard} faders: ${money(STORE.boardBase)} per board + faders at ${bandsText()}.`,
         minB, STORE.maxPerBoard, 100,
         (n) => quoteBoard(n).amount,
         (n) => checkout(boardItem(n))
       ));
 
-      // Slider packs: priced from the chosen board's current size, same formula
+      // Fader packs: priced from the chosen board's current size, same formula
       const sel = document.getElementById("storePackTarget");
       sel.innerHTML = "";
       const owned = boards.filter(b => b.slotId && !b.demo && slotById(b.slotId)).map(b => ({ slotId: b.slotId, name: b.name }));
@@ -10904,7 +12284,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           if (!slot || k > room || addPrice(size, k) < STORE.minCharge) return;
           const item = addItem(sel.value, size, k, nameOf(sel.value));
           packsEl.appendChild(storeCard(
-            `+${k} sliders`,
+            `+${k} faders`,
             `Grows "${nameOf(sel.value)}" from ${size} to ${size + k}.`,
             item.price,
             () => checkout(item)
@@ -10913,7 +12293,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const minK = slot ? Math.min(room, minAddFor(size)) : 1;
         packsEl.appendChild(storeCustomCard(
           "Custom amount",
-          `Exactly as many as you need (at least ${minK}), continuing from ${size} sliders (${bandsText()}; boards hold up to ${STORE.maxPerBoard}).`,
+          `Exactly as many as you need (at least ${minK}), continuing from ${size} faders (${bandsText()}; boards hold up to ${STORE.maxPerBoard}).`,
           minK, room, Math.max(minK, Math.min(50, room)),
           (n) => quoteAdd(size, n).amount,
           (n) => checkout(addItem(sel.value, size, n, nameOf(sel.value)))
@@ -10986,7 +12366,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         actions.appendChild(go);
       } else {
         note.textContent = "You'll pay on Stripe's secure page, which opens in a new tab. " +
-          "Come back here afterwards: the sliders are added as soon as Stripe confirms the payment.";
+          "Come back here afterwards: the faders are added as soon as Stripe confirms the payment.";
         const pay = document.createElement("button");
         pay.type = "button";
         pay.className = "btn-primary";
@@ -11525,7 +12905,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         }
         // Leads
         if (L.links.length) {
-          parts.push(`<div class="ucf-sub">Comes before (leads)</div>` + infoTip(HELP.leads));
+          const top = L.links[0];
+          const leadsAt = parts.length;
+          parts.push(infoTip(HELP.leads));
           const rows = L.links.slice(0, 40).map(l => {
             const pct = Math.round(Math.min(1, l.gain) * 100);
             return `<div class="rel-row"><span class="rel-text">${l.b > 0 ? "Higher" : "Lower"} <b>${escapeHtml(labelOf(l.from))}</b> tends to come before ` +
@@ -11534,33 +12916,40 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
               `<span class="rel-val" title="Share of its otherwise-unexplained movement this accounts for, on held-out data">${strengthWord(l.gain)}</span></div>`;
           });
           parts.push(moreList(rows, 5, ""));
+          const inner = parts.splice(leadsAt).join("");
+          parts.push(foldHtml("relLeads", "Comes before (leads)", inner, {
+            peek: `${L.links.length} · strongest: ${escapeHtml(labelOf(top.from))} → ${escapeHtml(labelOf(top.to))}` }));
         } else {
           parts.push(`<div class="rel-empty">No variable reliably leads another in this history yet.</div>`);
         }
         // Together
         if (L.assoc.length) {
-          parts.push(`<div class="ucf-sub">Moves together (same step)</div>` + infoTip(HELP.together));
-          parts.push(`<div class="rel-list">` + moreList(L.assoc.slice(0, 40).map(a =>
+          const a0 = L.assoc[0];
+          parts.push(foldHtml("relTogether", "Moves together (same step)", infoTip(HELP.together) +
+            `<div class="rel-list">` + moreList(L.assoc.slice(0, 40).map(a =>
             `<b>${escapeHtml(labelOf(a.a))}</b> ${a.r > 0 ? "↔" : "⇄"} <b>${escapeHtml(labelOf(a.b))}</b> ` +
-            `<span class="tp-dim">(${a.r > 0 ? "same direction" : "opposite"}, ${Math.abs(a.r) >= 0.7 ? "strong" : Math.abs(a.r) >= 0.5 ? "moderate" : "mild"})</span>`), 5) + `</div>`);
+            `<span class="tp-dim">(${a.r > 0 ? "same direction" : "opposite"}, ${Math.abs(a.r) >= 0.7 ? "strong" : Math.abs(a.r) >= 0.5 ? "moderate" : "mild"})</span>`), 5) + `</div>`,
+            { peek: `${L.assoc.length} pair${L.assoc.length === 1 ? "" : "s"} · ${escapeHtml(labelOf(a0.a))} ${a0.r > 0 ? "↔" : "⇄"} ${escapeHtml(labelOf(a0.b))}` }));
         }
         // Events
         if (L.events.length) {
-          parts.push(`<div class="ucf-sub">Events</div>` + infoTip(HELP.events));
-          parts.push(`<div class="rel-list">` + moreList(L.events.map(e =>
+          parts.push(foldHtml("relEvents", "Events", infoTip(HELP.events) +
+            `<div class="rel-list">` + moreList(L.events.map(e =>
             `On “${escapeHtml(e.label)}” <span class="tp-dim">(${e.count}×)</span>: ` +
-            e.effects.map(f => `${escapeHtml(labelOf(f.id))} runs ${f.es > 0 ? "high" : "low"}`).join(", ")), 4) + `</div>`);
+            e.effects.map(f => `${escapeHtml(labelOf(f.id))} runs ${f.es > 0 ? "high" : "low"}`).join(", ")), 4) + `</div>`,
+            { peek: `${L.events.length} with an effect` }));
         }
         // Rhythms
         const rh = Object.entries(L.rhythms || {});
         if (rh.length) {
-          parts.push(`<div class="ucf-sub">Rhythms</div>` + infoTip(HELP.rhythms));
-          parts.push(`<div class="rel-list">` + moreList(rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}`), 5) + `</div>`);
+          parts.push(foldHtml("relRhythms", "Rhythms", infoTip(HELP.rhythms) +
+            `<div class="rel-list">` + moreList(rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}`), 5) + `</div>`,
+            { peek: `${rh.length} variable${rh.length === 1 ? " repeats" : "s repeat"}` }));
         }
         // Mirror
         const mir = Object.entries(L.perVar || {}).filter(([, c]) => c.mirror).map(([id]) => id);
-        parts.push(`<div class="ucf-sub">Mirror</div>`);
-        parts.push(`<div class="rel-list">${mirrorHtml(L)}</div>`);
+        parts.push(foldHtml("relMirror", "Mirror", `<div class="rel-list">${mirrorHtml(L)}</div>`,
+          { peek: mir.length ? `on for ${mir.length} of ${Object.keys(L.perVar || {}).length}` : "off for every variable" }));
         // Independent
         const linked = new Set();
         L.links.forEach(l => { linked.add(l.from); linked.add(l.to); });
@@ -11568,8 +12957,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         L.events.forEach(e => e.effects.forEach(f => linked.add(f.id)));
         const alone = FIELD_IDS.filter(id => !linked.has(id) && !mir.includes(id));
         if (alone.length) {
-          parts.push(`<div class="ucf-sub">No notable connections</div>` + infoTip(HELP.alone) +
-            `<div class="rel-list">${moreList(alone.map(id => escapeHtml(labelOf(id))), 8, ", ")}</div>`);
+          parts.push(foldHtml("relAlone", "No notable connections", infoTip(HELP.alone) +
+            `<div class="rel-list">${moreList(alone.map(id => escapeHtml(labelOf(id))), 8, ", ")}</div>`,
+            { peek: `${alone.length} variable${alone.length === 1 ? "" : "s"}` }));
         }
         parts.push(`<div class="tp-note">Associations in this data, each checked on a practice test of entries the app hid from itself while learning. They can point toward causes but can't prove them.</div>`);
       }
@@ -11630,7 +13020,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         if (!Number.isFinite(n)) { bad = bad || `"${labelOf(id)}": that target isn't a number.`; return; }
         const d = DIM_MAP[id];
         if (n < d.min || n > d.max) {
-          bad = bad || `"${labelOf(id)}": ${fmtVal(id, n)} is outside this slider's range ` +
+          bad = bad || `"${labelOf(id)}": ${fmtVal(id, n)} is outside this fader's range ` +
             `(${fmtVal(id, d.min)} to ${fmtVal(id, d.max)}). Widen the range in Edit board, or pick a value inside it.`;
           return;
         }
@@ -11663,7 +13053,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
 
     // =========================================================================
     //  EXPORT CSV
-    //  Timestamp + one column per slider, in each slider's own units.
+    //  Timestamp + one column per slider, in each fader's own units.
     //  The file imports straight back in.
     // =========================================================================
     function csvCell(v) {
@@ -11672,7 +13062,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     }
 
     // A ready-to-fill CSV showing the required layout: Timestamp first, then one
-    // column per slider (this board's names), with two example rows
+    // column per fader (this board's names), with two example rows
     function saveCsvFile(lines, filename) {
       const blob = new Blob(["\uFEFF" + lines.map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -11703,7 +13093,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       saveCsvFile(lines, "StateBoard_example.csv");
     }
 
-    // A blank sheet with this board's slider names, ready to fill in
+    // A blank sheet with this board's fader names, ready to fill in
     function downloadBoardTemplate() {
       const labels = dimensions.map(d => d.label);
       const lines = [["Date", ...labels, "Notes"]];
@@ -11714,6 +13104,178 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       }
       const slug = activeBoard.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "StateBoard";
       saveCsvFile(lines, `${slug}_template.csv`);
+    }
+
+    // =========================================================================
+    //  THE READING AS ONE PAGE
+    //  Everything the board says right now (folded parts included) on one plain,
+    //  light page: for printing, saving as PDF, or downloading to share.
+    // =========================================================================
+    function buildReadingPage() {
+      const u = runUCF();
+      const L = u && u.learned;
+      const esc = escapeHtml;
+      const now = new Date();
+      const stamp = now.toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" });
+      const version = (document.getElementById("buildStamp") || {}).textContent || "";
+      const txt = (id) => { const el = document.getElementById(id); return el ? el.textContent.trim() : ""; };
+      const sec = (title, body) => body ? `<section><h2>${esc(title)}</h2>${body}</section>` : "";
+      // Plain text of a readout: explainers and "more" labels dropped, line breaks kept
+      const clean = (el) => {
+        const c = el.cloneNode(true);
+        c.querySelectorAll("details.info, .clamp-toggle, summary").forEach(x => x.remove());
+        c.querySelectorAll("br").forEach(x => x.replaceWith("\n"));
+        c.querySelectorAll("details, div, li").forEach(x => x.prepend("\n"));
+        return c.textContent.replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
+      };
+      const rowsOf = (sel) => [...document.querySelectorAll(sel)].map(r => {
+        const lab = r.querySelector(".an-label"), val = lab && lab.nextElementSibling;
+        if (!lab || !val) return "";
+        const text = val.id === "anMirror" && L && L.test
+          ? mirrorTestText(L).split("\n").slice(1).join("\n") : clean(val);
+        return text ? `<tr><th>${esc(lab.textContent.trim())}</th><td class="pre">${esc(text)}</td></tr>` : "";
+      }).join("");
+      const pills = (rowEl) => rowEl ? [...rowEl.querySelectorAll(".pill")].map(p => {
+        const l = p.querySelector(".label"), v = p.querySelector(".value");
+        return l && v ? `<span class="pill"><b>${l.innerHTML}</b> ${esc(v.textContent.trim())}</span>` : "";
+      }).join("") : "";
+      const rowFor = (id) => { const el = document.getElementById(id); return el ? el.closest(".metrics-row") : null; };
+
+      // Graph snapshot
+      let graph = "";
+      try { if (historyCanvas && historyCanvas.width > 1) graph = `<img class="graph" src="${historyCanvas.toDataURL("image/png")}" alt="History graph">`; } catch { graph = ""; }
+
+      // Reading
+      const reading = `<p class="sig">${esc(txt("anSig"))}</p><p>${esc(txt("anPlain"))}</p>` +
+        (lowSkillOn ? `<p class="warn">Low skill: on the practice test this board's forecast doesn't beat "same as last time" yet, so treat these readings as rough.</p>` : "") +
+        `<table class="rows">${rowsOf("#ai-analysis .an-row")}</table>` + (txt("anTry") ? "" : "");
+
+      // Learned engine
+      const learned = !L ? "" :
+        `<div class="pills">${pills(rowFor("lrnLam"))}</div><p>${esc(learnedSummary(u))}</p>` +
+        (txt("forecastLine") ? `<p><b>Next entry forecast:</b> ${esc(txt("forecastLine"))}</p>` : "");
+      const loop = `<p>${esc(txt("ucfStatus"))}</p><p class="mono">${esc(txt("unityLabel"))}</p><div class="pills">${pills(rowFor("ucfS"))}</div>`;
+
+      // Relationships
+      let rel = "";
+      if (L && L.fitted) {
+        const lead = (L.links || []).slice(0, 25).map(l => `<li>${l.b > 0 ? "Higher" : "Lower"} <b>${esc(labelOf(l.from))}</b> tends to come before <b>${esc(labelOf(l.to))}</b> rising, ${l.steps} ${stepWord(l.steps)} later <i>(${strengthWord(l.gain)})</i></li>`).join("");
+        const tog = (L.assoc || []).slice(0, 25).map(a => `<li><b>${esc(labelOf(a.a))}</b> ${a.r > 0 ? "↔" : "⇄"} <b>${esc(labelOf(a.b))}</b> <i>(${a.r > 0 ? "same direction" : "opposite"}, ${Math.abs(a.r) >= 0.7 ? "strong" : Math.abs(a.r) >= 0.5 ? "moderate" : "mild"})</i></li>`).join("");
+        const rh = Object.entries(L.rhythms || {}).slice(0, 25).map(([id, r]) => `<li>${esc(labelOf(id))} repeats every ${esc(spanText(r.units))}</li>`).join("");
+        const ev = (L.events || []).slice(0, 15).map(e => `<li>On “${esc(e.label)}” (${e.count}×): ${e.effects.map(f => `${esc(labelOf(f.id))} runs ${f.es > 0 ? "high" : "low"}`).join(", ")}</li>`).join("");
+        const more = (arr, n) => arr && arr.length > n ? `<p class="dim">…and ${arr.length - n} more in the app.</p>` : "";
+        rel = (L.test && L.test.linkGain != null ? `<p>Using these relationships made forecasts ${L.test.linkGain >= 0 ? (L.test.linkGain * 100).toFixed(1) + "% more" : (-L.test.linkGain * 100).toFixed(1) + "% less"} accurate on the practice test.</p>` : "") +
+          (lead ? `<h3>Comes before (leads)</h3><ul>${lead}</ul>${more(L.links, 25)}` : "") +
+          (tog ? `<h3>Moves together</h3><ul>${tog}</ul>${more(L.assoc, 25)}` : "") +
+          (ev ? `<h3>Events</h3><ul>${ev}</ul>` : "") +
+          (rh ? `<h3>Rhythms</h3><ul>${rh}</ul>` : "") +
+          `<h3>Mirror</h3><p class="pre">${esc(mirrorTestText(L))}</p>` +
+          `<p class="dim">Associations in this data, each checked on a practice test of entries the app hid from itself while learning. They can point toward causes but can't prove them.</p>`;
+      }
+
+      // Every variable: now, its pattern, the forecast, how predictable, its range
+      const vrows = DIM_IDS.map(id => {
+        const d = DIM_MAP[id];
+        const nowV = rawState ? rawState[id] : null;
+        const pat = u && u.memory && u.memory[id] != null ? fmtVal(id, fromUnit5(id, u.memory[id])) : "—";
+        const fc = u && u.ready && u.forecast && u.forecast[id] != null && FIELD_IDS.includes(id) ? fmtVal(id, fromUnit5(id, u.forecast[id])) : "—";
+        const k = u && u.kappa && u.kappa[id] != null && FIELD_IDS.includes(id) ? u.kappa[id].toFixed(2) : "—";
+        return `<tr><td>${esc(d.label)}</td><td>${fmtVal(id, nowV)}</td><td>${pat}</td><td>${fc}</td><td>${k}</td><td class="dim">${fmtVal(id, d.min)}–${fmtVal(id, d.max)}</td></tr>`;
+      }).join("");
+      const vars = `<table class="vars"><thead><tr><th>Variable</th><th>Now</th><th>Pattern</th><th>Next (forecast)</th><th>κ</th><th>Range</th></tr></thead><tbody>${vrows}</tbody></table>`;
+
+      const params = `<p class="mono">${esc(txt("parameters"))}</p><div class="pills">${pills(rowFor("coherenceVal"))}</div>`;
+      const eq = document.querySelector(".eq-full");
+      const equation = eq ? `<pre>${eq.innerHTML}</pre>` : "";
+      const scope = fieldScope === "graph" && FIELD_IDS.length < DIM_IDS.length
+        ? `<p class="dim">Analysis covers ${FIELD_IDS.length} of ${DIM_IDS.length} variables (the ones checked on the graph).</p>` : "";
+
+      const title = `StateBoard reading: ${activeBoard.name}`;
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 13px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; color: #15192b; margin: 28px auto; max-width: 860px; padding: 0 18px; }
+  header { border-bottom: 2px solid #15192b; padding-bottom: 8px; margin-bottom: 14px; }
+  h1 { font-size: 20px; letter-spacing: .06em; margin: 0; }
+  h1 small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: #556; font-style: italic; }
+  .meta { color: #556; font-size: 12px; }
+  h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #3448a8; margin: 18px 0 6px; border-bottom: 1px solid #ccd3ee; padding-bottom: 3px; }
+  h3 { font-size: 12px; margin: 10px 0 4px; color: #333; }
+  .sig { font-size: 16px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin: 0 0 4px; }
+  .warn { color: #8a5a00; background: #fff4dc; padding: 4px 8px; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; }
+  .rows th { text-align: left; vertical-align: top; width: 170px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #3448a8; padding: 4px 8px 4px 0; }
+  .rows td { padding: 4px 0; }
+  .vars { font-size: 11.5px; }
+  .vars th { text-align: left; border-bottom: 1px solid #99a; padding: 3px 6px; }
+  .vars td { border-bottom: 1px solid #e4e7f2; padding: 2px 6px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .pill { border: 1px solid #ccd3ee; border-radius: 999px; padding: 2px 9px; font-size: 12px; }
+  .mono, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; white-space: pre-wrap; }
+  pre { background: #f5f6fb; padding: 8px; border-radius: 6px; }
+  .pre { white-space: pre-line; }
+  .dim { color: #667; font-size: 11.5px; }
+  ul { margin: 4px 0; padding-left: 18px; }
+  .graph { width: 100%; background: #0b0f1f; border-radius: 6px; }
+  footer { margin-top: 22px; color: #778; font-size: 11px; border-top: 1px solid #ccd3ee; padding-top: 6px; }
+  section { break-inside: auto; }
+  h2, h3 { break-after: avoid; }
+  tr { break-inside: avoid; }
+  @media print { body { margin: 0 auto; } a { color: inherit; } }
+</style></head><body>
+<header><h1>STATEBOARD ${isClassic() ? "<small>ride your life</small>" : ""}</h1>
+<div class="meta">${esc(activeBoard.name)} · ${stateHistory.length.toLocaleString()} ${isClassic() ? "check-ins" : "entries"} · ${DIM_IDS.length} variables · ${esc(stamp)}</div></header>
+${scope}
+${sec("Reading", reading)}
+${graph ? sec("History", graph) : ""}
+${sec("What the engine learned (practice test)", learned)}
+${sec("Adaptive loop", loop)}
+${sec("Learned relationships", rel)}
+${sec("Every variable", vars)}
+${sec("Current parameters", params)}
+${sec("The equation", equation)}
+<footer>Made with StateBoard (${esc(version)}). Forecasts and relationships are patterns found in this data and checked on entries the app hid from itself; they can't prove causes.</footer>
+</body></html>`;
+    }
+
+    function readingFileName() {
+      const d = new Date();
+      const p2 = (n) => String(n).padStart(2, "0");
+      const slug = activeBoard.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, " ") || "StateBoard";
+      return `StateBoard reading - ${slug} - ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}${p2(d.getMinutes())}.html`;
+    }
+
+    function downloadReading() {
+      const blob = new Blob([buildReadingPage()], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = readingFileName();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    function printReading() {
+      const old = document.getElementById("readingFrame");
+      if (old) old.remove();
+      const frame = document.createElement("iframe");
+      frame.id = "readingFrame";
+      frame.setAttribute("aria-hidden", "true");
+      frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+      document.body.appendChild(frame);
+      frame.onload = () => {
+        try {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        } catch {
+          // Printing is blocked here (some embedded previews): download it instead
+          downloadReading();
+          sbNotice("Saved instead", "Printing isn't allowed in this window, so the reading was downloaded. Open it and print from there.");
+        }
+      };
+      frame.srcdoc = buildReadingPage();
     }
 
     function exportCSV() {
@@ -11755,7 +13317,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     // sections (the field heading, live parameters and full equation) go last.
     const LAYOUT_DEFAULTS = {
       classic: ["history", "analysis", "target", "relations", "vector", "loop", "params", "equation"],
-      custom: ["history", "analysis", "target", "relations", "vector", "loop", "params", "equation"]
+      custom: ["loop", "history", "analysis", "target", "relations", "vector", "params", "equation"]
     };
     const BLOCK_NAMES = {
       vector: "State vector", equation: "Equation", params: "Current parameters",
@@ -11772,6 +13334,12 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       let saved = null;
       try { saved = JSON.parse(safeGet(layoutKey()) || "null"); } catch { saved = null; }
       if (!Array.isArray(saved)) return def.slice();
+      // One-time move: the adaptive loop now opens at the top of custom boards
+      if (!isClassic() && !safeGet("sbLoopTop_" + activeBoard.id)) {
+        safeSet("sbLoopTop_" + activeBoard.id, "1");
+        saved = ["loop", ...saved.filter(id => id !== "loop")];
+        safeSet(layoutKey(), JSON.stringify(saved));
+      }
       // Keep only known blocks, then add any missing ones in default position
       const order = saved.filter(id => layoutBlocks[id] && def.includes(id));
       def.forEach(id => { if (!order.includes(id)) order.splice(Math.min(def.indexOf(id), order.length), 0, id); });
@@ -11832,6 +13400,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     function initLayout() {
       const panel = document.querySelector(".panel");
       if (!panel) return;
+      applyStaticFolds();
       const find = (sel) => {
         const el = panel.querySelector(sel);
         return el ? el.closest(".panel > .panel-section") : null;
