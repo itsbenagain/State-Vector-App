@@ -5639,7 +5639,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 10:04 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 10:33 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -8570,12 +8570,44 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     const MODE_NAMES = ["plain", "trend", "ratio"];
     const clampLog = (v) => Math.max(-3, Math.min(3, v));
 
+    // ---- The rhythm's reference point ------------------------------------------
+    // Plain: the value exactly one cycle ago. Averaged (chosen per variable, only if it
+    // wins on held-back data): the mean of up to 3 past cycles, each read over a small
+    // window (±5% of the cycle), so one odd year doesn't dominate and a cycle that runs
+    // a little long or short still lines up.
+    function cumOf(A, n) {
+      if (!A.cum) A.cum = [];
+      if (!A.cum[n]) {
+        const c = new Float64Array(A.T + 1);
+        for (let i = 0; i < A.T; i++) c[i + 1] = c[i] + A.X[n][i];
+        A.cum[n] = c;
+      }
+      return A.cum[n];
+    }
+    // Value of variable n "at index j, one or more cycles back", using data up to `upto` only
+    function cycleRef(A, n, j, P, upto) {
+      if (!(A.savg && A.savg[n]) || P < 4) return A.X[n][j];
+      const c = cumOf(A, n);
+      const w = Math.floor(P / 20);
+      let sum = 0, cnt = 0;
+      for (let k = 0; k < 3; k++) {
+        const ctr = j - k * P;
+        const lo = ctr - w, hi = Math.min(ctr + w, upto);
+        if (lo < 0 || hi < lo) break;
+        sum += (c[hi + 1] - c[lo]) / (hi - lo + 1);
+        cnt++;
+      }
+      return cnt ? sum / cnt : A.X[n][j];
+    }
+
     function ownFeat(A, M, n, i, P) {
       const x = A.X[n][i], m = M[n][i];
       const mode = A.mode ? A.mode[n] : 0;
       const s = A.shift ? A.shift[n] : 1;
-      let seas = P && i + 1 - P >= 0 ? A.X[n][i + 1 - P] - m : 0;
-      if (mode === 2 && P && i + 1 - P >= 0) seas = (x + s) * clampLog(Math.log((A.X[n][i + 1 - P] + s) / (m + s)));
+      const ref1 = P && i + 1 - P >= 0 ? cycleRef(A, n, i + 1 - P, P, i) : 0;
+      const ref0 = P && i - P >= 0 ? cycleRef(A, n, i - P, P, i) : 0;
+      let seas = P && i + 1 - P >= 0 ? ref1 - m : 0;
+      if (mode === 2 && P && i + 1 - P >= 0) seas = (x + s) * clampLog(Math.log((ref1 + s) / (m + s)));
       return [
         m - x,
         i > 0 ? x - M[n][i - 1] : 0,
@@ -8588,8 +8620,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         // Rhythm step: how the value moved at this same point one cycle ago
         P && i - P >= 0
           ? (mode === 2
-            ? (x + s) * clampLog(Math.log((A.X[n][i + 1 - P] + s) / (A.X[n][i - P] + s)))
-            : A.X[n][i + 1 - P] - A.X[n][i - P])
+            ? (x + s) * clampLog(Math.log((ref1 + s) / (ref0 + s)))
+            : ref1 - ref0)
           : 0,
         // Short lags: the most recent moments of memory, each with its own weight
         i >= 1 ? (mode === 2 ? (x + s) * clampLog(Math.log((A.X[n][i - 1] + s) / (x + s))) : A.X[n][i - 1] - x) : 0,
@@ -8671,6 +8703,80 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       return c.lam * f[0] + c.v * f[1] + c.mu * f[2] + c.seas * f[3] + (c.c0 || 0) +
         (c.tr || 0) * f[5] + (c.rp || 0) * f[6] + (c.rt || 0) * f[7] + (c.rs || 0) * f[8] +
         (c.l1 || 0) * f[9] + (c.l2 || 0) * f[10];
+    }
+
+    // ---- Slow rhythms, found in the levels -------------------------------------
+    // detectPeriodVar works on step-to-step changes, which keeps trends from looking
+    // like rhythms but washes out slow carriers (a yearly temperature swing is a tiny
+    // change per day). This looks at the levels instead, with the straight-line trend
+    // removed, over up to 4096 recent steps and any cycle length up to a third of that.
+    // A peak must stand clearly above the dip before it (a real cycle comes back).
+    function fftInPlace(re, im, inv) {
+      const n = re.length;
+      for (let i = 1, j = 0; i < n; i++) {
+        let bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+      }
+      for (let len = 2; len <= n; len <<= 1) {
+        const ang = (inv ? 2 : -2) * Math.PI / len;
+        const wr = Math.cos(ang), wi = Math.sin(ang);
+        for (let i = 0; i < n; i += len) {
+          let cr = 1, ci = 0;
+          for (let k = 0; k < len / 2; k++) {
+            const a = i + k, b = a + len / 2;
+            const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+            re[b] = re[a] - xr; im[b] = im[a] - xi;
+            re[a] += xr; im[a] += xi;
+            const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+          }
+        }
+      }
+    }
+    function detectPeriodLevel(A, n) {
+      const len = Math.min(A.T, 4096);
+      if (len < 24) return 0;
+      const start = A.T - len;
+      // remove the straight-line trend
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (let i = 0; i < len; i++) { const y = A.X[n][start + i]; sx += i; sy += y; sxx += i * i; sxy += i * y; }
+      const slope = (len * sxy - sx * sy) / Math.max(1e-12, len * sxx - sx * sx);
+      const icpt = (sy - slope * sx) / len;
+      let size = 1;
+      while (size < 2 * len) size <<= 1;
+      const re = new Float64Array(size), im = new Float64Array(size);
+      for (let i = 0; i < len; i++) re[i] = A.X[n][start + i] - (icpt + slope * i);
+      fftInPlace(re, im, false);
+      for (let i = 0; i < size; i++) { re[i] = re[i] * re[i] + im[i] * im[i]; im[i] = 0; }
+      fftInPlace(re, im, true);
+      const r0 = re[0];
+      if (!(r0 > 0)) return 0;
+      const maxLag = Math.min(Math.floor(len / 2.5), 1600);
+      const acf = new Float64Array(maxLag + 2);
+      for (let lag = 0; lag <= maxLag + 1 && lag < len; lag++) acf[lag] = re[lag] / r0 * len / (len - lag);
+      // The winner is the peak that rises most above the dip before it (the clearest
+      // return), not simply the highest point: slow series stay high at short lags
+      const peaks = [];
+      let bestLag = 0, bestProm = 0, trough = 1;
+      for (let lag = 2; lag <= maxLag; lag++) {
+        trough = Math.min(trough, acf[lag]);
+        const peak = acf[lag] >= acf[lag - 1] && acf[lag] >= acf[lag + 1];
+        const prom = acf[lag] - trough;
+        if (peak && lag >= 4 && acf[lag] >= 0.25 && prom >= 0.3) {
+          peaks.push({ lag, prom });
+          if (prom > bestProm) { bestLag = lag; bestProm = prom; }
+        }
+      }
+      if (!bestLag) return 0;
+      // prefer the shortest clear repeat (a cycle also echoes at 2×, 3×): a shorter
+      // peak counts only if it's a clear return in its own right, near a whole fraction
+      for (const pk of peaks) {
+        if (pk.lag >= bestLag) break;
+        const k = Math.round(bestLag / pk.lag);
+        if (k >= 2 && Math.abs(bestLag - k * pk.lag) <= Math.max(1, 0.05 * bestLag) && pk.prom >= 0.75 * bestProm) return pk.lag;
+      }
+      return bestLag;
     }
 
     // Rhythm for a single variable (period in steps), or 0
@@ -8886,9 +8992,12 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const ownSel = [];
       A.mode = new Int8Array(N);
       A.rstep = new Int8Array(N);
+      A.savg = new Int8Array(N);
       A.lags = new Int8Array(N);
       A.hold = new Int8Array(N);
       const holds = [];
+      const savgs = [];
+      const slowP = new Array(N).fill(0);
       // The mirror adapts per variable, and has to earn its place:
       //  • two separate checks must both show it helping: fit on the first half of the
       //    training span and test on the second half, then fit on all of it and test on
@@ -8913,22 +9022,48 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           w = Math.max(0, Math.min(1, (worst - 0.005) / 0.025));
         }
         let pick = fitOwnW(A, M, n, off, c1, 0, w, priorSel);
-        // Rhythm: kept if it clearly helps on the choosing window
-        const P = detectPeriodVar(A, n);
+        // Rhythm: kept if it clearly helps on the choosing window. Candidates: the
+        // fast rhythm (from step-to-step changes) and the slow one (from the levels),
+        // each read from one cycle ago or averaged over past cycles.
         A.rstep[n] = 0;
-        if (P && P < (c1 - off) / 2) {
-          const base = sseVar(A, M, n, c1, c2, pick).s;
-          const withP = fitOwnW(A, M, n, off, c1, P, w, priorSel);
-          const eP = sseVar(A, M, n, c1, c2, withP).s;
-          A.rstep[n] = 1;
-          const withPS = fitOwnW(A, M, n, off, c1, P, w, priorSel);
-          const ePS = sseVar(A, M, n, c1, c2, withPS).s;
-          A.rstep[n] = 0;
-          if (base > 0) {
-            const gP = 1 - eP / base, gPS = 1 - ePS / base;
-            if (gPS > 0.03 && gPS > gP + 0.01) { pick = withPS; A.rstep[n] = 1; }
-            else if (gP > 0.03) pick = withP;
+        A.savg[n] = 0;
+        {
+          const Pd = detectPeriodVar(A, n);
+          // (the new options only on 200+ entries: on short records they mostly fit noise)
+          const Pl = T >= 200 ? detectPeriodLevel(A, n) : 0;
+          slowP[n] = Pl;
+          const cands = [...new Set([Pd, Pl])]
+            .filter(P => P && P < (c1 - off) / 2);
+          const base = cands.length ? sseVar(A, M, n, c1, c2, pick).s : 0;
+          // The new options (a slow rhythm, or averaging past cycles) must also win a
+          // second, earlier check (fit on the first half, test on the second), the same
+          // consistency rule the mirror uses, so a lucky fit on one window can't sneak in
+          let base1 = null;
+          const earlyGain = (P) => {
+            if (P >= (mid - off) * 0.7) return 0;
+            if (base1 === null) base1 = sseVar(A, M, n, mid, c1, fitOwnW(A, M, n, off, mid, 0, w, priorSel)).s;
+            const f1 = fitOwnW(A, M, n, off, mid, P, w, priorSel);
+            return base1 > 0 ? 1 - sseVar(A, M, n, mid, c1, f1).s / base1 : 0;
+          };
+          let bestG = 0.03, bestFit = null, bestRs = 0, bestAvg = 0;
+          for (const P of cands) {
+            for (const avg of (P >= 8 && T >= 200 ? [0, 1] : [0])) {
+              A.savg[n] = avg;
+              for (const rs of [0, 1]) {
+                A.rstep[n] = rs;
+                const f = fitOwnW(A, M, n, off, c1, P, w, priorSel);
+                const g = base > 0 ? 1 - sseVar(A, M, n, c1, c2, f).s / base : 0;
+                // more pieces must earn their place: +1 point each for the step and the averaging
+                const need = bestG + (rs ? 0.01 : 0) + (avg ? 0.005 : 0);
+                if (g > need && ((P === Pd && !avg) || earlyGain(P) > 0.03)) {
+                  bestG = g; bestFit = f; bestRs = rs; bestAvg = avg;
+                }
+              }
+            }
           }
+          A.rstep[n] = bestFit ? bestRs : 0;
+          A.savg[n] = bestFit ? bestAvg : 0;
+          if (bestFit) pick = bestFit;
         }
         // Reading mode: trend or ratio, kept only if it helps by 2%+ in both checks
         if (enough) {
@@ -8977,7 +9112,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           const h2 = sseVar(A, M, n, c1, c2, pick).s;
           if (h1 > naive(mid, c1) && h2 > naive(c1, c2)) {
             A.hold[n] = 1;
-            A.mode[n] = 0; A.rstep[n] = 0; A.lags[n] = 0;
+            A.mode[n] = 0; A.rstep[n] = 0; A.lags[n] = 0; A.savg[n] = 0;
             w = 0;
             pick = { ...HOLD_COEFS };
           }
@@ -8985,6 +9120,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         holds.push(A.hold[n]);
         modes.push(A.mode[n]);
         rsteps.push(A.rstep[n]);
+        savgs.push(A.savg[n]);
         lagsArr.push(A.lags[n]);
         mirrorW.push(w);
         mirrors.push(w > 0);
@@ -9013,7 +9149,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       // 2. Relationships, chosen on the window after the fit
       const linkSel = T >= LINKS.MIN_STEPS ? searchLinks(A, M, ownSel, off, c1, c2) : ownSel.map(() => []);
 
-      return { prior, periods, mirrors, mirrorW, modes, rsteps, lags: lagsArr, holds, linkSel, c1, c2, off, fitted: true };
+      return { prior, periods, mirrors, mirrorW, modes, rsteps, savgs, slowP, lags: lagsArr, holds, linkSel, c1, c2, off, fitted: true };
     }
 
     // ---- Saved learning --------------------------------------------------------
@@ -9022,7 +9158,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     // version, the faders and their ranges, which variables are in the field, and every
     // entry. Reopening the board with the same fingerprint loads it instantly; any change
     // to the data or setup makes the fingerprint differ, so it's learned fresh.
-    const ENGINE_VERSION = "ucf-2026-12-07h";
+    const ENGINE_VERSION = "ucf-2026-12-07s";
     const LEARN_SAVE_MS = 1500;      // only save results that took at least this long
     function learnedKey(b) { return "sbBoard_" + b.id + "_learned"; }
     function learnFingerprint() {
@@ -9093,6 +9229,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       while (fitMemo.size > 8) fitMemo.delete(fitMemo.keys().next().value);
       A.mode = model.modes ? Int8Array.from(model.modes) : new Int8Array(N);
       A.rstep = model.rsteps ? Int8Array.from(model.rsteps) : new Int8Array(N);
+      A.savg = model.savgs ? Int8Array.from(model.savgs) : new Int8Array(N);
       A.lags = model.lags ? Int8Array.from(model.lags) : new Int8Array(N);
       A.hold = model.holds ? Int8Array.from(model.holds) : new Int8Array(N);
       const fitted = model.fitted;
@@ -9294,7 +9431,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
       // ---- Summary of the last step
       const iL = n - 1;
-      const memory = {}, memoryPrev = {}, drift = {}, contrib = {}, perVar = {}, rhythms = {}, compLog = {};
+      const memory = {}, memoryPrev = {}, drift = {}, contrib = {}, perVar = {}, rhythms = {}, slowCycles = {}, compLog = {};
       const typicalGap = (() => {
         const g = Array.from(A.dt.slice(1)).sort((a, b) => a - b);
         return g[Math.floor(g.length / 2)] || 1;
@@ -9313,7 +9450,11 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           mode: fitted && model.modes ? MODE_NAMES[model.modes[k]] : "plain",
           tr: c.tr || 0, rp: c.rp || 0, rt: c.rt || 0, rs: c.rs || 0, lags: !!(c.l1 || c.l2),
           hold: !!(fitted && model.holds && model.holds[k]) };
-        if (c.P) rhythms[id] = { steps: c.P, units: c.P * typicalGap };
+        if (c.P) rhythms[id] = { steps: c.P, units: c.P * typicalGap, averaged: !!(fitted && model.savgs && model.savgs[k]) };
+        // A slow cycle seen in the levels that didn't make the next forecast better
+        // (common: tomorrow is mostly like today, even in summer). Shown, not used.
+        const sp = fitted && model.slowP ? model.slowP[k] : 0;
+        if (sp && !c.P) slowCycles[id] = { steps: sp, units: sp * typicalGap };
       });
 
       // Relationships for display: strength = share of the target's own unexplained
@@ -9381,6 +9522,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           period: cfg.period,
           rhythmUnits: cfg.omega > 0 ? (2 * Math.PI) / cfg.omega : null,
           rhythms,
+          slowCycles,
           links: linkList,
           assoc,
           events,
@@ -9515,7 +9657,12 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const rhythm = rh.length
         ? `rhythms in ${rh.slice(0, 3).map(id => `${labelOf(id)} (every ${spanText(L.rhythms[id].units)})`).join(", ")}${rh.length > 3 ? ` +${rh.length - 3}` : ""}`
         : (L.rhythmUnits ? `shared rhythm every ${spanText(L.rhythmUnits)}` : "no repeating rhythm found");
-      return `K(Δt): memory half-life ${spanText(L.halfLife)}, ${rhythm}` + readingText(L) +
+      const scv = Object.values(L.slowCycles || {});
+      const slow = scv.length ? (() => {
+        const med = scv.map(r => r.units).sort((a, b) => a - b)[Math.floor(scv.length / 2)];
+        return ` · slow cycle seen in ${scv.length} (about every ${spanText(med)}, not needed for the next forecast)`;
+      })() : "";
+      return `K(Δt): memory half-life ${spanText(L.halfLife)}, ${rhythm}${slow}` + readingText(L) +
         (L.fitted ? "" : ` · starting values until ${UCF.MIN_LEARN} ${unitWord(2)} of history`);
     }
 
@@ -13706,10 +13853,15 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         }
         // Rhythms
         const rh = Object.entries(L.rhythms || {});
-        if (rh.length) {
+        const sc = Object.entries(L.slowCycles || {});
+        if (rh.length || sc.length) {
+          const used = rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}${r.averaged ? " (read over several past cycles)" : ""}`);
+          const seen = sc.map(([id, r]) => `${escapeHtml(labelOf(id))}: a slow cycle of about ${spanText(r.units)}`);
           parts.push(foldHtml("relRhythms", "Rhythms", infoTip(HELP.rhythms) +
-            `<div class="rel-list">` + moreList(rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}`), 5) + `</div>`,
-            { peek: `${rh.length} variable${rh.length === 1 ? " repeats" : "s repeat"}` }));
+            (used.length ? `<div class="rel-list">` + moreList(used, 5) + `</div>` : "") +
+            (seen.length ? `<div class="tp-note" style="margin-top:6px">Also seen, but not used in the forecast (it didn't make the next one better, usually because the swing is slow next to the step-to-step change):</div>` +
+              `<div class="rel-list">` + moreList(seen, 5) + `</div>` : ""),
+            { peek: [rh.length ? `${rh.length} variable${rh.length === 1 ? " repeats" : "s repeat"}` : "", sc.length ? `${sc.length} slow cycle${sc.length === 1 ? "" : "s"} seen` : ""].filter(Boolean).join(" · ") }));
         }
         // Mirror
         const mir = Object.entries(L.perVar || {}).filter(([, c]) => c.mirror).map(([id]) => id);
@@ -13952,6 +14104,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const lead = (L.links || []).slice(0, 25).map(l => `<li>${l.b > 0 ? "Higher" : "Lower"} <b>${esc(labelOf(l.from))}</b> tends to come before <b>${esc(labelOf(l.to))}</b> rising, ${l.steps} ${stepWord(l.steps)} later <i>(${strengthWord(l.gain)})</i></li>`).join("");
         const tog = (L.assoc || []).slice(0, 25).map(a => `<li><b>${esc(labelOf(a.a))}</b> ${a.r > 0 ? "↔" : "⇄"} <b>${esc(labelOf(a.b))}</b> <i>(${a.r > 0 ? "same direction" : "opposite"}, ${Math.abs(a.r) >= 0.7 ? "strong" : Math.abs(a.r) >= 0.5 ? "moderate" : "mild"})</i></li>`).join("");
         const rh = Object.entries(L.rhythms || {}).slice(0, 25).map(([id, r]) => `<li>${esc(labelOf(id))} repeats every ${esc(spanText(r.units))}</li>`).join("");
+        const sc = Object.entries(L.slowCycles || {}).slice(0, 25).map(([id, r]) => `<li>${esc(labelOf(id))}: about every ${esc(spanText(r.units))}</li>`).join("");
         const ev = (L.events || []).slice(0, 15).map(e => `<li>On “${esc(e.label)}” (${e.count}×): ${e.effects.map(f => `${esc(labelOf(f.id))} runs ${f.es > 0 ? "high" : "low"}`).join(", ")}</li>`).join("");
         const more = (arr, n) => arr && arr.length > n ? `<p class="dim">…and ${arr.length - n} more in the app.</p>` : "";
         rel = (L.test && L.test.linkGain != null ? `<p>Using these relationships made forecasts ${L.test.linkGain >= 0 ? (L.test.linkGain * 100).toFixed(1) + "% more" : (-L.test.linkGain * 100).toFixed(1) + "% less"} accurate on the practice test.</p>` : "") +
@@ -13959,6 +14112,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           (tog ? `<h3>Moves together</h3><ul>${tog}</ul>${more(L.assoc, 25)}` : "") +
           (ev ? `<h3>Events</h3><ul>${ev}</ul>` : "") +
           (rh ? `<h3>Rhythms</h3><ul>${rh}</ul>` : "") +
+          (sc ? `<h3>Slow cycles seen (not used in the forecast)</h3><ul>${sc}</ul>` : "") +
           `<h3>Mirror</h3><p class="pre">${esc(mirrorTestText(L))}</p>` +
           `<p class="dim">Associations in this data, each checked on a practice test of entries the app hid from itself while learning. They can point toward causes but can't prove them.</p>`;
       }
