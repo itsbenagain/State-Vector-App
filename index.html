@@ -543,6 +543,24 @@
     #aboutOverlay { z-index: 10000; background: rgba(3, 4, 10, 0.95); }
     .about-modal { max-width: 620px; }
     .about-body p { margin: 0 0 10px; line-height: 1.5; }
+    #howOverlay { z-index: 10000; background: rgba(3, 4, 10, 0.9); }
+    .how-modal { max-width: 680px; }
+    .how-sec { border-top: 1px solid rgba(143, 180, 255, 0.15); padding: 6px 0; }
+    .how-sec > summary {
+      cursor: pointer; list-style: none; font-size: 0.72rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #9fb0e0; padding: 4px 0;
+    }
+    .how-sec > summary::-webkit-details-marker { display: none; }
+    .how-sec > summary::before { content: "▸ "; color: #8fb4ff; }
+    .how-sec[open] > summary::before { content: "▾ "; }
+    .how-sec ul { margin: 4px 0 6px; padding-left: 18px; }
+    .how-sec li { margin: 0 0 6px; line-height: 1.45; font-size: 0.86rem; }
+    .how-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 4px 0 8px; }
+    .how-table td { padding: 4px 6px; border-bottom: 1px solid rgba(143, 180, 255, 0.1); }
+    .how-table td:first-child { width: 100%; }
+    .how-table td.neg { color: #ffb74d; }
+    .how-table td:last-child { text-align: right; white-space: nowrap; color: #7fffb0; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .how-dim { font-size: 0.78rem; color: #8f96b5; }
     .about-links { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
     .about-links a { color: #8fd8ff; text-decoration: none; border-bottom: 1px solid rgba(143, 216, 255, 0.3); align-self: flex-start; }
     .about-links a:hover { color: #e7f6ff; border-bottom-color: #e7f6ff; }
@@ -3262,6 +3280,120 @@
     </div>
   </div>
 
+  <!-- HOW IT WORKS: the method, tucked away for the curious -->
+  <div id="howOverlay" class="onboarding-overlay hidden" role="dialog" aria-labelledby="howTitle">
+    <div class="onboarding-modal about-modal how-modal">
+      <div class="onboarding-header">
+        <div>
+          <div class="onboarding-title" id="howTitle">How it works</div>
+          <div class="onboarding-subtitle">What StateBoard does with your data, how it checks itself, and what it can and can't tell you.</div>
+        </div>
+      </div>
+      <div class="onboarding-body about-body how-body">
+        <p><strong>The short version.</strong> StateBoard learns how your faders move: their usual level, how they drift,
+          the rhythms they repeat and which ones move together or lead others. Then it hides part of your history from
+          itself and checks whether what it learned actually holds up. Only what passes is used, and it tells you how well
+          it did.</p>
+
+        <details class="how-sec" open>
+          <summary>What it learns</summary>
+          <ul>
+            <li><b>Your pattern (λ, pull).</b> Each fader's usual level, from a memory that fades with time. Recent
+              entries count most; how fast older ones fade is learned from your data.</li>
+            <li><b>Momentum (v).</b> Whether things keep heading the way they've been going, or settle back.</li>
+            <li><b>Trend.</b> Whether the usual level itself is climbing or falling over time.</li>
+            <li><b>Rhythms.</b> Cycles of any length (daily, weekly, 45 days, yearly, 11 years), found in the data
+              rather than assumed. A fader can have two stacked (like daily on top of weekly). Past cycles can be averaged,
+              equally or leaning on the most recent, so one odd year doesn't dominate and a cycle that runs a little long
+              or short still lines up. Slow cycles that don't improve the next guess are still shown, as "seen, not used".</li>
+            <li><b>Relationships.</b> Which faders move together, and which tend to move first (like ad spend before
+              website visits, a day or two later).</li>
+            <li><b>Events.</b> If your file has a notes column ("gig night", "sick day"), what tends to happen on those days.</li>
+            <li><b>The mirror (μ).</b> Whether a fader balances against the rest of the board: when it swings far one way,
+              the system answers through its inverse. Only kept where it helps.</li>
+            <li><b>Plain or ratio reading.</b> Some things change by amounts (degrees), others by percentages (sales,
+              prescriptions). Each fader is read the way that fits it.</li>
+          </ul>
+        </details>
+
+        <details class="how-sec">
+          <summary>How it checks itself</summary>
+          <ul>
+            <li><b>The practice test.</b> The newest 30% of your entries are hidden while it learns. It then guesses each
+              hidden entry, one step ahead, and compares with what really happened.</li>
+            <li><b>Skill.</b> How much smaller its misses are than the simplest guess, "same as last time". 0% = no better;
+              20% = misses a fifth smaller; 60% = less than half the size. Below 0, a <i>low skill</i> tag appears and the
+              reading says to treat it as rough.</li>
+            <li><b>Every piece earns its place.</b> Rhythms, the mirror, relationships, trends: each one is only switched on
+              if it beats the simpler version on entries it hasn't seen, usually in two separate checks, so a lucky fit
+              can't sneak in.</li>
+            <li><b>It learns again as you go.</b> As your history grows, it re-learns, and the test moves with it.</li>
+          </ul>
+        </details>
+
+        <details class="how-sec">
+          <summary>How it reads your state</summary>
+          <ul>
+            <li><b>Classic</b> turns your twelve areas into a reading: one of 13 states, like <i>The Directed Beam</i> or
+              <i>Quiet Battery</i>, from how high and how evenly your areas sit (coherence) and how much is pulling the wrong
+              way (tension). Tap <i>All readings</i> in Field Analysis to see every one and when it shows up.</li>
+            <li><b>Your own boards</b> are read by which part of the equation is leading right now: spread, pull, momentum
+              or the mirror.</li>
+            <li><b>The Field section</b> shows the learned equation itself: each term, its strength, and what it learned
+              about memory and rhythms.</li>
+          </ul>
+        </details>
+
+        <details class="how-sec">
+          <summary>Tested on real data</summary>
+          <p>The same engine, run on public data sets it was never tuned for (skill on the practice test):</p>
+          <table class="how-table">
+            <tr><td>Australian retail, 133 series, monthly</td><td>+60%</td></tr>
+            <tr><td>Melbourne pedestrian counts, hourly</td><td>+47%</td></tr>
+            <tr><td>Australian prescriptions, 75 drug classes, monthly</td><td>+34%</td></tr>
+            <tr><td>Canadian lynx, 1821 to 1934</td><td>+32%</td></tr>
+            <tr><td>Bay Area traffic, 862 lanes, daily</td><td>+32%</td></tr>
+            <tr><td>Australian weather, 20 readings, daily</td><td>+20%</td></tr>
+            <tr><td>COVID cases, 40 countries</td><td class="neg">−5%</td></tr>
+          </table>
+          <p class="how-dim">COVID is the one it loses: sudden outbreaks come out of nowhere, so "same as yesterday" wins.
+            Different data has different ceilings: weather is hard to beat a day ahead because tomorrow is
+            mostly like today; retail repeats its seasons reliably.</p>
+        </details>
+
+        <details class="how-sec">
+          <summary>What it can and can't tell you</summary>
+          <ul>
+            <li>It finds <b>patterns and associations</b> in your data and checks that they hold up. It can point you toward
+              causes, but it can't prove them: two things moving together may share a third cause.</li>
+            <li>It's built for <b>exploring</b>: spotting rhythms, leads and shifts worth a closer look. It doesn't replace
+              a specialist tool or a properly designed study when one is called for.</li>
+            <li>The next-entry guesses are <b>a prompt to think</b>, "here's where things seem to be heading", not a promise.</li>
+          </ul>
+        </details>
+
+        <details class="how-sec">
+          <summary>Your data</summary>
+          <ul>
+            <li>Everything is worked out <b>in your browser, on your device</b>. Your entries aren't sent anywhere.</li>
+            <li>Export CSV any time to take your data with you. Purchases (when they open) only store what you bought,
+              tied to your email.</li>
+          </ul>
+        </details>
+
+        <div class="about-links">
+          <a href="https://www.benjaminmillermusic.com/ouroboreality#featuredpost" target="_blank" rel="noopener">The equation behind it: the featured post on Ouroboreality ↗</a>
+        </div>
+      </div>
+      <div class="onboarding-footer">
+        <div class="onboarding-footer-left import-note">StateBoard · Unified Consciousness Field engine</div>
+        <div class="onboarding-footer-right">
+          <button type="button" id="howClose" class="btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="onboardingOverlay" class="onboarding-overlay hidden">
     <div class="onboarding-modal">
       <div class="onboarding-header">
@@ -5636,10 +5768,11 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
       <div class="layout-reset-row">
         <button type="button" id="aboutBtn" class="lock-link">About</button>
+        <button type="button" id="howBtn" class="lock-link">How it works</button>
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 11:00 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 11:30 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6098,6 +6231,13 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       if (aboutGo) aboutGo.addEventListener("click", closeAbout);
       const aboutBtn = document.getElementById("aboutBtn");
       if (aboutBtn) aboutBtn.addEventListener("click", () => openAbout(false));
+      const howO = document.getElementById("howOverlay");
+      const howBtn = document.getElementById("howBtn");
+      if (howBtn && howO) {
+        howBtn.addEventListener("click", () => { howO.classList.remove("hidden"); const b = howO.querySelector(".onboarding-body"); if (b) b.scrollTop = 0; });
+        document.getElementById("howClose").addEventListener("click", () => howO.classList.add("hidden"));
+        howO.addEventListener("click", (e) => { if (e.target === howO) howO.classList.add("hidden"); });
+      }
       const aboutOv = document.getElementById("aboutOverlay");
       if (aboutOv) aboutOv.addEventListener("click", (e) => { if (e.target === aboutOv) closeAbout(); });
       applySkin(safeGet(SKIN_KEY));
