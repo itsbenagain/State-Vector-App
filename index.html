@@ -1056,6 +1056,38 @@
       accent-color: #45e0ff;
     }
 
+    .field-scope.flash { animation: scopeFlash 1.4s ease-out; border-radius: 8px; }
+    @keyframes scopeFlash { 0%, 30% { box-shadow: 0 0 0 2px rgba(69, 224, 255, 0.8); } 100% { box-shadow: 0 0 0 2px rgba(69, 224, 255, 0); } }
+
+    .field-scope .fs-applies {
+      flex-basis: 100%;
+      font-size: 0.68rem;
+      color: #8f96b5;
+    }
+
+    .scope-badge {
+      margin-left: 6px;
+      vertical-align: 1px;
+      font: inherit;
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: none;
+      color: #0b1a22;
+      background: #45e0ff;
+      border: none;
+      border-radius: 999px;
+      padding: 2px 9px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .scope-badge:hover { filter: brightness(1.15); }
+
+    .state-pill.out-of-scope {
+      opacity: 0.32;
+      filter: grayscale(1);
+    }
+    .state-pill.out-of-scope .value { text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, 0.35); }
+
     .field-scope .fs-hint {
       color: #8f96b5;
     }
@@ -2084,6 +2116,7 @@
     body.tools-hidden .tools-toggle { margin-left: 0; opacity: 1; order: 0; }
     body.tools-hidden .board-bar { display: none; }
     body.tools-hidden #timestamp { display: none; }
+    body.tools-hidden .layout-reset-row { display: none !important; }
     .streak-btn .sk-short { display: none; }
     body.tools-hidden .streak-btn .sk-long { display: none; }
     body.tools-hidden .streak-btn .sk-short { display: inline; }
@@ -5399,7 +5432,7 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
 
       <div class="panel-section" data-section="field">
         <div class="state-header">
-          <div class="panel-section-title">State Vector</div>
+          <div class="panel-section-title">State Vector <button type="button" class="scope-badge hidden-el" title="The analysis is using only the variables checked under the graph. Tap to change it."></button></div>
           <div class="state-label-line">
             x = x*(t) <span>(current configuration)</span>
           </div>
@@ -5457,7 +5490,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       </div>
 
       <div class="panel-section" data-section="field">
-        <div class="panel-section-title">Adaptive Loop (learns from your check-ins)</div>
+        <div class="panel-section-title">Adaptive Loop (learns from your check-ins) <button type="button" class="scope-badge hidden-el" title="The analysis is using only the variables checked under the graph. Tap to change it."></button></div>
         <div id="ucfStatus" class="ucf-status"></div>
         <div class="unity">
           <div class="unity-bar"><span id="unityPsi"></span></div>
@@ -5507,7 +5540,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       </div>
 
       <div class="panel-section" data-section="analysis">
-        <div class="panel-section-title">Field Analysis <button type="button" id="statesBtn" class="states-btn" title="See every reading this section can give, and what each one means">All readings</button></div>
+        <div class="panel-section-title">Field Analysis <button type="button" class="scope-badge hidden-el" title="The analysis is using only the variables checked under the graph. Tap to change it."></button> <button type="button" id="statesBtn" class="states-btn" title="See every reading this section can give, and what each one means">All readings</button></div>
         <div id="ai-analysis" class="ai-analysis"></div>
       </div>
 
@@ -5545,10 +5578,11 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
           <div class="fold-body"><div id="historyFilters" class="history-filters"></div></div>
         </details>
         <div id="fieldScopeBox" class="field-scope hidden-el">
-          <span class="fs-label">Field analysis uses</span>
+          <span class="fs-label">Analysis uses</span>
           <label><input type="radio" name="fieldScope" value="all" checked> all variables</label>
           <label><input type="radio" name="fieldScope" value="graph"> only the ones checked on the graph</label>
           <span id="fieldScopeHint" class="fs-hint"></span>
+          <span class="fs-applies">Applies to the whole Field section (state vector, parameters, adaptive loop) and to Field Analysis. The graph itself always shows what's checked.</span>
         </div>
       </div>
 
@@ -5557,7 +5591,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 06:09 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 06:55 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6484,6 +6518,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       dimensions.forEach((dim) => {
         const pill = document.createElement("div");
         pill.className = "state-pill";
+        pill.dataset.id = dim.id;
 
         const nameSpan = document.createElement("span");
         nameSpan.className = "label";
@@ -10092,6 +10127,18 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     function renderScopeNote(pending) {
       const shown = DIM_IDS.filter(id => activeDimensions.has(id)).length;
       setText("graphVarsPeek", shown === DIM_IDS.length ? `all ${DIM_IDS.length} shown` : `${shown} of ${DIM_IDS.length} shown`);
+      // Gray out state-vector items the analysis isn't using, and badge the sections
+      const scoped = !isClassic() && fieldScope === "graph" && FIELD_IDS.length < DIM_IDS.length;
+      const inScope = new Set(FIELD_IDS);
+      document.querySelectorAll("#stateGrid .state-pill").forEach(p => {
+        const out = scoped && !inScope.has(p.dataset.id);
+        p.classList.toggle("out-of-scope", out);
+        p.title = out ? "Not in the analysis right now (it isn't checked under the graph)" : "";
+      });
+      document.querySelectorAll(".scope-badge").forEach(b => {
+        b.classList.toggle("hidden-el", !scoped);
+        b.textContent = pending ? "updating…" : `using ${FIELD_IDS.length} of ${DIM_IDS.length} variables`;
+      });
       const box = document.getElementById("fieldScopeBox");
       const note = document.getElementById("fieldScopeNote");
       if (!box || !note) return;
@@ -11933,6 +11980,17 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     function initImport() {
       document.getElementById("importBtn").addEventListener("click", () => openImport());
       document.getElementById("sampleBtn").addEventListener("click", openSamples);
+      document.querySelectorAll(".scope-badge").forEach(b => b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const box = document.getElementById("fieldScopeBox");
+        if (!box) return;
+        if (document.body.dataset.tab && document.body.dataset.tab !== "history" && window.innerWidth <= 768) {
+          const tab = document.querySelector('[data-tab-btn="history"], .tabbar [data-tab="history"]');
+          if (tab) tab.click();
+        }
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+        box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+      }));
       document.getElementById("samplesClose").addEventListener("click", () => document.getElementById("samplesOverlay").classList.add("hidden"));
       document.getElementById("statesBtn").addEventListener("click", (e) => { e.stopPropagation(); openStates(); });
       document.getElementById("statesClose").addEventListener("click", () => document.getElementById("statesOverlay").classList.add("hidden"));
