@@ -409,6 +409,9 @@
       gap: 4px 8px;
       margin-top: 6px;
       font-size: 0.72rem;
+      /* big boards: scroll inside instead of pushing the page down */
+      max-height: 180px;
+      overflow-y: auto;
     }
 
     .filter-bulk {
@@ -1067,6 +1070,9 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4px 14px;
+      /* big boards: scroll inside instead of pushing the page down */
+      max-height: 260px;
+      overflow-y: auto;
     }
 
     .kappa-row {
@@ -2024,9 +2030,43 @@
       text-align: right;
     }
 
-    #mirrorTest,
-    #anMirror {
-      white-space: pre-line;
+    /* "View more" for long lists, and "What's this?" explainers */
+    details.more,
+    details.info {
+      margin: 2px 0 4px;
+    }
+
+    details.more > summary,
+    details.info > summary {
+      cursor: pointer;
+      list-style: none;
+      display: inline-block;
+      font-size: 0.72rem;
+      color: #8fb4ff;
+      padding: 2px 0;
+      user-select: none;
+    }
+
+    details.more > summary::-webkit-details-marker,
+    details.info > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.more > summary::before { content: "▸ "; }
+    details.more[open] > summary::before { content: "▾ "; }
+    details.info > summary::before { content: "ⓘ "; }
+
+    details.info > div {
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: #aab1cc;
+      background: rgba(143, 180, 255, 0.06);
+      border-left: 2px solid rgba(143, 180, 255, 0.35);
+      padding: 6px 8px;
+      margin: 3px 0 6px;
+      border-radius: 4px;
+      text-transform: none;
+      letter-spacing: normal;
     }
 
     .rel-list {
@@ -4646,9 +4686,9 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
           <div class="pill" title="Uncertainty cone multiplier applied to D"><span class="label">Cone</span><span class="value" id="ucfCone">—</span></div>
         </div>
         <div class="ucf-sub">Learned from your history, then put to a practice test</div>
-        <div class="test-explain">How it checks itself: while learning, the app hides your newest 30% of entries.
+        <details class="info"><summary>How does it check itself?</summary><div>While learning, the app hides your newest 30% of entries.
           Then it predicts them as if they were the future and compares with what really happened, like a practice exam
-          it hasn't seen the answers to. The scores below come from that test.</div>
+          it hasn't seen the answers to. The scores below come from that test.</div></details>
         <div class="metrics-row">
           <div class="pill" title="λ, combined: how much of the gap to its pattern a value closes each step, from every term that pulls back (pull, ratio pull, lags). Negative means it tends to move away."><span class="label greek">λ pull</span><span class="value" id="lrnLam">—</span></div>
           <div class="pill" title="v, combined: how much of the last step's move carries into the next one. Negative means moves tend to reverse."><span class="label greek">v momentum</span><span class="value" id="lrnV">—</span></div>
@@ -4661,6 +4701,8 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <div id="mirrorTest" class="ucf-forecast" style="margin-top:4px"></div>
         <div id="kernelLine" class="unity-label"></div>
         <div class="ucf-sub">Basis coupling <span class="greek">κ<sub>n</sub></span>: how predictable each area is for you</div>
+        <details class="info"><summary>What's this?</summary><div>Each bar is how well the app can predict that variable, from 0 to 1.
+          Higher means it follows its patterns closely; lower means it's driven more by things the app can't see.</div></details>
         <div id="kappaGrid" class="kappa-grid"></div>
         <div class="ucf-sub">Next check-in forecast</div>
         <div id="forecastLine" class="ucf-forecast"></div>
@@ -4713,7 +4755,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 00:17 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 00:41 ET</div>
       <div class="footer-note" id="footerNote">
         Move the sliders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -4895,8 +4937,24 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       lambdaValEl, muValEl, timestampEl, aiAnalysisEl, historyCanvas,
       historyCtx, windowSelectEl, historyFiltersEl, clearChaosBtn, restartClockBtn;
 
+    // Phones can't show hover tooltips, so every row of pills that has them gets a
+    // "What do these mean?" listing each one
+    function addPillHelp() {
+      document.querySelectorAll(".metrics-row").forEach(row => {
+        if (row.dataset.help) return;
+        const items = [...row.querySelectorAll(".pill[title]")].map(p => {
+          const label = p.querySelector(".label");
+          return `<b>${label ? label.innerHTML : ""}</b>: ${escapeHtml(p.getAttribute("title"))}`;
+        });
+        if (!items.length) return;
+        row.dataset.help = "1";
+        row.insertAdjacentHTML("afterend", infoTip(items.join("<br>"), "What do these mean?"));
+      });
+    }
+
     document.addEventListener("DOMContentLoaded", async () => {
       await bigLoad();
+      addPillHelp();
       boardEl = document.getElementById("board");
       stateGridEl = document.getElementById("stateGrid");
       paramsEl = document.getElementById("parameters");
@@ -6021,6 +6079,61 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       if (el && el.textContent !== text) el.textContent = text;
     }
 
+    // Like setText, for readouts built as HTML (only touched when it changes, so an
+    // opened "View more" stays open between updates)
+    function setHtml(id, html) {
+      const el = document.getElementById(id);
+      if (el && el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+    }
+
+    // Long lists: the first `show` items, the rest behind "View N more"
+    function moreList(items, show = 5, sep = "<br>") {
+      if (items.length <= show + 1) return items.join(sep);
+      return items.slice(0, show).join(sep) +
+        `<details class="more"><summary>View ${items.length - show} more</summary>${items.slice(show).join(sep)}</details>`;
+    }
+
+    // A small "What's this?" explainer
+    function infoTip(text, label = "What's this?") {
+      return `<details class="info"><summary>${label}</summary><div>${text}</div></details>`;
+    }
+
+    const HELP = {
+      leads: "One variable moving first and another following some steps later. Each one was checked on data the app hid from itself, so it isn't just a coincidence in the history. It can point toward a cause, but it can't prove one.",
+      together: "Pairs that rise and fall at the same step. <b>Same direction</b>: they go up and down together. <b>Opposite</b>: one rises as the other falls.",
+      events: "Notes in your data (like a holiday or a gig) and which variables tend to run high or low on those entries.",
+      rhythms: "A variable that repeats on a regular cycle, such as weekly or yearly. The forecast uses it to expect the next rise or dip.",
+      mirror: "The mirror balances each variable against everything that isn't it, measured here as the rest of the board. It switches on only where a variable is pulled against the rest and keeps helping on practice data. <b>Board completeness</b> is how much of the board's movement the board can predict from itself; the rest comes from things that aren't on the board. Expect the mirror in large, closed datasets where every part belongs to one whole. In mixed or open data it usually stays off.",
+      alone: "Variables with no relationship, event, rhythm or mirror strong enough to pass the practice test. They still get their own forecast."
+    };
+
+    // The mirror readout as HTML: full (summary, then each variable) or compact
+    // (one line, the rest behind "View details")
+    function mirrorHtml(L, compact = false) {
+      const lines = mirrorTestText(L).split("\n");
+      lines.shift();   // the intro lives in the "What's the mirror?" explainer
+      const bullets = lines.filter(x => x.startsWith("• ")).map(escapeHtml);
+      const off = lines.find(x => x.startsWith("Off ("));
+      const rest = lines.filter(x => !x.startsWith("• ") && !x.startsWith("Off ("));
+      const summary = rest.filter(x => !x.startsWith("Board completeness")).map(escapeHtml).join("<br>");
+      const complete = rest.find(x => x.startsWith("Board completeness"));
+      let offHtml = "";
+      if (off) {
+        const names = off.replace(/^Off \(no consistent effect\): /, "").replace(/\.$/, "");
+        const n = names.split(", ").length;
+        offHtml = `<details class="more"><summary>Off for ${n} variable${n === 1 ? "" : "s"}</summary>${escapeHtml(names)}</details>`;
+      }
+      const parts = [];
+      if (complete) parts.push(escapeHtml(complete));
+      if (bullets.length) parts.push(moreList(bullets, 5));
+      const body = parts.join("<br>") + offHtml;
+      const tip = infoTip(HELP.mirror, "What's the mirror?");
+      if (compact) {
+        return summary + (body ? `<details class="more"><summary>View details</summary>${body}</details>` : "") + tip;
+      }
+      return summary + (body ? "<br>" + body : "") + tip;
+    }
+
     function ucfDeepReading(u) {
       if (!u || !u.ready) {
         return "Adaptive loop: the field has not yet completed enough assimilation events to cast a prediction cone.";
@@ -6174,7 +6287,7 @@ S=${S.toFixed(2)}   γ=${u.gammaMem.toFixed(2)}   |v_A|=${u.vA.toFixed(2)}   Γ=
       setText("anHead", headText);
       setText("anKnow", knowText);
       setText("anLearn", learnedSummary(u));
-      setText("anMirror", mirrorTestText(u.learned));
+      setHtml("anMirror", mirrorHtml(u.learned, true));
       setText("anRel", relationsSummary(u));
 
       // ---- The deeper layer (original field reading)
@@ -7949,11 +8062,11 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         }
         setText("lrnLinks", L.test && L.test.linkGain != null
           ? `${L.links.length} · ${L.test.linkGain >= 0 ? "+" : "−"}${Math.abs(L.test.linkGain * 100).toFixed(1)}%` : "—");
-        setText("mirrorTest", mirrorTestText(L));
+        setHtml("mirrorTest", mirrorHtml(L));
         setText("kernelLine", kernelText(L));
       } else {
         ["lrnLam", "lrnV", "lrnMu", "lrnD", "lrnSkill", "lrnCover", "lrnLinks"].forEach(id => setText(id, "—"));
-        setText("mirrorTest", "");
+        setHtml("mirrorTest", "");
         setText("kernelLine", "");
       }
 
@@ -8799,7 +8912,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
 
       // What the learned equation says
       setText("anLearn", learnedSummary(u));
-      setText("anMirror", mirrorTestText(u.learned));
+      setHtml("anMirror", mirrorHtml(u.learned, true));
       setText("anRel", relationsSummary(u));
 
       // Which term is moving each variable right now (also shown on each slider)
@@ -11412,41 +11525,42 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         }
         // Leads
         if (L.links.length) {
-          parts.push(`<div class="ucf-sub">Comes before (leads)</div>`);
-          L.links.slice(0, 14).forEach(l => {
+          parts.push(`<div class="ucf-sub">Comes before (leads)</div>` + infoTip(HELP.leads));
+          const rows = L.links.slice(0, 40).map(l => {
             const pct = Math.round(Math.min(1, l.gain) * 100);
-            parts.push(`<div class="rel-row"><span class="rel-text">${l.b > 0 ? "Higher" : "Lower"} <b>${escapeHtml(labelOf(l.from))}</b> tends to come before ` +
+            return `<div class="rel-row"><span class="rel-text">${l.b > 0 ? "Higher" : "Lower"} <b>${escapeHtml(labelOf(l.from))}</b> tends to come before ` +
               `<b>${escapeHtml(labelOf(l.to))}</b> rising, ${l.steps} ${stepWord(l.steps)} later</span>` +
               `<span class="rel-bar"><span style="width:${pct}%;background:${l.b > 0 ? "#6effb8" : "#ff8a65"}"></span></span>` +
-              `<span class="rel-val" title="Share of its otherwise-unexplained movement this accounts for, on held-out data">${strengthWord(l.gain)}</span></div>`);
+              `<span class="rel-val" title="Share of its otherwise-unexplained movement this accounts for, on held-out data">${strengthWord(l.gain)}</span></div>`;
           });
+          parts.push(moreList(rows, 5, ""));
         } else {
           parts.push(`<div class="rel-empty">No variable reliably leads another in this history yet.</div>`);
         }
         // Together
         if (L.assoc.length) {
-          parts.push(`<div class="ucf-sub">Moves together (same step)</div>`);
-          parts.push(`<div class="rel-list">` + L.assoc.slice(0, 8).map(a =>
+          parts.push(`<div class="ucf-sub">Moves together (same step)</div>` + infoTip(HELP.together));
+          parts.push(`<div class="rel-list">` + moreList(L.assoc.slice(0, 40).map(a =>
             `<b>${escapeHtml(labelOf(a.a))}</b> ${a.r > 0 ? "↔" : "⇄"} <b>${escapeHtml(labelOf(a.b))}</b> ` +
-            `<span class="tp-dim">(${a.r > 0 ? "same direction" : "opposite"}, ${Math.abs(a.r) >= 0.7 ? "strong" : Math.abs(a.r) >= 0.5 ? "moderate" : "mild"})</span>`).join("<br>") + `</div>`);
+            `<span class="tp-dim">(${a.r > 0 ? "same direction" : "opposite"}, ${Math.abs(a.r) >= 0.7 ? "strong" : Math.abs(a.r) >= 0.5 ? "moderate" : "mild"})</span>`), 5) + `</div>`);
         }
         // Events
         if (L.events.length) {
-          parts.push(`<div class="ucf-sub">Events</div>`);
-          parts.push(`<div class="rel-list">` + L.events.map(e =>
+          parts.push(`<div class="ucf-sub">Events</div>` + infoTip(HELP.events));
+          parts.push(`<div class="rel-list">` + moreList(L.events.map(e =>
             `On “${escapeHtml(e.label)}” <span class="tp-dim">(${e.count}×)</span>: ` +
-            e.effects.map(f => `${escapeHtml(labelOf(f.id))} runs ${f.es > 0 ? "high" : "low"}`).join(", ")).join("<br>") + `</div>`);
+            e.effects.map(f => `${escapeHtml(labelOf(f.id))} runs ${f.es > 0 ? "high" : "low"}`).join(", ")), 4) + `</div>`);
         }
         // Rhythms
         const rh = Object.entries(L.rhythms || {});
         if (rh.length) {
-          parts.push(`<div class="ucf-sub">Rhythms</div>`);
-          parts.push(`<div class="rel-list">` + rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}`).join("<br>") + `</div>`);
+          parts.push(`<div class="ucf-sub">Rhythms</div>` + infoTip(HELP.rhythms));
+          parts.push(`<div class="rel-list">` + moreList(rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}`), 5) + `</div>`);
         }
         // Mirror
         const mir = Object.entries(L.perVar || {}).filter(([, c]) => c.mirror).map(([id]) => id);
-        parts.push(`<div class="ucf-sub">Mirror (inverse-field) behavior</div>`);
-        parts.push(`<div class="rel-list">${escapeHtml(mirrorTestText(L)).replace(/\n/g, "<br>")}</div>`);
+        parts.push(`<div class="ucf-sub">Mirror</div>`);
+        parts.push(`<div class="rel-list">${mirrorHtml(L)}</div>`);
         // Independent
         const linked = new Set();
         L.links.forEach(l => { linked.add(l.from); linked.add(l.to); });
@@ -11454,7 +11568,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         L.events.forEach(e => e.effects.forEach(f => linked.add(f.id)));
         const alone = FIELD_IDS.filter(id => !linked.has(id) && !mir.includes(id));
         if (alone.length) {
-          parts.push(`<div class="ucf-sub">No notable connections</div><div class="rel-list">${alone.map(id => escapeHtml(labelOf(id))).join(", ")}</div>`);
+          parts.push(`<div class="ucf-sub">No notable connections</div>` + infoTip(HELP.alone) +
+            `<div class="rel-list">${moreList(alone.map(id => escapeHtml(labelOf(id))), 8, ", ")}</div>`);
         }
         parts.push(`<div class="tp-note">Associations in this data, each checked on a practice test of entries the app hid from itself while learning. They can point toward causes but can't prove them.</div>`);
       }
