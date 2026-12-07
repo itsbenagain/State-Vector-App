@@ -5639,7 +5639,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 10:33 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 10:40 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -8584,20 +8584,27 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       }
       return A.cum[n];
     }
+    // How the past cycles are weighted (newest first), chosen per variable on held-back
+    // data: 1 = equal (stable cycles, averaging removes noise), 2 and 3 = leaning on the
+    // most recent cycle (patterns that evolve). 0 = the single last cycle, no averaging.
+    const CYCLE_WEIGHTS = [null, [1, 1, 1], [0.5, 0.3, 0.2], [0.7, 0.2, 0.1]];
+    const CYCLE_WEIGHT_NAMES = ["", "equal", "recent-leaning", "mostly recent"];
+
     // Value of variable n "at index j, one or more cycles back", using data up to `upto` only
     function cycleRef(A, n, j, P, upto) {
-      if (!(A.savg && A.savg[n]) || P < 4) return A.X[n][j];
+      const wts = A.savg ? CYCLE_WEIGHTS[A.savg[n]] : null;
+      if (!wts || P < 4) return A.X[n][j];
       const c = cumOf(A, n);
       const w = Math.floor(P / 20);
-      let sum = 0, cnt = 0;
+      let sum = 0, wsum = 0;
       for (let k = 0; k < 3; k++) {
         const ctr = j - k * P;
         const lo = ctr - w, hi = Math.min(ctr + w, upto);
         if (lo < 0 || hi < lo) break;
-        sum += (c[hi + 1] - c[lo]) / (hi - lo + 1);
-        cnt++;
+        sum += wts[k] * (c[hi + 1] - c[lo]) / (hi - lo + 1);
+        wsum += wts[k];
       }
-      return cnt ? sum / cnt : A.X[n][j];
+      return wsum ? sum / wsum : A.X[n][j];
     }
 
     function ownFeat(A, M, n, i, P) {
@@ -9047,7 +9054,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           };
           let bestG = 0.03, bestFit = null, bestRs = 0, bestAvg = 0;
           for (const P of cands) {
-            for (const avg of (P >= 8 && T >= 200 ? [0, 1] : [0])) {
+            for (const avg of (P >= 8 && T >= 200 ? [0, 1, 2, 3] : [0])) {
               A.savg[n] = avg;
               for (const rs of [0, 1]) {
                 A.rstep[n] = rs;
@@ -9158,7 +9165,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     // version, the faders and their ranges, which variables are in the field, and every
     // entry. Reopening the board with the same fingerprint loads it instantly; any change
     // to the data or setup makes the fingerprint differ, so it's learned fresh.
-    const ENGINE_VERSION = "ucf-2026-12-07s";
+    const ENGINE_VERSION = "ucf-2026-12-07w";
     const LEARN_SAVE_MS = 1500;      // only save results that took at least this long
     function learnedKey(b) { return "sbBoard_" + b.id + "_learned"; }
     function learnFingerprint() {
@@ -9450,7 +9457,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           mode: fitted && model.modes ? MODE_NAMES[model.modes[k]] : "plain",
           tr: c.tr || 0, rp: c.rp || 0, rt: c.rt || 0, rs: c.rs || 0, lags: !!(c.l1 || c.l2),
           hold: !!(fitted && model.holds && model.holds[k]) };
-        if (c.P) rhythms[id] = { steps: c.P, units: c.P * typicalGap, averaged: !!(fitted && model.savgs && model.savgs[k]) };
+        if (c.P) rhythms[id] = { steps: c.P, units: c.P * typicalGap, averaged: fitted && model.savgs ? model.savgs[k] : 0 };
         // A slow cycle seen in the levels that didn't make the next forecast better
         // (common: tomorrow is mostly like today, even in summer). Shown, not used.
         const sp = fitted && model.slowP ? model.slowP[k] : 0;
@@ -13855,7 +13862,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const rh = Object.entries(L.rhythms || {});
         const sc = Object.entries(L.slowCycles || {});
         if (rh.length || sc.length) {
-          const used = rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}${r.averaged ? " (read over several past cycles)" : ""}`);
+          const used = rh.map(([id, r]) => `${escapeHtml(labelOf(id))} repeats every ${spanText(r.units)}${r.averaged ? ` (read over several past cycles, ${CYCLE_WEIGHT_NAMES[r.averaged] || "averaged"})` : ""}`);
           const seen = sc.map(([id, r]) => `${escapeHtml(labelOf(id))}: a slow cycle of about ${spanText(r.units)}`);
           parts.push(foldHtml("relRhythms", "Rhythms", infoTip(HELP.rhythms) +
             (used.length ? `<div class="rel-list">` + moreList(used, 5) + `</div>` : "") +
