@@ -5639,7 +5639,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 09:58 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 10:04 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -13881,7 +13881,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 13 + i);
         lines.push([dayKey(d.getTime()), sleep[i], mood[i], energy[i], steps[i], coffee[i], notes[i]]);
       }
-      saveCsvFile(lines, "StateBoard_example.csv");
+      saveCsvFile(lines, `StateBoard example data - ${fileStamp()}.csv`);
     }
 
     // A blank sheet with this board's fader names, ready to fill in
@@ -13893,8 +13893,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
         lines.push([dayKey(d.getTime()), ...labels.map(() => ""), ""]);
       }
-      const slug = activeBoard.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "StateBoard";
-      saveCsvFile(lines, `${slug}_template.csv`);
+      saveCsvFile(lines, `StateBoard blank sheet - ${boardFileName()} - ${fileStamp()}.csv`);
     }
 
     // =========================================================================
@@ -14029,16 +14028,33 @@ ${sec("The equation", equation)}
 </body></html>`;
     }
 
-    function readingFileName() {
-      const d = new Date();
+    // ---- File names: what it is, which board, what it says, and when ---------
+    // e.g. "StateBoard reading - Classic - 2026-12-07 10.02am.html"
+    function fileSafe(text) {
+      return String(text || "").replace(/[^\p{L}\p{N}\-&+'(), ]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+    }
+    function fileStamp(t) {
+      const d = new Date(t || Date.now());
       const p2 = (n) => String(n).padStart(2, "0");
-      const slug = activeBoard.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, " ") || "StateBoard";
-      return `StateBoard reading - ${slug} - ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}${p2(d.getMinutes())}.html`;
+      const h = d.getHours(), h12 = h % 12 || 12;
+      return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${h12}.${p2(d.getMinutes())}${h < 12 ? "am" : "pm"}`;
+    }
+    const boardFileName = () => fileSafe(isClassic() ? "Classic" : activeBoard.name) || "StateBoard";
+    function currentReadingName() {
+      const el = document.getElementById("anSig");
+      const raw = el ? el.textContent : "";
+      // The heading is shown in capitals; file names read better in title case
+      const name = fileSafe(raw).toLowerCase().replace(/(^|\s)(\p{L})/gu, (m, sp, c) => sp + c.toUpperCase());
+      return name;
+    }
+    function readingFileName() {
+      return `StateBoard reading - ${boardFileName()} - ${fileStamp()}.html`;
     }
 
     function downloadReading() {
       const blob = new Blob([buildReadingPage()], { type: "text/html;charset=utf-8" });
-      saveFile(blob, readingFileName(), "StateBoard reading");
+      const name = readingFileName();
+      saveFile(blob, name, name.replace(/\.html$/, ""));
     }
 
     function printReading() {
@@ -14080,8 +14096,11 @@ ${sec("The equation", equation)}
       });
       const csv = lines.join("\r\n") + "\r\n";
       const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
-      const slug = activeBoard.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "StateBoard";
-      saveFile(blob, `${slug}_${dayKey(Date.now())}.csv`, activeBoard.name + " data");
+      const n = rows.length;
+      const d0 = dayKey(rows[0].t), d1 = dayKey(rows[n - 1].t);
+      const span = d0 !== d1 ? ` (${d0} to ${d1})` : "";
+      const name = `StateBoard data - ${boardFileName()} - ${n.toLocaleString()} ${isClassic() ? "check-ins" : (n === 1 ? "entry" : "entries")}${span} - ${fileStamp()}.csv`;
+      saveFile(blob, name, name.replace(/\.csv$/, ""));
     }
 
     // =========================================================================
