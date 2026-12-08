@@ -505,6 +505,11 @@
     }
 
     .logo-view.hidden-el { display: none; }
+    .logo-view .lv-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+      pointer-events: none;
+    }
+    .logo-view > :not(.lv-bg) { position: relative; z-index: 1; }
 
     .logo-view .lv-logo {
       width: min(70vw, 520px);
@@ -582,6 +587,7 @@
       color: #6f7898;
       letter-spacing: 0.06em;
     }
+    .logo-view .lv-bg ~ .lv-hint, .logo-view .lv-bg ~ .lv-tag { color: #b9c2e4; text-shadow: 0 1px 8px #000, 0 0 3px #000; }
 
     @keyframes logoFade { from { opacity: 0; } to { opacity: 1; } }
     @keyframes logoGrow { from { transform: scale(0.25) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -770,6 +776,11 @@
       position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(34px + env(safe-area-inset-bottom));
       color: #dfe6ff; font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); animation: introPulse 2.2s ease-in-out infinite; white-space: nowrap;
+    }
+    .intro-ver {
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom));
+      color: rgba(169, 180, 216, 0.6); font-size: 0.62rem; letter-spacing: 0.08em; white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
     }
     @keyframes introPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
     .intro-pause {
@@ -6056,7 +6067,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 05:40 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 05:54 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6361,6 +6372,16 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         });
       });
       v.innerHTML = "";
+      // Phones: the StateBoard slideshow plays behind the logo
+      if (window.matchMedia("(max-width: 640px)").matches) {
+        const bgv = document.createElement("video");
+        bgv.className = "lv-bg";
+        bgv.src = MUSIC_BASE + "slides-tall.mp4?v=1";
+        bgv.muted = true; bgv.loop = true; bgv.autoplay = true; bgv.playsInline = true;
+        bgv.setAttribute("playsinline", ""); bgv.setAttribute("muted", "");
+        v.appendChild(bgv);
+        const pl = bgv.play(); if (pl && pl.catch) pl.catch(() => {});
+      }
       v.appendChild(big);
       const name = document.createElement("div");
       name.className = "lv-name";
@@ -13715,7 +13736,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const tap = document.createElement("div");
       tap.id = "introTap";
       tap.className = "intro-tap";
-      tap.innerHTML = `<div class="intro-hint">tap anywhere to start</div>`;
+      const ver = ((document.getElementById("buildStamp") || {}).textContent || "").trim();
+      tap.innerHTML = `<div class="intro-hint">tap anywhere to start</div>` + (ver ? `<div class="intro-ver">${ver}</div>` : "");
       document.body.appendChild(tap);
 
       const pause = document.createElement("button");
@@ -13816,6 +13838,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       hint.className = "intro-hint";
       hint.textContent = "tap anywhere to start";
       wrap.appendChild(hint);
+      const ver = ((document.getElementById("buildStamp") || {}).textContent || "").trim();
+      if (ver) { const vt = document.createElement("div"); vt.className = "intro-ver"; vt.textContent = ver; wrap.appendChild(vt); }
       const btn = document.createElement("button");
       btn.type = "button";
       btn.id = "saverPause";
