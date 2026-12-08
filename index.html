@@ -5995,7 +5995,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 03:39 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 03:41 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -13503,10 +13503,15 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     //  and only loads them when the logo screen opens. Browsers only play sound
     //  after a tap: tapping the logo, or the first tap on the welcome screen.
     //  The ♪ chip in the corner stops it; the app remembers that choice.
+    // Look for the music folder next to the app itself, wherever it's hosted;
+    // a copy opened from a file on your computer uses the GitHub address instead.
+    const MUSIC_BASE = /^https?:/.test(location.protocol)
+      ? new URL("music/", location.href).href
+      : "https://itsbenagain.github.io/state-vector-app/music/";
     const MUSIC = {
       title: "Beet Syrup", artist: "Medium B",
-      audio: "https://itsbenagain.github.io/state-vector-app/music/beet-syrup.mp3",
-      video: "https://itsbenagain.github.io/state-vector-app/music/beet-syrup-preview.mp4",
+      audio: MUSIC_BASE + "beet-syrup.mp3",
+      video: MUSIC_BASE + "beet-syrup-preview.mp4",
       vol: 0.55
     };
     const MUSIC_OFF_KEY = "sbMusicOff_v1";
