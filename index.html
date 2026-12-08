@@ -848,7 +848,7 @@
     .music-chip [data-act] { cursor: pointer; padding: 0 3px; }
     .music-menu {
       position: fixed; right: 12px; bottom: calc(52px + env(safe-area-inset-bottom)); z-index: 10101; width: 15rem;
-      background: rgba(10, 13, 28, 0.96); border: 1px solid rgba(255, 179, 71, 0.45); border-radius: 14px;
+      background: #0a0d1c; border: 1px solid rgba(255, 179, 71, 0.45); border-radius: 14px;
       padding: 10px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
     @media (max-width: 640px) { .music-menu { bottom: calc(118px + env(safe-area-inset-bottom)); } }
@@ -862,6 +862,9 @@
     .music-menu .mm-artist.cur { border-color: #ffb347; background: rgba(255, 179, 71, 0.15); color: #ffb347; font-weight: 600; }
     .music-menu .mm-artist:disabled { opacity: 0.5; cursor: default; }
     .music-menu .mm-soon { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8a93b5; margin-left: 4px; }
+    .music-menu .mm-list { display: flex; flex-direction: column; gap: 3px; max-height: min(46vh, 22rem); overflow-y: auto; overscroll-behavior: contain; }
+    .music-menu .mm-album { color: #8a93b5; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; margin: 6px 4px 1px; font-style: italic; }
+    .music-menu .mm-album:first-child { margin-top: 0; }
     .music-menu .mm-head { color: #ffb347; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 4px 4px; }
     .music-menu .mm-track {
       text-align: left; background: none; border: 0; color: #dfe6ff; font: inherit; font-size: 0.85rem;
@@ -7028,7 +7031,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 18:10 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 18:45 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -14775,15 +14778,39 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       profits: { title: "False Profits", file: "false-profits.mp3", lufs: -16.8 },
       theory: { title: "Game Theory", file: "game-theory.mp3", lufs: -11.8 },
       lowercase: { title: "Lowercase Punishment", file: "lowercase-punishment.mp3", lufs: -15.4 },
-      righthand: { title: "Right Hand Man", file: "right-hand-man.mp3", lufs: -13.3 }
+      righthand: { title: "Right Hand Man", file: "right-hand-man.mp3", lufs: -13.3 },
+      // Ben Miller Trio
+      azoth: { title: "Azoth", file: "azoth.mp3", lufs: -10.2, album: "Feathers of Ma'at" },
+      ennead: { title: "Ennead", file: "ennead.mp3", lufs: -10.7, album: "Feathers of Ma'at" },
+      internaleyes: { title: "Internal Eyes", file: "internal-eyes.mp3", lufs: -12.6, album: "Feathers of Ma'at" },
+      lubicz: { title: "Lubicz Cube", file: "lubicz-cube.mp3", lufs: -10.8, album: "Feathers of Ma'at" },
+      risetide: { title: "Rise, Tide, Rise", file: "rise-tide-rise.mp3", lufs: -10.3, album: "Feathers of Ma'at" },
+      seahorse: { title: "Seahorse Valley", file: "seahorse-valley.mp3", lufs: -11.2, album: "Feathers of Ma'at" },
+      unjaded: { title: "Unjaded Hero", file: "unjaded-hero.mp3", lufs: -13.1, album: "Feathers of Ma'at" },
+      wisepath: { title: "Wise Path", file: "wise-path.mp3", lufs: -11.5, album: "Feathers of Ma'at" },
+      zeptepi: { title: "Zep Tepi", file: "zep-tepi.mp3", lufs: -10.5, album: "Feathers of Ma'at" },
+      bk1: { title: "I'll Be Seeing You", file: "ill-be-seeing-you.mp3", lufs: -15.7, album: "Basil's Keys" },
+      bk2: { title: "I'll Remember April", file: "ill-remember-april.mp3", lufs: -16.3, album: "Basil's Keys" },
+      bk3: { title: "Soul Eyes", file: "soul-eyes.mp3", lufs: -16.2, album: "Basil's Keys" },
+      q1: { title: "Burger, Fries, and a Drink", file: "burger-fries-and-a-drink.mp3", lufs: -12.0, album: "Quintessence" },
+      q2: { title: "Divergence", file: "divergence.mp3", lufs: -15.0, album: "Quintessence" },
+      q3: { title: "Dürer's Dream", file: "durers-dream.mp3", lufs: -10.7, album: "Quintessence" },
+      q4: { title: "Larcomar", file: "larcomar.mp3", lufs: -16.6, album: "Quintessence" },
+      q5: { title: "Quintessence", file: "quintessence.mp3", lufs: -12.4, album: "Quintessence" },
+      q6: { title: "Valley of the Visible Viceroy", file: "valley-of-the-visible-viceroy.mp3", lufs: -16.5, album: "Quintessence" },
+      frs1: { title: "I. Intro", file: "frs-1-intro.mp3", lufs: -15.6, album: "Fragmented Reality Suite" },
+      frs2: { title: "II. Nobody", file: "frs-2-nobody.mp3", lufs: -12.7, album: "Fragmented Reality Suite" },
+      frs3: { title: "III. Grandiose", file: "frs-3-grandiose.mp3", lufs: -16.6, album: "Fragmented Reality Suite" },
+      frs4: { title: "IV. Mind Gears", file: "frs-4-mind-gears.mp3", lufs: -14.9, album: "Fragmented Reality Suite" },
+      frs5: { title: "V. Outro", file: "frs-5-outro.mp3", lufs: -14.9, album: "Fragmented Reality Suite" }
     };
     // The bottom player: pick an artist, then their playlist plays.
     // To add songs: put the mp3 in music/, add it to TRACKS above, then add its
     // id to that artist's list here. An artist with no songs yet shows "soon".
     const ARTISTS = {
       mediumb: { name: "Medium B", list: ["beet", "epoch", "experiment", "profits", "theory", "lowercase", "righthand"] },
-      dott: { name: "Dweller on the Threshold", list: [] },
-      bmt: { name: "Ben Miller Trio", list: [] }
+      dott: { name: "Dweller on the Threshold", list: ["q1", "q2", "q3", "q4", "q5", "q6", "frs1", "frs2", "frs3", "frs4", "frs5"] },
+      bmt: { name: "Ben Miller Trio", list: ["azoth", "ennead", "internaleyes", "lubicz", "risetide", "seahorse", "unjaded", "wisepath", "zeptepi", "bk1", "bk2", "bk3"] }
     };
     const ARTIST_KEY = "sbMusicArtist_v1";
     function artistOf(id) {
@@ -15104,8 +15131,12 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
             `${a.name}${none ? ` <span class="mm-soon">soon</span>` : ""}</button>`;
         }).join("") + `</div>` +
         `<div class="mm-head">♪ ${ARTISTS[musicArtistKey].name}</div>` +
-        PLAYLIST.map(id => `<button type="button" class="mm-track${id === cur ? " cur" : ""}" data-act="track" data-id="${id}">` +
-          `${id === cur && on ? "▶ " : ""}${TRACKS[id].title}</button>`).join("") +
+        `<div class="mm-list">` + PLAYLIST.map((id, i) => {
+          const al = TRACKS[id].album, prev = i ? TRACKS[PLAYLIST[i - 1]].album : null;
+          return (al && al !== prev ? `<div class="mm-album">${al}</div>` : "") +
+            `<button type="button" class="mm-track${id === cur ? " cur" : ""}" data-act="track" data-id="${id}">` +
+            `${id === cur && on ? "▶ " : ""}${TRACKS[id].title}</button>`;
+        }).join("") + `</div>` +
         `<div class="mm-ctrl"><button type="button" data-act="prev" title="Previous">⏮</button>` +
         `<button type="button" data-act="play" title="${on ? "Pause" : "Play"}">${on ? "❚❚" : "▶"}</button>` +
         `<button type="button" data-act="next" title="Next">⏭</button>` +
