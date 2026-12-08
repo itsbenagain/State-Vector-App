@@ -6067,7 +6067,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 05:54 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 05:58 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -13656,9 +13656,16 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     // Bottom mini player: always there after the first visit. Play turns Beet Syrup
     // on as background music (it loops); pause stops it. While it's on as
     // background music, opening and closing the logo screen leaves it playing.
-    let musicBg = false;
+    let musicBg = false, chipWasOn = false, chipBrief = false, chipBriefTimer = null;
     function renderMusicUI(playing) {
       const on = playing ?? musicPlaying();
+      // The name shows for a moment when the music starts, then gets out of the way
+      if (on && !chipWasOn) {
+        chipBrief = true;
+        clearTimeout(chipBriefTimer);
+        chipBriefTimer = setTimeout(() => { chipBrief = false; renderMusicUI(); }, 2000);
+      }
+      chipWasOn = !!on;
       let chip = document.getElementById("musicChip");
       if (!chip) {
         chip = document.createElement("button");
@@ -13672,10 +13679,10 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         });
         document.body.appendChild(chip);
       }
-      chip.classList.toggle("playing", !!on);
-      chip.innerHTML = on
+      chip.classList.toggle("playing", !!(on && chipBrief));
+      chip.innerHTML = on && chipBrief
         ? `<span class="mc-note">♪</span> ${MUSIC.title} <span class="mc-artist">· ${MUSIC.artist}</span> <span class="mc-x">❚❚</span>`
-        : `<span class="mc-note">♪</span> <span class="mc-x">▶</span>`;
+        : `<span class="mc-note">♪</span> <span class="mc-x">${on ? "❚❚" : "▶"}</span>`;
       chip.title = on ? "Pause the music" : `Play ${MUSIC.title} by ${MUSIC.artist} as background music`;
       const lv = document.getElementById("logoView");
       const lvOpen = !!(lv && !lv.classList.contains("hidden-el"));
@@ -13728,7 +13735,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         cr.classList.add("in");
         clearTimeout(creditTimer);
         // Phones have less room (it sits by the welcome card), so it leaves sooner
-        const stay = window.matchMedia("(max-width: 640px)").matches ? 3500 : 7500;
+        const stay = window.matchMedia("(max-width: 640px)").matches ? 1800 : 7500;
         creditTimer = setTimeout(() => cr.classList.add("away"), stay);
       };
       introCreditGo = creditGo;
