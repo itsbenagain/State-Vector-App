@@ -2151,6 +2151,18 @@
     body.tools-hidden .skill-badge { flex-basis: auto; margin-left: 0; font-size: 0.64rem; padding: 2px 8px; }
     @media (max-width: 640px) { .skill-badge { margin-left: 0; } }
 
+    .drop-hint { font-size: 0.76rem; color: #7f88a8; border: 1px dashed rgba(143, 180, 255, 0.35); border-radius: 8px; padding: 3px 9px; }
+    @media (pointer: coarse) { .drop-hint { display: none; } }
+    #importOverlay .onboarding-modal { position: relative; }
+    #importOverlay .onboarding-modal.drop-on::after {
+      content: "Drop to import";
+      position: absolute; inset: 8px; z-index: 5;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px dashed #45e0ff; border-radius: 14px;
+      background: rgba(5, 12, 24, 0.85);
+      color: #bff4ff; font-size: 1.2rem; font-weight: 600; letter-spacing: 0.06em;
+      pointer-events: none;
+    }
     .import-sheet { font-size: 0.78rem; color: #9fb0e0; display: inline-flex; gap: 6px; align-items: center; }
     .import-sheet select {
       background: rgba(10, 14, 30, 0.9); color: #e8eeff; border: 1px solid rgba(143, 180, 255, 0.35);
@@ -3763,6 +3775,7 @@
           </label>
           <button type="button" id="importTemplate" class="btn-secondary" title="Two weeks of example check-ins: a Date column, one column per thing you track, and optional Notes">Example CSV</button>
           <button type="button" id="importTemplateBoard" class="btn-secondary hidden-el" title="Your board's fader names as columns, with dates to fill in">Blank sheet for this board</button>
+          <span class="drop-hint">or drag a file here</span>
           <span id="importFileName"></span>
           <label id="importSheetRow" class="import-sheet hidden-el">Sheet <select id="importSheet"></select></label>
         </div>
@@ -5855,7 +5868,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 19:35 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 19:41 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -12887,7 +12900,45 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
 
       document.getElementById("importFile").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
-        if (!file) return;
+        if (file) handleImportFile(file);
+      });
+
+      // Drag and drop (desktop): drop a file anywhere on the import window
+      const modal = document.querySelector("#importOverlay .onboarding-modal");
+      let dragDepth = 0;
+      const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+      modal.addEventListener("dragenter", (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth++;
+        modal.classList.add("drop-on");
+      });
+      modal.addEventListener("dragover", (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+      });
+      modal.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (!dragDepth) modal.classList.remove("drop-on");
+      });
+      modal.addEventListener("drop", (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth = 0;
+        modal.classList.remove("drop-on");
+        const file = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleImportFile(file);
+      });
+      // A file dropped outside the window shouldn't make the browser open it instead
+      ["dragover", "drop"].forEach(t => window.addEventListener(t, (e) => {
+        if (hasFiles(e) && !document.getElementById("importOverlay").classList.contains("hidden")) e.preventDefault();
+      }));
+    }
+
+    function handleImportFile(file) {
+        const text = document.getElementById("importText");
+        document.getElementById("importError").textContent = "";
         document.getElementById("importSheetRow").classList.add("hidden-el");
         if (/\.numbers$/i.test(file.name)) {
           document.getElementById("importError").textContent =
@@ -12915,7 +12966,6 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         };
         reader.readAsText(file);
         }
-      });
     }
 
     // ---- Excel / OpenDocument files --------------------------------------------
