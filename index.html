@@ -739,7 +739,14 @@
       border-radius: 14px; padding: 6px 10px 6px 6px; cursor: pointer;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
-    .lv-vid { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; background: #000; display: block; }
+    .lv-vid { width: 64px; height: 64px; border-radius: 9px; object-fit: cover; background: #000; display: block; }
+    .lv-vid.wide { width: 114px; height: 64px; }
+    .lv-pick { display: flex; gap: 4px; margin-top: 5px; text-transform: none !important; letter-spacing: 0 !important; }
+    .lv-pick button {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(169, 188, 240, 0.3); color: #a9b4d8;
+      border-radius: 999px; font: inherit; font-size: 0.66rem; padding: 2px 8px; cursor: pointer;
+    }
+    .lv-pick button.on { color: #ffb347; border-color: rgba(255, 179, 71, 0.7); background: rgba(255, 179, 71, 0.12); }
     .lv-mtext { display: flex; flex-direction: column; text-align: left; line-height: 1.2; }
     .lv-mtext b { color: #f2f5ff; font-size: 0.9rem; letter-spacing: 0.03em; }
     .lv-mtext span { color: #ffb347; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -821,7 +828,29 @@
     .music-chip .mc-note { color: #ffb347; }
     .music-chip .mc-artist { color: #a9b4d8; }
     .music-chip .mc-x { margin-left: 4px; color: #ffb347; }
-    .music-chip:not(.playing) { padding: 6px 11px; opacity: 0.8; }
+    .music-chip:not(.playing) { padding: 6px 11px; opacity: 0.85; }
+    .music-chip { display: inline-flex; align-items: center; gap: 2px; }
+    .music-chip [data-act] { cursor: pointer; padding: 0 3px; }
+    .music-menu {
+      position: fixed; right: 12px; bottom: calc(52px + env(safe-area-inset-bottom)); z-index: 10101; width: 15rem;
+      background: rgba(10, 13, 28, 0.96); border: 1px solid rgba(255, 179, 71, 0.45); border-radius: 14px;
+      padding: 10px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    @media (max-width: 640px) { .music-menu { bottom: calc(118px + env(safe-area-inset-bottom)); } }
+    .music-menu.hidden-el { display: none; }
+    .music-menu .mm-head { color: #ffb347; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 4px 4px; }
+    .music-menu .mm-track {
+      text-align: left; background: none; border: 0; color: #dfe6ff; font: inherit; font-size: 0.85rem;
+      padding: 6px 8px; border-radius: 8px; cursor: pointer;
+    }
+    .music-menu .mm-track:hover { background: rgba(255, 255, 255, 0.06); }
+    .music-menu .mm-track.cur { color: #ffb347; font-weight: 600; }
+    .music-menu .mm-ctrl { display: flex; justify-content: space-around; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(169, 188, 240, 0.2); }
+    .music-menu .mm-ctrl button {
+      background: none; border: 1px solid rgba(169, 188, 240, 0.3); color: #dfe6ff; border-radius: 999px;
+      width: 36px; height: 32px; cursor: pointer; font-size: 0.85rem;
+    }
+    .music-menu .mm-ctrl button.on { border-color: #ffb347; background: rgba(255, 179, 71, 0.15); }
     @media (max-width: 640px) { .music-chip { bottom: calc(78px + env(safe-area-inset-bottom)); } }
     .backup-hint { font-size: 0.75rem; color: #9aa3c4; margin: 4px 0 8px; }
     .link-btn { background: none; border: 0; padding: 0; font: inherit; color: #9fefff; text-decoration: underline; cursor: pointer; }
@@ -6945,7 +6974,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 15:35 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 15:39 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -7217,7 +7246,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     }
     function endOfWelcome() {
       if (document.body.classList.contains("intro-on")) finishFirstRun();
-      else if (!musicBg) musicStop();
+      else logoStop();
     }
 
     const LOGO_SLIDES_KEY = "sbLogoSlides_v1";
@@ -7234,7 +7263,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
     function openLogoView() {
       // Opened by tapping the logo: that tap allows sound
-      if (logoMode === "view") musicPlay(false);
+      if (logoMode === "view") logoPlay(false);
       let v = document.getElementById("logoView");
       const logo = document.querySelector(".sb-brand .sb-logo");
       const ramp = document.querySelector(".sb-brand .sb-ramp");
@@ -7301,18 +7330,8 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         });
         v.appendChild(sw);
       }
-      // Now-playing card: a small loop of the video and a play/stop button
-      const card = document.createElement("div");
-      card.className = "lv-music";
-      card.innerHTML = `<video class="lv-vid" src="${MUSIC.video}" autoplay muted loop playsinline></video>
-        <div class="lv-mtext"><b>${MUSIC.title}</b><span id="lvMusicSub">${MUSIC.artist}</span></div>
-        <button type="button" id="lvMusicBtn" class="lv-mbtn" aria-label="Play or stop the music">▶</button>`;
-      card.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (musicPlaying()) { setMusicOff(true); musicStop(); }
-        else { setMusicOff(false); musicPlay(true); }
-      });
-      v.appendChild(card);
+      // Now playing: Blocked Reactor or Beet Syrup, with its visualizer in step
+      buildLogoCard(v);
       renderMusicUI();
       const hint = document.createElement("div");
       hint.className = "lv-hint";
@@ -7331,8 +7350,10 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         logoMode = "view";
         musicPlay(false);
         openAbout(true);
-      } else if (!musicBg) {
-        musicStop();
+      } else {
+        logoStop();
+        // the bottom player picks up where it was
+        if (logoResume && musicEl) { logoResume = false; setTimeout(() => { musicEl.volume = 0; musicEl.play().catch(() => {}); fadeTo(musicEl, trackVol(musicTrackId()), 900); }, 300); }
       }
       renderMusicUI();
     }
@@ -14491,7 +14512,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     }
     // A price as shown on buttons (the owner pays nothing)
     function priceTag(v) {
-      return isOwnerMode() ? "free (owner)" : money(v);
+      return isOwnerMode() ? `free (owner · ${money(v)})` : money(v);
     }
 
     // ---- Account (signed in with the payment server) --------------------------
@@ -14674,42 +14695,81 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     const MUSIC_BASE = /^https?:/.test(location.protocol)
       ? new URL("music/", location.href).href
       : "https://itsbenagain.github.io/state-vector-app/music/";
-    const MUSIC = {
-      title: "Beet Syrup", artist: "Medium B",
-      audio: MUSIC_BASE + "beet-syrup.mp3",
-      video: MUSIC_BASE + "beet-syrup-preview.mp4",
-      vol: 0.55
+    // Every track is Medium B. lufs = how loud the master is; the player turns
+    // each one up or down to the same level so the playlist sits evenly.
+    // viz = a visualizer video that plays in step with the track.
+    const MUSIC_ARTIST = "Medium B";
+    const TRACKS = {
+      beet: { title: "Beet Syrup", file: "beet-syrup.mp3", lufs: -13.0, viz: "beet-syrup-viz-full.mp4", vizShape: "square" },
+      reactor: { title: "Blocked Reactor", file: "blocked-reactor.mp3", lufs: -13.4, viz: "blocked-reactor-visualizer.mp4", vizShape: "wide" },
+      epoch: { title: "Epoch", file: "epoch.mp3", lufs: -8.2 },
+      experiment: { title: "Experiment ABD", file: "experiment-abd.mp3", lufs: -12.4 },
+      profits: { title: "False Profits", file: "false-profits.mp3", lufs: -16.8 },
+      theory: { title: "Game Theory", file: "game-theory.mp3", lufs: -11.8 },
+      lowercase: { title: "Lowercase Punishment", file: "lowercase-punishment.mp3", lufs: -15.4 },
+      righthand: { title: "Right Hand Man", file: "right-hand-man.mp3", lufs: -13.3 }
     };
+    // The bottom player's playlist (Beet Syrup first: it's also the opening music)
+    const PLAYLIST = ["beet", "epoch", "experiment", "profits", "theory", "lowercase", "righthand"];
+    // The logo screen plays one of the two tracks that have visualizers
+    const LOGO_TRACKS = ["reactor", "beet"];
+    const MUSIC = { title: TRACKS.beet.title, artist: MUSIC_ARTIST };   // the opening music, credited on the first visit
+    const MUSIC_VOL = 0.55;
     const MUSIC_OFF_KEY = "sbMusicOff_v1";
-    let musicEl = null, musicFade = null, musicNote = "";
+    const SHUFFLE_KEY = "sbMusicShuffle_v1";
+    const LOGO_PICK_KEY = "sbLogoTrack_v1";
+    function trackUrl(id) { return MUSIC_BASE + TRACKS[id].file + "?v=1"; }
+    function trackVol(id) {
+      const g = Math.pow(10, (-13 - TRACKS[id].lufs) / 20);
+      return Math.max(0.05, Math.min(1, MUSIC_VOL * Math.max(0.3, Math.min(1.8, g))));
+    }
     function musicOff() { try { return localStorage.getItem(MUSIC_OFF_KEY) === "1"; } catch { return false; } }
     function setMusicOff(off) { try { localStorage.setItem(MUSIC_OFF_KEY, off ? "1" : "0"); } catch { /* ignore */ } }
-    function musicFadeTo(target, ms, then) {
-      if (!musicEl) return;
-      clearInterval(musicFade);
-      const start = musicEl.volume, t0 = performance.now();
-      musicFade = setInterval(() => {
+    function shuffleOn() { try { return localStorage.getItem(SHUFFLE_KEY) === "1"; } catch { return false; } }
+
+    // A fade on any audio element
+    function fadeTo(el, target, ms, then) {
+      if (!el) return;
+      clearInterval(el._fade);
+      const start = el.volume, t0 = performance.now();
+      el._fade = setInterval(() => {
         const k = Math.min(1, (performance.now() - t0) / ms);
-        musicEl.volume = Math.max(0, Math.min(1, start + (target - start) * k));
-        if (k >= 1) { clearInterval(musicFade); if (then) then(); }
+        el.volume = Math.max(0, Math.min(1, start + (target - start) * k));
+        if (k >= 1) { clearInterval(el._fade); if (then) then(); }
       }, 40);
+    }
+
+    // ---- The bottom player (playlist) ----------------------------------------
+    let musicEl = null, musicNote = "", musicIdx = 0;
+    function musicTrackId() { return PLAYLIST[musicIdx]; }
+    function musicEnsure() {
+      if (musicEl) return musicEl;
+      musicEl = new Audio();
+      musicEl.preload = "auto";
+      musicEl.addEventListener("error", () => {
+        const c = musicEl.error ? musicEl.error.code : "?";
+        musicNote = "couldn't load the music (" + c + ")";
+        renderMusicUI(false);
+      });
+      musicEl.addEventListener("waiting", () => { musicNote = "loading…"; renderMusicUI(); });
+      musicEl.addEventListener("playing", () => { musicNote = ""; renderMusicUI(true); });
+      musicEl.addEventListener("pause", () => renderMusicUI());
+      musicEl.addEventListener("ended", () => musicNext(true));
+      musicLoad(musicIdx);
+      return musicEl;
+    }
+    function musicLoad(idx) {
+      musicIdx = ((idx % PLAYLIST.length) + PLAYLIST.length) % PLAYLIST.length;
+      if (!musicEl) return;
+      musicEl.src = trackUrl(musicTrackId());
+      musicAnnounce();
+      updateMediaSession();
     }
     function musicPlay(force) {
       if (!force && musicOff()) return;
+      musicEnsure();
       if (musicPlaying()) { renderMusicUI(true); return; }   // already on: don't restart the fade
-      if (!musicEl) {
-        musicEl = new Audio(MUSIC.audio);
-        musicEl.preload = "auto";
-        musicEl.loop = true;                                 // background music keeps going
-        musicEl.addEventListener("error", () => {
-          const c = musicEl.error ? musicEl.error.code : "?";
-          musicNote = "couldn't load the music (" + c + ")";
-          renderMusicUI(false);
-        });
-        musicEl.addEventListener("waiting", () => { musicNote = "loading…"; renderMusicUI(); });
-        musicEl.addEventListener("playing", () => { musicNote = ""; renderMusicUI(true); });
-        musicEl.addEventListener("pause", () => renderMusicUI());
-      }
+      if (logoEl && !logoEl.paused) logoStop(true);          // one thing at a time
       musicEl.volume = 0;
       musicNote = "loading…";
       const p = musicEl.play();
@@ -14717,60 +14777,236 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         musicNote = (err && err.name === "NotAllowedError") ? "tap ▶ to play" : "couldn't play (" + ((err && err.name) || "error") + ")";
         renderMusicUI(false);
       });
-      musicFadeTo(MUSIC.vol, 1500);
+      fadeTo(musicEl, trackVol(musicTrackId()), 1500);
       renderMusicUI(true);
     }
     function musicStop() {
       musicNote = "";
       if (!musicEl || musicEl.paused) { renderMusicUI(); return; }
-      musicFadeTo(0, 1400, () => { musicEl.pause(); renderMusicUI(); });
+      fadeTo(musicEl, 0, 1400, () => { musicEl.pause(); renderMusicUI(); });
       renderMusicUI(false);
     }
     function musicPlaying() { return !!(musicEl && !musicEl.paused && !musicEl.ended); }
+    function musicNext(auto) {
+      const was = auto || musicPlaying();
+      musicEnsure();
+      let i = musicIdx + 1;
+      if (shuffleOn() && PLAYLIST.length > 2) {
+        do { i = Math.floor(Math.random() * PLAYLIST.length); } while (i === musicIdx);
+      }
+      musicLoad(i);
+      if (was) { musicEl.volume = 0; musicEl.play().catch(() => {}); fadeTo(musicEl, trackVol(musicTrackId()), 600); }
+      renderMusicUI();
+    }
+    function musicPrev() {
+      const was = musicPlaying();
+      musicEnsure();
+      // Past the first few seconds, "previous" restarts the song, like most players
+      if (musicEl.currentTime > 4) { musicEl.currentTime = 0; renderMusicUI(); return; }
+      musicLoad(musicIdx - 1);
+      if (was) { musicEl.volume = 0; musicEl.play().catch(() => {}); fadeTo(musicEl, trackVol(musicTrackId()), 600); }
+      renderMusicUI();
+    }
+    function musicPick(id) {
+      const i = PLAYLIST.indexOf(id);
+      if (i < 0) return;
+      musicEnsure();
+      if (i !== musicIdx) musicLoad(i);
+      else musicEl.currentTime = 0;
+      setMusicOff(false);
+      musicPlay(true);
+    }
 
-    // Bottom mini player: always there after the first visit. Play turns Beet Syrup
-    // on as background music (it loops); pause stops it. While it's on as
-    // background music, opening and closing the logo screen leaves it playing.
-    let musicBg = false, chipWasOn = false, chipBrief = false, chipBriefTimer = null;
+    // Lock screen and headphone controls on phones and computers
+    function updateMediaSession() {
+      if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
+      try {
+        const id = (logoEl && !logoEl.paused) ? logoTrack : musicTrackId();
+        navigator.mediaSession.metadata = new MediaMetadata({ title: TRACKS[id].title, artist: MUSIC_ARTIST, album: "StateBoard" });
+        navigator.mediaSession.setActionHandler("play", () => { setMusicOff(false); musicPlay(true); });
+        navigator.mediaSession.setActionHandler("pause", () => { if (logoEl && !logoEl.paused) logoStop(); else musicStop(); });
+        navigator.mediaSession.setActionHandler("nexttrack", () => musicNext());
+        navigator.mediaSession.setActionHandler("previoustrack", () => musicPrev());
+      } catch { /* ignore */ }
+    }
+
+    // ---- The logo screen's own player: Blocked Reactor or Beet Syrup, each with
+    //  its visualizer playing in step. Opening the logo screen pauses the bottom
+    //  player; closing it brings the bottom player back where it was.
+    let logoEl = null, logoTrack = null, logoResume = false;
+    function logoPick() {
+      let id = null;
+      try { id = localStorage.getItem(LOGO_PICK_KEY); } catch { /* ignore */ }
+      return LOGO_TRACKS.includes(id) ? id : LOGO_TRACKS[0];
+    }
+    function logoVid() { return document.querySelector("#logoView .lv-vid"); }
+    function logoEnsure(id) {
+      if (!logoEl) {
+        logoEl = new Audio();
+        logoEl.preload = "auto";
+        logoEl.loop = true;
+        const v = () => logoVid();
+        logoEl.addEventListener("playing", () => { const vid = v(); if (vid) { vid.currentTime = logoEl.currentTime; vid.play().catch(() => {}); } renderLogoCard(); });
+        logoEl.addEventListener("pause", () => { const vid = v(); if (vid) vid.pause(); renderLogoCard(); });
+        logoEl.addEventListener("seeked", () => { const vid = v(); if (vid) vid.currentTime = logoEl.currentTime; });
+        logoEl.addEventListener("timeupdate", () => {
+          const vid = v();
+          if (vid && !logoEl.paused && Math.abs(vid.currentTime - logoEl.currentTime) > 0.35) vid.currentTime = logoEl.currentTime;
+        });
+        logoEl.addEventListener("error", () => { logoNote = "couldn't load the music"; renderLogoCard(); });
+      }
+      if (logoTrack !== id) { logoTrack = id; logoEl.src = trackUrl(id); }
+      return logoEl;
+    }
+    let logoNote = "";
+    function logoPlay(force) {
+      if (!force && musicOff()) return;
+      const id = logoPick();
+      logoEnsure(id);
+      if (musicPlaying()) { logoResume = true; musicEl.pause(); }
+      logoEl.volume = 0;
+      logoNote = "loading…";
+      const p = logoEl.play();
+      if (p && p.catch) p.catch((err) => {
+        logoNote = (err && err.name === "NotAllowedError") ? "tap ▶ to play" : "couldn't play";
+        renderLogoCard();
+      });
+      p && p.then && p.then(() => { logoNote = ""; renderLogoCard(); }).catch(() => {});
+      fadeTo(logoEl, trackVol(id), 1200);
+      updateMediaSession();
+      renderLogoCard();
+    }
+    function logoStop(quick) {
+      logoNote = "";
+      if (!logoEl || logoEl.paused) { renderLogoCard(); return; }
+      if (quick) { logoEl.pause(); renderLogoCard(); return; }
+      fadeTo(logoEl, 0, 900, () => { logoEl.pause(); renderLogoCard(); });
+    }
+    function logoSwitch(id) {
+      if (!LOGO_TRACKS.includes(id)) return;
+      try { localStorage.setItem(LOGO_PICK_KEY, id); } catch { /* ignore */ }
+      const was = logoEl && !logoEl.paused;
+      const vid = logoVid();
+      if (vid) {
+        vid.src = MUSIC_BASE + TRACKS[id].viz + "?v=1";
+        vid.classList.toggle("wide", TRACKS[id].vizShape === "wide");
+      }
+      if (logoEl) { logoEl.pause(); logoTrack = null; }
+      if (was || !musicOff()) { setMusicOff(false); logoPlay(true); }
+      renderLogoCard();
+    }
+    function renderLogoCard() {
+      const card = document.querySelector("#logoView .lv-music");
+      if (!card) return;
+      const id = logoPick();
+      const on = !!(logoEl && !logoEl.paused);
+      const t = card.querySelector(".lv-mtext b"); if (t) t.textContent = TRACKS[id].title;
+      const sub = card.querySelector("#lvMusicSub");
+      if (sub) { sub.textContent = logoNote || MUSIC_ARTIST; sub.classList.toggle("note", !!logoNote); }
+      const btn = card.querySelector("#lvMusicBtn"); if (btn) btn.textContent = on ? "■" : "▶";
+      card.querySelectorAll(".lv-pick button").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+    }
+    // Build the card on the logo screen
+    function buildLogoCard(v) {
+      const id = logoPick();
+      const card = document.createElement("div");
+      card.className = "lv-music";
+      card.innerHTML = `<video class="lv-vid${TRACKS[id].vizShape === "wide" ? " wide" : ""}" src="${MUSIC_BASE + TRACKS[id].viz}?v=1" muted playsinline preload="auto"></video>
+        <div class="lv-mtext"><b>${TRACKS[id].title}</b><span id="lvMusicSub">${MUSIC_ARTIST}</span>
+          <span class="lv-pick">${LOGO_TRACKS.map(t => `<button type="button" data-id="${t}">${TRACKS[t].title}</button>`).join("")}</span></div>
+        <button type="button" id="lvMusicBtn" class="lv-mbtn" aria-label="Play or stop the music">▶</button>`;
+      card.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const pick = e.target.closest && e.target.closest(".lv-pick button");
+        if (pick) { logoSwitch(pick.dataset.id); return; }
+        if (logoEl && !logoEl.paused) { setMusicOff(true); logoStop(); }
+        else { setMusicOff(false); logoPlay(true); }
+      });
+      v.appendChild(card);
+      renderLogoCard();
+    }
+
+    // ---- The bottom mini player ----------------------------------------------
+    //  ♪ ▶ when paused; ♪ ❚❚ ⏭ when playing (the song's name shows for a moment
+    //  as each one starts). Tap ♪ for the playlist, shuffle and previous.
+    let chipBrief = false, chipBriefTimer = null;
+    function musicAnnounce() {
+      chipBrief = true;
+      clearTimeout(chipBriefTimer);
+      chipBriefTimer = setTimeout(() => { chipBrief = false; renderMusicUI(); }, 2500);
+    }
     function renderMusicUI(playing) {
       const on = playing ?? musicPlaying();
-      // The name shows for a moment when the music starts, then gets out of the way
-      if (on && !chipWasOn) {
-        chipBrief = true;
-        clearTimeout(chipBriefTimer);
-        chipBriefTimer = setTimeout(() => { chipBrief = false; renderMusicUI(); }, 2000);
-      }
-      chipWasOn = !!on;
       let chip = document.getElementById("musicChip");
       if (!chip) {
-        chip = document.createElement("button");
-        chip.type = "button";
+        chip = document.createElement("div");
         chip.id = "musicChip";
         chip.className = "music-chip hidden-el";
         chip.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (musicPlaying()) { musicBg = false; setMusicOff(true); musicStop(); }
-          else { musicBg = true; setMusicOff(false); musicPlay(true); }
+          const b = e.target.closest && e.target.closest("[data-act]");
+          const act = b ? b.dataset.act : "menu";
+          if (act === "play") {
+            if (musicPlaying()) { setMusicOff(true); musicStop(); }
+            else { setMusicOff(false); musicPlay(true); }
+          } else if (act === "next") musicNext();
+          else toggleMusicMenu();
         });
         document.body.appendChild(chip);
       }
+      const tr = TRACKS[musicTrackId()];
       chip.classList.toggle("playing", !!(on && chipBrief));
-      chip.innerHTML = on && chipBrief
-        ? `<span class="mc-note">♪</span> ${MUSIC.title} <span class="mc-artist">· ${MUSIC.artist}</span> <span class="mc-x">❚❚</span>`
-        : `<span class="mc-note">♪</span> <span class="mc-x">${on ? "❚❚" : "▶"}</span>`;
-      chip.title = on ? "Pause the music" : `Play ${MUSIC.title} by ${MUSIC.artist} as background music`;
+      chip.innerHTML = `<span class="mc-note" data-act="menu" title="Playlist">♪</span>` +
+        (on && chipBrief ? ` <span class="mc-title" data-act="menu">${tr.title} <span class="mc-artist">· ${MUSIC_ARTIST}</span></span>` : "") +
+        ` <span class="mc-x" data-act="play" title="${on ? "Pause" : "Play " + MUSIC_ARTIST + " as background music"}">${on ? "❚❚" : "▶"}</span>` +
+        (on ? ` <span class="mc-x" data-act="next" title="Next song">⏭</span>` : "");
       const lv = document.getElementById("logoView");
       const lvOpen = !!(lv && !lv.classList.contains("hidden-el"));
       chip.classList.toggle("hidden-el", lvOpen || document.body.classList.contains("intro-on") || !!document.querySelector(".screensaver"));
-      const pb = document.getElementById("lvMusicBtn");
-      if (pb) pb.textContent = on ? "■" : "▶";
       const ip = document.getElementById("introPause");
       if (ip) ip.textContent = on ? "❚❚" : "▶";
-      const sub = document.getElementById("lvMusicSub");
-      if (sub) {
-        sub.textContent = musicNote || MUSIC.artist;
-        sub.classList.toggle("note", !!musicNote);
+      const sp = document.getElementById("saverPause");
+      if (sp) sp.textContent = on ? "❚❚" : "▶";
+      renderMusicMenu();
+    }
+    function toggleMusicMenu(force) {
+      let m = document.getElementById("musicMenu");
+      if (!m) {
+        m = document.createElement("div");
+        m.id = "musicMenu";
+        m.className = "music-menu hidden-el";
+        m.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const b = e.target.closest && e.target.closest("[data-act]");
+          if (!b) return;
+          const a = b.dataset.act;
+          if (a === "prev") musicPrev();
+          else if (a === "next") musicNext();
+          else if (a === "play") { if (musicPlaying()) { setMusicOff(true); musicStop(); } else { setMusicOff(false); musicPlay(true); } }
+          else if (a === "shuffle") { try { localStorage.setItem(SHUFFLE_KEY, shuffleOn() ? "0" : "1"); } catch { /* ignore */ } renderMusicMenu(); }
+          else if (a === "track") musicPick(b.dataset.id);
+        });
+        document.body.appendChild(m);
+        document.addEventListener("click", (e) => {
+          const chip = document.getElementById("musicChip");
+          if (!m.contains(e.target) && !(chip && chip.contains(e.target))) m.classList.add("hidden-el");
+        });
       }
+      const show = force ?? m.classList.contains("hidden-el");
+      m.classList.toggle("hidden-el", !show);
+      renderMusicMenu();
+    }
+    function renderMusicMenu() {
+      const m = document.getElementById("musicMenu");
+      if (!m || m.classList.contains("hidden-el")) return;
+      const on = musicPlaying(), cur = musicTrackId();
+      m.innerHTML = `<div class="mm-head">♪ ${MUSIC_ARTIST}</div>` +
+        PLAYLIST.map(id => `<button type="button" class="mm-track${id === cur ? " cur" : ""}" data-act="track" data-id="${id}">` +
+          `${id === cur && on ? "▶ " : ""}${TRACKS[id].title}</button>`).join("") +
+        `<div class="mm-ctrl"><button type="button" data-act="prev" title="Previous">⏮</button>` +
+        `<button type="button" data-act="play" title="${on ? "Pause" : "Play"}">${on ? "❚❚" : "▶"}</button>` +
+        `<button type="button" data-act="next" title="Next">⏭</button>` +
+        `<button type="button" data-act="shuffle" class="${shuffleOn() ? "on" : ""}" title="Shuffle">🔀</button></div>`;
     }
 
     // ---- First visit: the StateBoard video plays right away (silent: browsers
@@ -14840,6 +15076,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       });
       document.body.appendChild(pause);
 
+      // The opening music is the first song in the playlist (Beet Syrup)
+      musicEnsure();
+      if (musicIdx !== 0) musicLoad(0);
       // Some browsers do allow sound straight away; try, quietly
       musicPlay(false);
       setTimeout(() => { if (musicPlaying() && musicEl.currentTime < 3) creditGo(); }, 400);
@@ -14930,8 +15169,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       btn.textContent = musicPlaying() ? "❚❚" : "▶";
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (musicPlaying()) { musicBg = false; setMusicOff(true); musicStop(); }
-        else { musicBg = true; setMusicOff(false); musicPlay(true); }
+        if (musicPlaying()) { setMusicOff(true); musicStop(); }
+        else { setMusicOff(false); musicPlay(true); }
         setTimeout(() => { btn.textContent = musicPlaying() ? "❚❚" : "▶"; }, 50);
       });
       wrap.appendChild(btn);
@@ -15941,7 +16180,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const l = document.createElement("span");
       l.textContent = item.label;
       const pr = document.createElement("b");
-      pr.textContent = isOwnerMode() ? "Free (owner)" : money(item.price);
+      pr.textContent = isOwnerMode() ? `Free (owner · ${money(item.price)})` : money(item.price);
       line.append(l, pr);
 
       // Real payments on, but not signed in yet: sign in first, then come back here
