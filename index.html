@@ -2151,6 +2151,37 @@
     body.tools-hidden .skill-badge { flex-basis: auto; margin-left: 0; font-size: 0.64rem; padding: 2px 8px; }
     @media (max-width: 640px) { .skill-badge { margin-left: 0; } }
 
+    .import-sheet { font-size: 0.78rem; color: #9fb0e0; display: inline-flex; gap: 6px; align-items: center; }
+    .import-sheet select {
+      background: rgba(10, 14, 30, 0.9); color: #e8eeff; border: 1px solid rgba(143, 180, 255, 0.35);
+      border-radius: 8px; padding: 2px 6px; font: inherit; font-size: 0.78rem;
+    }
+
+    .busy-overlay {
+      position: fixed; inset: 0; z-index: 10040;   /* above panels, under dialogs */
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(3, 5, 12, 0.55);
+      backdrop-filter: blur(2px);
+    }
+    .busy-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; overflow: hidden; }
+    .busy-bar-fill, .busy-track-fill {
+      position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+      background: linear-gradient(90deg, transparent, #45e0ff, #a78bfa, #ff5fa2, transparent);
+      will-change: transform;
+      animation: busySlide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .busy-card {
+      min-width: 240px; max-width: 86vw; padding: 16px 20px; border-radius: 14px;
+      background: rgba(10, 14, 28, 0.95); border: 1px solid rgba(143, 180, 255, 0.35);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); text-align: center;
+    }
+    .busy-title { font-size: 0.92rem; font-weight: 600; color: #eef3ff; letter-spacing: 0.02em; }
+    .busy-sub { font-size: 0.76rem; color: #9aa3c2; margin-top: 4px; }
+    .busy-sub:empty { display: none; }
+    .busy-track { position: relative; height: 4px; margin-top: 12px; border-radius: 99px; overflow: hidden; background: rgba(143, 180, 255, 0.15); }
+    @keyframes busySlide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) { .busy-bar-fill, .busy-track-fill { animation-duration: 3s; } }
+
     .store-forever {
       margin-top: 8px;
       padding: 7px 10px;
@@ -3318,6 +3349,16 @@
     </div>
   </div>
 
+  <!-- BUSY: shown while something heavy runs (first-time learning, big imports) -->
+  <div id="busyOverlay" class="busy-overlay hidden-el" role="status" aria-live="polite">
+    <div class="busy-bar"><div class="busy-bar-fill"></div></div>
+    <div class="busy-card">
+      <div class="busy-title" id="busyTitle">Working…</div>
+      <div class="busy-sub" id="busySub"></div>
+      <div class="busy-track"><div class="busy-track-fill"></div></div>
+    </div>
+  </div>
+
   <!-- HOW IT WORKS: the method, tucked away for the curious -->
   <div id="howOverlay" class="onboarding-overlay hidden" role="dialog" aria-labelledby="howTitle">
     <div class="onboarding-modal about-modal how-modal">
@@ -3674,7 +3715,7 @@
         <div>
           <div class="onboarding-title">Import data</div>
           <div class="onboarding-subtitle">
-            Copy cells from Excel, Google Sheets or Numbers and paste them here, or choose a CSV file.
+            Copy cells from Excel, Google Sheets or Numbers and paste them here, or choose a file (CSV, Excel or OpenDocument).
             Every number column becomes a fader and every row becomes an entry.
           </div>
         </div>
@@ -3717,12 +3758,13 @@
           placeholder="Paste your rows here (Ctrl+V / Cmd+V). Include the header row if you have one."></textarea>
         <div class="builder-actions">
           <label class="btn-secondary file-btn">
-            Choose CSV file
-            <input id="importFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden />
+            Choose file
+            <input id="importFile" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.xlsm,.ods,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet" hidden />
           </label>
           <button type="button" id="importTemplate" class="btn-secondary" title="Two weeks of example check-ins: a Date column, one column per thing you track, and optional Notes">Example CSV</button>
           <button type="button" id="importTemplateBoard" class="btn-secondary hidden-el" title="Your board's fader names as columns, with dates to fill in">Blank sheet for this board</button>
           <span id="importFileName"></span>
+          <label id="importSheetRow" class="import-sheet hidden-el">Sheet <select id="importSheet"></select></label>
         </div>
         <div id="importTimeRow" class="import-time hidden-el">
           <label>Timestamp column
@@ -5813,7 +5855,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 11:53 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 19:35 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -7169,8 +7211,17 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     //  THE TICK: the field evolves in real time, whether or not you touch it
     // -------------------------------------------------------------------------
 
+    let tickGate = false;
     function tick() {
       if (!rawState) return;
+      if (!tickGate && ucfWillBeSlow()) {
+        // First-time learning on a big board: show the bar, then do it
+        tickGate = true;
+        const n = stateHistory.length, N = FIELD_IDS.length;
+        busyRun("Learning your data…", `${N.toLocaleString()} faders × ${n.toLocaleString()} entries. First time only, it's saved after this.`,
+          () => { tick(); }).finally(() => { tickGate = false; });
+        return;
+      }
       const now = Date.now();
       if (!smoothedState) snapTo(rawState, now);
 
@@ -7809,6 +7860,43 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       if (pill) pill.classList.toggle("pill-low", lowSkillOn);
       const note = document.getElementById("anLowSkill");
       if (note) note.classList.toggle("hidden-el", !lowSkillOn);
+    }
+
+    // ---- Busy overlay for slow moments ----------------------------------------
+    // The work itself runs in one go (the page can't redraw meanwhile), so the bar
+    // uses a transform animation, which the browser keeps moving on its own.
+    // busyRun shows it, waits for it to be on screen, then runs the work.
+    let busyDepth = 0;
+    function showBusy(title, sub) {
+      const o = document.getElementById("busyOverlay");
+      if (!o) return;
+      busyDepth++;
+      setText("busyTitle", title || "Working…");
+      setText("busySub", sub || "");
+      o.classList.remove("hidden-el");
+    }
+    function hideBusy() {
+      busyDepth = Math.max(0, busyDepth - 1);
+      if (!busyDepth) { const o = document.getElementById("busyOverlay"); if (o) o.classList.add("hidden-el"); }
+    }
+    const nextPaint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+    async function busyRun(title, sub, work) {
+      showBusy(title, sub);
+      try { await nextPaint(); return await work(); }
+      finally { hideBusy(); }
+    }
+    // Would runUCF have to learn from scratch on a big board right now?
+    let ucfSlowChecked = null;
+    function ucfWillBeSlow() {
+      if (isClassic() || !activeBoard || !stateHistory.length) return false;
+      const last = stateHistory[stateHistory.length - 1];
+      const cacheKey = activeBoard.id + ":" + boardRev + ":" + fieldScopeKey() + ":" + stateHistory.length + ":" +
+        (last ? last.t : 0) + ":" + dayKey(Date.now());
+      if (ucfCache.key === cacheKey || ucfSlowChecked === cacheKey) return false;
+      ucfSlowChecked = cacheKey;
+      if (stateHistory.length * FIELD_IDS.length < 15000) return false;
+      const fp = learnFingerprint();
+      return !(fp && loadLearned(fp));
     }
 
     function setText(id, text) {
@@ -10426,11 +10514,14 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     function hoverDateText(t, pts) {
       const d = new Date(t);
       // How far apart the entries are decides how precise the date should be
-      let gap = Infinity;
-      for (let i = 1; i < pts.length; i++) gap = Math.min(gap, Math.max(1, pts[i].t - pts[i - 1].t));
+      // (the typical gap, so a daylight-saving 23-hour day doesn't count as "hourly")
+      const gaps = [];
+      for (let i = 1; i < pts.length; i++) gaps.push(Math.max(1, pts[i].t - pts[i - 1].t));
+      gaps.sort((a, b) => a - b);
+      const gap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : Infinity;
       const DAY = 86400000;
       if (gap >= 27 * DAY) return d.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-      if (gap >= DAY) return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      if (gap >= 0.9 * DAY) return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
       return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) + ", " +
         d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
     }
@@ -11407,7 +11498,12 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
 
     function initBoardUI() {
       const select = document.getElementById("boardSelect");
-      if (select) select.addEventListener("change", () => setActiveBoard(select.value));
+      if (select) select.addEventListener("change", () => {
+        const target = boards.find(b => b.id === select.value);
+        if (target && target.sliders && target.sliders.length > 120) {
+          busyRun("Opening board…", `${target.sliders.length.toLocaleString()} faders`, () => setActiveBoard(select.value));
+        } else setActiveBoard(select.value);
+      });
       const logBtn = document.getElementById("logEntryBtn");
       if (logBtn) logBtn.addEventListener("click", logEntry);
       document.querySelectorAll("#entryModeSwitch button").forEach(b =>
@@ -12271,6 +12367,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       document.getElementById("importTimeFmt").value = "auto";
       document.getElementById("importText").value = "";
       document.getElementById("importFile").value = "";
+      document.getElementById("importSheetRow").classList.add("hidden-el");
       setText("importFileName", "");
       clearSample();
       // "Blank sheet for this board" only when the board has its own fader names
@@ -12302,6 +12399,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       setText("sampleNote", SAMPLE_NOTES[kind]);
       document.getElementById("importText").value = csv;
       document.getElementById("importFile").value = "";
+      document.getElementById("importSheetRow").classList.add("hidden-el");
       setText("importFileName", name + " (free sample)");
       importState.fmt = "auto";
       document.getElementById("importTimeFmt").value = "auto";
@@ -12405,7 +12503,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       if (!a.timeCol) {
         status.className = "import-time-status bad";
         status.textContent = "No timestamp column found. Choose it above, or add one to your file " +
-          "(format YYYY-MM-DD, or YYYY-MM-DD HH:MM:SS with times). The Example CSV shows the layout.";
+          "(format YYYY-MM-DD, or YYYY-MM-DD HH:MM:SS with times). The Example CSV shows the layout. " +
+          "If each row is a category (like farm sizes, regions or age groups) rather than a date, the file is a " +
+          "one-time snapshot: StateBoard learns how things change over time, so it needs the same table repeated across dates.";
       } else if (!a.timeOk) {
         status.className = "import-time-status bad";
         status.textContent = `Only ${a.data.length} of ${a.data.length + a.badTimes} timestamps match that format ` +
@@ -12645,6 +12745,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     async function runImport() {
       const a = importState && importState.analysis;
       if (!a || a.error || !importState.selected.size || !a.timeCol || !a.timeOk) return;
+      importBusy = false;
+      try { return await runImportWork(a); } finally { if (importBusy) { importBusy = false; hideBusy(); } }
+    }
+    let importBusy = false;
+    async function runImportWork(a) {
       const isSample = !!importState.sample;
       if (!isSample && importState.pendingSlot) {
         // Now the new board is really needed: create it and land the data on it
@@ -12672,6 +12777,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         return;
       }
       if (!importState) return;
+      if (a.data.length * importState.selected.size > 15000) {
+        showBusy("Importing…", `${importState.selected.size.toLocaleString()} columns × ${a.data.length.toLocaleString()} rows`);
+        importBusy = true;
+        await nextPaint();
+      }
 
       const chosen = a.numeric.filter(c => importState.selected.has(c.index));
       const sliders = chosen.map((c, i) => sliderForColumn(c, "v" + (i + 1)));
@@ -12778,11 +12888,23 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       document.getElementById("importFile").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        if (/\.(xlsx|xls|numbers)$/i.test(file.name)) {
+        document.getElementById("importSheetRow").classList.add("hidden-el");
+        if (/\.numbers$/i.test(file.name)) {
           document.getElementById("importError").textContent =
-            "That's a spreadsheet file, not a CSV. Open it, select the cells, copy, and paste them above (or save it as CSV).";
+            "Numbers files can't be read directly. In Numbers, choose File › Export To › CSV (or Excel), or select the cells, copy, and paste them above.";
           return;
         }
+        if (/\.(xlsx|xlsm|xls|ods)$/i.test(file.name)) { importSpreadsheet(file); return; }
+        // A spreadsheet renamed to .csv is still a spreadsheet inside: check the first
+        // bytes (old Excel starts D0 CF 11 E0, new Excel and OpenDocument are zip files "PK")
+        file.slice(0, 4).arrayBuffer().then(head => {
+          const b = new Uint8Array(head);
+          const isOle = b[0] === 0xD0 && b[1] === 0xCF && b[2] === 0x11 && b[3] === 0xE0;
+          const isZip = b[0] === 0x50 && b[1] === 0x4B && b[2] === 0x03 && b[3] === 0x04;
+          if (isOle || isZip) importSpreadsheet(file);
+          else readAsText();
+        }).catch(readAsText);
+        function readAsText() {
         const reader = new FileReader();
         reader.onload = () => {
           const raw = String(reader.result || "");
@@ -12792,7 +12914,88 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           analyzeImport(raw);
         };
         reader.readAsText(file);
+        }
       });
+    }
+
+    // ---- Excel / OpenDocument files --------------------------------------------
+    // Read with SheetJS, loaded only the first time someone picks a spreadsheet file.
+    // The sheet becomes CSV and goes through the normal import, so everything the
+    // CSV import handles (dates, units rows, sideways tables…) works the same.
+    let sheetLibPromise = null;
+    function loadSheetLib() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      if (!sheetLibPromise) sheetLibPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+        sc.async = true;
+        sc.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error("not loaded"));
+        sc.onerror = () => { sheetLibPromise = null; reject(new Error("offline")); };
+        document.head.appendChild(sc);
+      });
+      return sheetLibPromise;
+    }
+    function sheetToCsv(XLSX, ws) {
+      // rawNumbers: write 4712, not the displayed "4,712" (which would read as a decimal comma)
+      return XLSX.utils.sheet_to_csv(ws, { dateNF: "yyyy-mm-dd hh:mm:ss", blankrows: false, strip: true, rawNumbers: true });
+    }
+    async function importSpreadsheet(file) {
+      const err = document.getElementById("importError");
+      const nameEl = document.getElementById("importFileName");
+      err.textContent = "";
+      setText("importFileName", `Reading ${file.name}…`);
+      let XLSX;
+      try { XLSX = await loadSheetLib(); }
+      catch {
+        setText("importFileName", "");
+        err.textContent = "Couldn't load the spreadsheet reader (are you offline?). Save the file as CSV, or copy the cells and paste them above.";
+        return;
+      }
+      let wb;
+      try {
+        const buf = await file.arrayBuffer();
+        wb = XLSX.read(buf, { type: "array", cellDates: true, dateNF: "yyyy-mm-dd hh:mm:ss" });
+      } catch {
+        setText("importFileName", "");
+        err.textContent = "That file couldn't be read as a spreadsheet. Try saving it as CSV, or copy the cells and paste them above.";
+        return;
+      }
+      // Sheets with data, biggest first chosen by default
+      const sheets = wb.SheetNames.map(name => {
+        const ws = wb.Sheets[name];
+        const ref = ws && ws["!ref"] ? XLSX.utils.decode_range(ws["!ref"]) : null;
+        const cells = ref ? (ref.e.r - ref.s.r + 1) * (ref.e.c - ref.s.c + 1) : 0;
+        return { name, ws, cells };
+      }).filter(x => x.cells > 1);
+      if (!sheets.length) {
+        setText("importFileName", "");
+        err.textContent = "That spreadsheet looks empty.";
+        return;
+      }
+      const best = sheets.reduce((a, b) => (b.cells > a.cells ? b : a));
+      const text = document.getElementById("importText");
+      const load = (sh) => {
+        const raw = sheetToCsv(XLSX, sh.ws);
+        text.value = raw.length > 200000 ? raw.slice(0, 200000) + "\n…(preview cut off; the whole sheet will be imported)" : raw;
+        setText("importFileName", `${file.name}${sheets.length > 1 ? "" : ` · ${sh.name}`} (${Math.round(file.size / 1024).toLocaleString()} KB)`);
+        clearSample();
+        analyzeImport(raw);
+      };
+      const row = document.getElementById("importSheetRow");
+      const sel = document.getElementById("importSheet");
+      if (sheets.length > 1) {
+        sel.innerHTML = "";
+        sheets.forEach((sh, i) => {
+          const o = document.createElement("option");
+          o.value = String(i);
+          o.textContent = sh.name;
+          if (sh === best) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.onchange = () => load(sheets[+sel.value]);
+        row.classList.remove("hidden-el");
+      } else row.classList.add("hidden-el");
+      load(best);
     }
 
     // =========================================================================
