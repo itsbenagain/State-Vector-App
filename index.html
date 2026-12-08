@@ -687,6 +687,47 @@
     }
     .sample-card:hover, .sample-card:focus-visible { border-color: rgba(127, 255, 176, 0.7); transform: translateY(-2px); }
     .sample-card .sc-emoji { font-size: 1.6rem; }
+    .sound-wrap { position: relative; display: inline-flex; }
+    .sound-btn {
+      background: transparent; border: 1px solid rgba(169, 188, 240, 0.35); border-radius: 999px;
+      font-size: 0.85rem; line-height: 1; padding: 4px 8px; cursor: pointer; opacity: 0.75;
+    }
+    .sound-btn.on { opacity: 1; border-color: rgba(127, 255, 176, 0.55); }
+    .sound-menu {
+      position: fixed; z-index: 60; width: 15.5rem;
+      background: #121628; border: 1px solid rgba(169, 188, 240, 0.35); border-radius: 12px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55); font-size: 0.82rem; color: #dfe6ff; text-align: left;
+    }
+    .sound-menu.hidden-el { display: none; }
+    .sound-menu label { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; cursor: pointer; }
+    .sound-menu small { color: #8f9bc4; font-size: 0.7rem; flex-basis: 100%; margin-left: 22px; margin-top: -4px; }
+    .sound-menu .snd-vol input { flex: 1; }
+    .sound-menu .snd-note { font-size: 0.68rem; color: #8f9bc4; line-height: 1.35; }
+    .lv-music {
+      display: flex; align-items: center; gap: 10px; margin-top: 18px;
+      background: rgba(10, 13, 28, 0.72); border: 1px solid rgba(169, 188, 240, 0.3);
+      border-radius: 14px; padding: 6px 10px 6px 6px; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .lv-vid { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; background: #000; display: block; }
+    .lv-mtext { display: flex; flex-direction: column; text-align: left; line-height: 1.2; }
+    .lv-mtext b { color: #f2f5ff; font-size: 0.9rem; letter-spacing: 0.03em; }
+    .lv-mtext span { color: #ffb347; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .lv-mbtn {
+      margin-left: 6px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(127, 255, 176, 0.5);
+      background: rgba(127, 255, 176, 0.1); color: #bfffd6; font-size: 0.8rem; cursor: pointer;
+    }
+    .music-chip {
+      position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10100;
+      background: rgba(10, 13, 28, 0.88); border: 1px solid rgba(255, 179, 71, 0.5); border-radius: 999px;
+      color: #f2f5ff; font: inherit; font-size: 0.72rem; padding: 6px 12px; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+    .music-chip .mc-note { color: #ffb347; }
+    .music-chip .mc-artist { color: #a9b4d8; }
+    .music-chip .mc-x { margin-left: 4px; color: #ffb347; }
+    @media (max-width: 640px) { .music-chip { bottom: calc(78px + env(safe-area-inset-bottom)); } }
     .ro-tag {
       display: inline-block; vertical-align: middle; margin-left: 8px;
       font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
@@ -5743,6 +5784,13 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
           <span id="rideNote" class="ride-note hidden-el" title="Ride mode: every move is saved automatically with its time">● riding</span>
           <button type="button" id="streakBadge" class="header-btn streak-btn"></button>
           <button type="button" id="accountPill" class="account-pill hidden-el"></button>
+          <span class="sound-wrap">
+            <button type="button" id="soundBtn" class="sound-btn" aria-label="Sound">🔇</button>
+            <div id="soundMenu" class="sound-menu hidden-el">
+              <label><input type="checkbox" id="sndOn" /> Sounds <small>fader ticks, chimes</small></label>
+              <label class="snd-vol">Volume <input type="range" id="sndVol" min="0.05" max="1" step="0.05" /></label>
+            </div>
+          </span>
           <button type="button" id="reviewBtn" class="header-btn">My Month</button>
           <button type="button" id="clearChaosBtn" class="header-btn">Clear Chaos</button>
           <button type="button" id="restartClockBtn" class="header-btn">Restart Clock</button>
@@ -5945,7 +5993,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 23:27 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 03:35 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6210,9 +6258,12 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       const o = document.getElementById("aboutOverlay");
       if (o) o.classList.add("hidden");
       safeSet(INTRO_KEY, "1");
+      musicStop();
     }
 
     function openLogoView() {
+      // Opened by tapping the logo: that tap allows sound
+      if (logoMode === "view") musicPlay(false);
       let v = document.getElementById("logoView");
       const logo = document.querySelector(".sb-brand .sb-logo");
       const ramp = document.querySelector(".sb-brand .sb-ramp");
@@ -6258,20 +6309,38 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         about.addEventListener("click", (e) => { e.stopPropagation(); closeLogoView(); openAbout(false); });
         v.appendChild(about);
       }
+      // Now-playing card: a small loop of the video and a play/stop button
+      const card = document.createElement("div");
+      card.className = "lv-music";
+      card.innerHTML = `<video class="lv-vid" src="${MUSIC.video}" autoplay muted loop playsinline></video>
+        <div class="lv-mtext"><b>${MUSIC.title}</b><span>${MUSIC.artist}</span></div>
+        <button type="button" id="lvMusicBtn" class="lv-mbtn" aria-label="Play or stop the music">▶</button>`;
+      card.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (musicPlaying()) { setMusicOff(true); musicStop(); }
+        else { setMusicOff(false); musicPlay(true); }
+      });
+      v.appendChild(card);
+      renderMusicUI();
       const hint = document.createElement("div");
       hint.className = "lv-hint";
       hint.textContent = logoMode === "start" ? "tap anywhere to start"
         : ((document.getElementById("buildStamp") || {}).textContent || "") + " · tap anywhere to close";
       v.appendChild(hint);
       v.classList.remove("hidden-el");
+      renderMusicUI();
     }
     function closeLogoView() {
       const v = document.getElementById("logoView");
       if (!v || v.classList.contains("hidden-el")) return;
       v.classList.add("hidden-el");
       if (logoMode === "start") {
+        // The first tap of a new visitor: the music carries on into the welcome
         logoMode = "view";
+        musicPlay(false);
         openAbout(true);
+      } else {
+        musicStop();
       }
     }
     function startIntroIfNew() {
@@ -7098,6 +7167,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       const now = Date.now();
       const newState = getStateVector();
       const changed = !rawState || !statesEqual(rawState, newState);
+      if (rawState && SND.opts.on) for (const id of DIM_IDS) if (newState[id] !== rawState[id]) soundFader(id, newState[id]);
       rawState = newState;
 
       // Custom boards: moving faders only changes the live state.
@@ -8330,6 +8400,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       if (!set.has(k)) {
         set.add(k);
         saveCheckins(set);
+        soundCheckin();
       }
       updateStreakUI();
     }
@@ -11218,6 +11289,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       }
       persistLast(rawState, now);
       lastChangeTime = now;
+      soundLog();
       markCheckin(now);
       document.querySelectorAll(".empty-board-banner").forEach(x => x.remove());
       if (boardEl) boardEl.classList.remove("has-banner");
@@ -13336,6 +13408,204 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     }
 
 
+    // ---- Sound --------------------------------------------------------------------
+    //  All made in code (Web Audio), nothing to download. Off until you turn it on
+    //  with the speaker button; browsers only allow sound after a tap.
+    //   • Fader ticks: a soft note at each notch, higher as the value goes up
+    //   • Chimes: first check-in of the day, and logging an entry
+    const SOUND_KEY = "sbSound_v1";
+    const SND_BOOST = 3.2;
+    const SND = { ctx: null, master: null, lastNote: {}, opts: { on: false, vol: 0.6 } };
+    try { Object.assign(SND.opts, JSON.parse(localStorage.getItem(SOUND_KEY) || "{}")); } catch { /* ignore */ }
+
+    // A minor pentatonic, the safest scale: any two notes sound fine together
+    const PENTA = [0, 3, 5, 7, 10];
+    function pentaHz(i, base = 220) {
+      const oct = Math.floor(i / 5), step = ((i % 5) + 5) % 5;
+      return base * Math.pow(2, oct + PENTA[step] / 12);
+    }
+
+    function soundSave() { try { localStorage.setItem(SOUND_KEY, JSON.stringify(SND.opts)); } catch { /* ignore */ } }
+
+    function soundCtx() {
+      if (!SND.opts.on) return null;
+      if (!SND.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        SND.ctx = new AC();
+        SND.master = SND.ctx.createGain();
+        SND.master.gain.value = SND.opts.vol * SND_BOOST;
+        // A touch of echo so the little sounds feel like they're in a room
+        const dly = SND.ctx.createDelay(1), fb = SND.ctx.createGain(), wet = SND.ctx.createGain();
+        dly.delayTime.value = 0.23; fb.gain.value = 0.28; wet.gain.value = 0.22;
+        SND.fx = SND.ctx.createGain();
+        SND.fx.connect(SND.master); SND.fx.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(wet); wet.connect(SND.master);
+        // Gentle limiter so loud moments never clip
+        const lim = SND.ctx.createDynamicsCompressor();
+        lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 6; lim.attack.value = 0.004; lim.release.value = 0.2;
+        SND.master.connect(lim); lim.connect(SND.ctx.destination);
+      }
+      if (SND.ctx.state === "suspended") SND.ctx.resume().catch(() => {});
+      return SND.ctx;
+    }
+
+    // One short voice: a pitched blip with a quick fade
+    function blip(hz, { at = 0, dur = 0.12, gain = 0.12, type = "triangle", pan = 0, to = null, bus = null } = {}) {
+      const ctx = soundCtx();
+      if (!ctx) return;
+      const t = ctx.currentTime + at;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(hz, t);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      let out = g;
+      if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
+      o.connect(g); out.connect(bus || SND.fx);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    // A bell: sine plus a quiet bright partial
+    function bell(hz, at = 0, gain = 0.1) {
+      blip(hz, { at, dur: 1.1, gain, type: "sine" });
+      blip(hz * 2.76, { at, dur: 0.35, gain: gain * 0.25, type: "sine" });
+    }
+
+    // Fader moved: tick on the note its new value lands on
+    function soundFader(id, value) {
+      if (!SND.opts.on) return;
+      const d = DIM_MAP[id];
+      if (!d) return;
+      const span = (d.max - d.min) || 1;
+      const f = Math.max(0, Math.min(1, (value - d.min) / span));
+      const note = Math.round(f * 9);                    // two octaves of the scale
+      if (SND.lastNote[id] === note) return;
+      SND.lastNote[id] = note;
+      const idx = DIM_IDS.indexOf(id), n = DIM_IDS.length || 1;
+      blip(pentaHz(note, 330), { dur: 0.09, gain: 0.14, pan: n > 1 ? (idx / (n - 1)) * 1.2 - 0.6 : 0 });
+    }
+
+    function soundCheckin() {            // first check-in of the day: rising arpeggio
+      if (!SND.opts.on) return;
+      [0, 2, 3, 5].forEach((s, i) => bell(pentaHz(s + 5, 220), i * 0.11, 0.09));
+    }
+    function soundLog() {                // an entry was logged: two soft notes
+      if (!SND.opts.on) return;
+      bell(pentaHz(7, 220), 0, 0.08);
+      bell(pentaHz(9, 220), 0.12, 0.07);
+    }
+
+    // ---- Music: Medium B's "Beet Syrup" on the logo screen and the welcome
+    //  The files live next to the app on GitHub (music/), so the app stays small
+    //  and only loads them when the logo screen opens. Browsers only play sound
+    //  after a tap: tapping the logo, or the first tap on the welcome screen.
+    //  The ♪ chip in the corner stops it; the app remembers that choice.
+    const MUSIC = {
+      title: "Beet Syrup", artist: "Medium B",
+      audio: "https://itsbenagain.github.io/state-vector-app/music/beet-syrup.mp3",
+      video: "https://itsbenagain.github.io/state-vector-app/music/beet-syrup-preview.mp4",
+      vol: 0.55
+    };
+    const MUSIC_OFF_KEY = "sbMusicOff_v1";
+    let musicEl = null, musicFade = null;
+    function musicOff() { try { return localStorage.getItem(MUSIC_OFF_KEY) === "1"; } catch { return false; } }
+    function setMusicOff(off) { try { localStorage.setItem(MUSIC_OFF_KEY, off ? "1" : "0"); } catch { /* ignore */ } }
+    function musicFadeTo(target, ms, then) {
+      if (!musicEl) return;
+      clearInterval(musicFade);
+      const start = musicEl.volume, t0 = performance.now();
+      musicFade = setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / ms);
+        musicEl.volume = Math.max(0, Math.min(1, start + (target - start) * k));
+        if (k >= 1) { clearInterval(musicFade); if (then) then(); }
+      }, 40);
+    }
+    function musicPlay(force) {
+      if (!force && musicOff()) return;
+      if (!musicEl) {
+        musicEl = new Audio(MUSIC.audio);
+        musicEl.preload = "auto";
+        musicEl.loop = false;
+        musicEl.addEventListener("ended", () => renderMusicUI());
+      }
+      musicEl.volume = 0;
+      const p = musicEl.play();
+      if (p && p.catch) p.catch(() => renderMusicUI());
+      musicFadeTo(MUSIC.vol, 1500);
+      renderMusicUI(true);
+    }
+    function musicStop() {
+      if (!musicEl || musicEl.paused) { renderMusicUI(); return; }
+      musicFadeTo(0, 1400, () => { musicEl.pause(); renderMusicUI(); });
+      renderMusicUI(false);
+    }
+    function musicPlaying() { return !!(musicEl && !musicEl.paused && !musicEl.ended); }
+    function renderMusicUI(playing) {
+      const on = playing ?? musicPlaying();
+      let chip = document.getElementById("musicChip");
+      if (!chip) {
+        chip = document.createElement("button");
+        chip.type = "button";
+        chip.id = "musicChip";
+        chip.className = "music-chip hidden-el";
+        chip.addEventListener("click", (e) => { e.stopPropagation(); setMusicOff(true); musicStop(); });
+        document.body.appendChild(chip);
+      }
+      chip.innerHTML = `<span class="mc-note">♪</span> ${MUSIC.title} <span class="mc-artist">· ${MUSIC.artist}</span> <span class="mc-x">■</span>`;
+      chip.title = "Stop the music";
+      const lv = document.getElementById("logoView");
+      const lvOpen = !!(lv && !lv.classList.contains("hidden-el"));
+      chip.classList.toggle("hidden-el", !on || lvOpen);
+      const pb = document.getElementById("lvMusicBtn");
+      if (pb) pb.textContent = on ? "■" : "▶";
+    }
+
+    // ---- Speaker button and its little menu
+    function renderSoundUI() {
+      const b = document.getElementById("soundBtn");
+      if (b) {
+        b.textContent = SND.opts.on ? "🔊" : "🔇";
+        b.title = SND.opts.on ? "Sound on" : "Sound off";
+        b.classList.toggle("on", SND.opts.on);
+      }
+      const on = document.getElementById("sndOn"), vol = document.getElementById("sndVol");
+      if (on) on.checked = SND.opts.on;
+      if (vol) vol.value = String(SND.opts.vol);
+    }
+    function applySound() {
+      soundSave();
+      if (SND.opts.on) soundCtx();
+      if (SND.master) SND.master.gain.setTargetAtTime(SND.opts.on ? SND.opts.vol * SND_BOOST : 0, SND.ctx.currentTime, 0.05);
+      renderSoundUI();
+    }
+    function initSound() {
+      const b = document.getElementById("soundBtn"), menu = document.getElementById("soundMenu");
+      if (!b || !menu) return;
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!SND.opts.on) { SND.opts.on = true; applySound(); blip(pentaHz(5, 330), { dur: 0.15, gain: 0.08 }); }
+        menu.classList.toggle("hidden-el");
+        if (!menu.classList.contains("hidden-el")) {
+          // Keep the menu on screen wherever the button sits
+          const r = b.getBoundingClientRect(), w = menu.offsetWidth, vw = document.documentElement.clientWidth;
+          menu.style.left = Math.max(8, Math.min(vw - w - 8, r.right - w)) + "px";
+          menu.style.top = (r.bottom + 6) + "px";
+        }
+      });
+      document.addEventListener("click", (e) => { if (!menu.contains(e.target) && e.target !== b) menu.classList.add("hidden-el"); });
+      window.addEventListener("scroll", () => menu.classList.add("hidden-el"), { passive: true });
+      document.getElementById("sndOn").addEventListener("change", (e) => { SND.opts.on = e.target.checked; applySound(); });
+      document.getElementById("sndVol").addEventListener("input", (e) => { SND.opts.vol = Number(e.target.value); applySound(); });
+      // Sound was left on last time: start on the first tap (browser rule)
+      const wake = () => {
+        document.removeEventListener("pointerdown", wake, true);
+        if (SND.opts.on) applySound();
+      };
+      document.addEventListener("pointerdown", wake, true);
+      renderSoundUI();
+    }
+
     // ---- Cloud backup ---------------------------------------------------------
     //  Anyone who bought something (and the owner) gets a copy of their boards
     //  kept on the StateBoard server, so signing in on another device, or after
@@ -14527,6 +14797,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     function initStore() {
       document.getElementById("storeBtn").addEventListener("click", () => openStore({}));
       document.getElementById("storeClose").addEventListener("click", closeStore);
+      initSound();
       if (SERVER_URL) {
         loadAccountOnce();
         initSync();
