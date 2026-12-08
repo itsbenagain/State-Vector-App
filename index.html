@@ -724,7 +724,14 @@
       position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 10052;
       background: #05060d; transition: opacity 1.4s ease;
     }
-    .intro-bg.behind { z-index: 9990; }      /* after the first tap: behind the welcome and questions */
+    .intro-bg.behind { z-index: 9990; }
+    .screensaver {
+      position: fixed; inset: 0; z-index: 10090; background: #05060d;
+      opacity: 0; transition: opacity 0.9s ease; cursor: pointer;
+    }
+    .screensaver.on { opacity: 1; }
+    .screensaver .ss-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .screensaver .intro-pause { position: absolute; }      /* after the first tap: behind the welcome and questions */
     .intro-bg.leaving { opacity: 0; }
     .intro-tap { position: fixed; inset: 0; z-index: 10055; cursor: pointer; }
     .intro-credit {
@@ -5844,6 +5851,7 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
             <div id="soundMenu" class="sound-menu hidden-el">
               <label><input type="checkbox" id="sndOn" /> Sounds <small>fader ticks, chimes</small></label>
               <label class="snd-vol">Volume <input type="range" id="sndVol" min="0.05" max="1" step="0.05" /></label>
+              <label><input type="checkbox" id="sndSaver" /> Screensaver <small>the slideshow after 30 s idle</small></label>
             </div>
           </span>
           <button type="button" id="reviewBtn" class="header-btn">My Month</button>
@@ -6048,7 +6056,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 05:25 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 05:40 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -13650,7 +13658,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       chip.title = on ? "Pause the music" : `Play ${MUSIC.title} by ${MUSIC.artist} as background music`;
       const lv = document.getElementById("logoView");
       const lvOpen = !!(lv && !lv.classList.contains("hidden-el"));
-      chip.classList.toggle("hidden-el", lvOpen || document.body.classList.contains("intro-on"));
+      chip.classList.toggle("hidden-el", lvOpen || document.body.classList.contains("intro-on") || !!document.querySelector(".screensaver"));
       const pb = document.getElementById("lvMusicBtn");
       if (pb) pb.textContent = on ? "■" : "▶";
       const ip = document.getElementById("introPause");
@@ -13674,7 +13682,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const v = document.createElement("video");
       v.id = "introBg";
       v.className = "intro-bg";
-      v.src = MUSIC_BASE + (tall ? "intro-tall.mp4" : "intro-wide.mp4");
+      // ?v= makes browsers fetch the current file, not an older copy they kept
+      v.src = MUSIC_BASE + (tall ? "intro-tall.mp4" : "intro-wide.mp4") + "?v=2";
       v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
       v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
       document.body.appendChild(v);
@@ -13697,7 +13706,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         cr.classList.remove("away");
         cr.classList.add("in");
         clearTimeout(creditTimer);
-        creditTimer = setTimeout(() => cr.classList.add("away"), 7500);
+        // Phones have less room (it sits by the welcome card), so it leaves sooner
+        const stay = window.matchMedia("(max-width: 640px)").matches ? 3500 : 7500;
+        creditTimer = setTimeout(() => cr.classList.add("away"), stay);
       };
       introCreditGo = creditGo;
 
@@ -13759,6 +13770,113 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       introVid = null;
       document.body.classList.remove("intro-on");
       renderMusicUI();
+    }
+
+
+    // ---- Screensaver: after 30 seconds without a touch, key, scroll or mouse
+    //  move, the StateBoard slideshow fades in. Any touch brings you back (that
+    //  touch only wakes it; it doesn't press what's underneath). Silent, unless
+    //  Beet Syrup is already on from the bottom player. On/off in the speaker menu.
+    const SAVER_MS = 30000;
+    const SAVER_OFF_KEY = "sbSaverOff_v1";
+    let saverTimer = null, saverEl = null, saverPt = null, saverSwallow = 0;
+    function saverOff() { try { return localStorage.getItem(SAVER_OFF_KEY) === "1"; } catch { return false; } }
+    function saverBlocked() {
+      if (saverOff() || document.hidden) return true;
+      if (document.body.classList.contains("intro-on")) return true;
+      const open = (sel, hidden = "hidden") => { const e = document.querySelector(sel); return !!(e && !e.classList.contains(hidden)); };
+      if (open("#aboutOverlay") || open("#howOverlay") || open("#onboardingOverlay")) return true;
+      if (open("#logoView", "hidden-el") || open("#busyOverlay", "hidden-el")) return true;
+      if (document.querySelector(".onboarding-overlay:not(.hidden)")) return true;
+      const d = document.getElementById("sbDialog");
+      if (d && !d.classList.contains("hidden")) return true;
+      const a = document.activeElement;
+      if (a && (a.tagName === "INPUT" && a.type !== "range" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")) return true;
+      return false;
+    }
+    function saverArm() {
+      clearTimeout(saverTimer);
+      if (saverEl) return;
+      saverTimer = setTimeout(saverShow, SAVER_MS);
+    }
+    function saverShow() {
+      if (saverBlocked()) { saverArm(); return; }
+      const tall = window.innerWidth / Math.max(1, window.innerHeight) < 1;
+      // Same look as the opening screen: the slideshow, "tap anywhere to start",
+      // and the little music button (plays/pauses without leaving)
+      const wrap = document.createElement("div");
+      wrap.className = "screensaver";
+      const v = document.createElement("video");
+      v.className = "ss-vid";
+      v.src = MUSIC_BASE + (tall ? "intro-tall.mp4" : "intro-wide.mp4") + "?v=2";
+      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+      wrap.appendChild(v);
+      const hint = document.createElement("div");
+      hint.className = "intro-hint";
+      hint.textContent = "tap anywhere to start";
+      wrap.appendChild(hint);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "saverPause";
+      btn.className = "intro-pause";
+      btn.setAttribute("aria-label", "Play or pause the music");
+      btn.textContent = musicPlaying() ? "❚❚" : "▶";
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (musicPlaying()) { musicBg = false; setMusicOff(true); musicStop(); }
+        else { musicBg = true; setMusicOff(false); musicPlay(true); }
+        setTimeout(() => { btn.textContent = musicPlaying() ? "❚❚" : "▶"; }, 50);
+      });
+      wrap.appendChild(btn);
+      document.body.appendChild(wrap);
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+      requestAnimationFrame(() => wrap.classList.add("on"));
+      saverEl = wrap;
+      saverPt = null;
+      renderMusicUI();
+    }
+    function saverHide() {
+      const v = saverEl;
+      if (!v) return;
+      saverEl = null;
+      v.classList.remove("on");
+      setTimeout(() => { try { v.querySelector("video").pause(); } catch { /* ignore */ } v.remove(); renderMusicUI(); }, 700);
+      saverArm();
+    }
+    function initSaver() {
+      const wake = (e) => {
+        // the click that follows the waking tap shouldn't press anything either
+        if (e.type === "click" && Date.now() < saverSwallow) { e.preventDefault(); e.stopPropagation(); return; }
+        if (saverEl) {
+          // the music button works without leaving the screensaver
+          if (e.target && e.target.closest && e.target.closest("#saverPause")) return;
+          if (e.type === "mousemove") {
+            // a nudge of the mouse is enough, but not tiny jitter
+            if (!saverPt) { saverPt = [e.clientX, e.clientY]; return; }
+            if (Math.hypot(e.clientX - saverPt[0], e.clientY - saverPt[1]) < 12) return;
+          }
+          if (e.type === "pointerdown" || e.type === "click" || e.type === "keydown" || e.type === "touchstart") {
+            e.preventDefault(); e.stopPropagation();
+            saverSwallow = Date.now() + 600;
+          }
+          saverHide();
+          return;
+        }
+        saverArm();
+      };
+      ["pointerdown", "click", "keydown", "wheel", "scroll", "touchstart", "mousemove", "input"].forEach(t =>
+        window.addEventListener(t, wake, { capture: true, passive: false }));
+      document.addEventListener("visibilitychange", () => { if (document.hidden) saverHide(); else saverArm(); });
+      const cb = document.getElementById("sndSaver");
+      if (cb) {
+        cb.checked = !saverOff();
+        cb.addEventListener("change", () => {
+          try { localStorage.setItem(SAVER_OFF_KEY, cb.checked ? "0" : "1"); } catch { /* ignore */ }
+          saverArm();
+        });
+      }
+      saverArm();
     }
 
     // ---- Speaker button and its little menu
@@ -14998,6 +15116,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       document.getElementById("storeBtn").addEventListener("click", () => openStore({}));
       document.getElementById("storeClose").addEventListener("click", closeStore);
       initSound();
+      initSaver();
       if (SERVER_URL) {
         loadAccountOnce();
         initSync();
