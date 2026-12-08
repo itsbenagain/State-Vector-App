@@ -2142,6 +2142,32 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .account-pill {
+      background: rgba(69, 224, 255, 0.12);
+      border: 1px solid rgba(69, 224, 255, 0.7);
+      border-radius: 999px;
+      color: #aaf3ff;
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 15em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .store-backup { flex-basis: 100%; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+      font-size: 0.8rem; color: #bfffd6; margin-top: 6px; }
+    .account-pill:hover { filter: brightness(1.25); }
+    .account-pill.signed {
+      background: rgba(127, 255, 176, 0.08);
+      border-color: rgba(127, 255, 176, 0.45);
+      color: #bfffd6;
+      font-weight: 600;
+    }
+    .account-pill.warn { border-color: rgba(255, 213, 79, 0.6); color: #ffe082; background: rgba(255, 213, 79, 0.08); }
     .skill-badge.low {
       background: rgba(255, 138, 101, 0.12);
       border-color: rgba(255, 138, 101, 0.7);
@@ -2162,6 +2188,11 @@
       background: rgba(5, 12, 24, 0.85);
       color: #bff4ff; font-size: 1.2rem; font-weight: 600; letter-spacing: 0.06em;
       pointer-events: none;
+    }
+    .builder-size { font-size: 0.8rem; color: #9fb0e0; display: inline-flex; gap: 6px; align-items: center; }
+    .builder-size input {
+      width: 72px; background: rgba(10, 14, 30, 0.9); color: #e8eeff; border: 1px solid rgba(143, 180, 255, 0.35);
+      border-radius: 8px; padding: 3px 6px; font: inherit; font-size: 0.85rem;
     }
     .import-sheet { font-size: 0.78rem; color: #9fb0e0; display: inline-flex; gap: 6px; align-items: center; }
     .import-sheet select {
@@ -3466,9 +3497,13 @@
         <details class="how-sec">
           <summary>Your data</summary>
           <ul>
-            <li>Everything is worked out <b>in your browser, on your device</b>. Your entries aren't sent anywhere.</li>
-            <li>Export CSV any time to take your data with you. Purchases (when they open) only store what you bought,
-              tied to your email.</li>
+            <li>Everything is worked out <b>in your browser, on your device</b>. The analysis never runs anywhere else.</li>
+            <li>Your boards are saved in this browser. Clearing browser data, private windows, and Safari after about a week
+              without a visit can erase them, so export CSV or use cloud backup to keep a copy.</li>
+            <li><b>Cloud backup</b> comes with any purchase: while you're signed in, a copy of your boards and their data
+              is kept with your account, so signing in on another device brings them back. It's private to your email,
+              and nobody else can see it. Without a purchase, nothing leaves your device.</li>
+            <li>Purchases store what you bought, tied to your email.</li>
           </ul>
         </details>
 
@@ -3688,6 +3723,7 @@
           <button type="button" id="builderAdd" class="btn-secondary">+ Add fader</button>
           <button type="button" id="builderClassic" class="btn-secondary">Use Classic's 12 areas</button>
           <button type="button" id="builderFit" class="btn-secondary hidden-el" title="Set each fader's min and max to fit the values it actually has">Fit ranges to data</button>
+          <label id="builderSizeRow" class="builder-size hidden-el">Faders <input id="builderSize" type="number" min="1" step="1" inputmode="numeric" /></label>
           <span id="builderCount"></span>
         </div>
         <div id="builderError" class="lock-error"></div>
@@ -5667,6 +5703,7 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
           <button type="button" id="logEntryBtn" class="header-btn log-btn hidden-el">Log entry</button>
           <span id="rideNote" class="ride-note hidden-el" title="Ride mode: every move is saved automatically with its time">● riding</span>
           <button type="button" id="streakBadge" class="header-btn streak-btn"></button>
+          <button type="button" id="accountPill" class="account-pill hidden-el"></button>
           <button type="button" id="reviewBtn" class="header-btn">My Month</button>
           <button type="button" id="clearChaosBtn" class="header-btn">Clear Chaos</button>
           <button type="button" id="restartClockBtn" class="header-btn">Restart Clock</button>
@@ -5865,10 +5902,11 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       <div class="layout-reset-row">
         <button type="button" id="aboutBtn" class="lock-link">About</button>
         <button type="button" id="howBtn" class="lock-link">How it works</button>
+        <button type="button" id="accountBtn" class="lock-link hidden-el">Sign in</button>
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 19:41 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 21:07 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6327,6 +6365,14 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       if (aboutGo) aboutGo.addEventListener("click", closeAbout);
       const aboutBtn = document.getElementById("aboutBtn");
       if (aboutBtn) aboutBtn.addEventListener("click", () => openAbout(false));
+      const accBtn = document.getElementById("accountBtn");
+      const accPill = document.getElementById("accountPill");
+      if (accPill) accPill.addEventListener("click", () => openStore(account ? {} : { signIn: true }));
+      if (accBtn) {
+        accBtn.addEventListener("click", () => openStore(account ? {} : { signIn: true }));
+        updateAccountLink();
+        setInterval(updateAccountLink, 3000);   // picks up sign-in / sign-out wherever it happened
+      }
       const howO = document.getElementById("howOverlay");
       const howBtn = document.getElementById("howBtn");
       if (howBtn && howO) {
@@ -6504,6 +6550,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     let factoryResetting = false;   // once a factory reset starts, nothing may write data back
     function safeSet(key, value) {
       if (factoryResetting) return false;
+      syncMarkDirty(key);
       if (BIG.db && isBigKey(key)) {
         BIG.map.set(key, value);
         bigWrite(key, value);
@@ -6514,6 +6561,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
     // Remove from wherever it's kept (returns when big storage has finished)
     function safeRemove(key) {
+      if (!factoryResetting) syncMarkDirty(key);
       try { localStorage.removeItem(key); } catch { /* ignore */ }
       if (BIG.map.has(key) || (BIG.db && isBigKey(key))) {
         BIG.map.delete(key);
@@ -11570,7 +11618,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           });
           return;
         }
-        const size = slot ? slot.sliders : FREE_SLIDERS_PER_BOARD;
+        // Start with the whole space on small boards; on big ones start at 12 and let
+        // the size box take it up from there (nobody wants 100 blank faders to rename)
+        const size = slot ? (slot.sliders <= 40 ? slot.sliders : 12) : FREE_SLIDERS_PER_BOARD;
         builderDraft = {
           mode,
           board: { id: null, kind: "custom", name: "New Board", sliders: makeDefaultSliders(size), timeMode: "auto", slotId: slot ? slot.id : null, nextId: size + 1 }
@@ -11679,9 +11729,31 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       addBtn.disabled = false;
       addBtn.textContent = atCap ? "Get more faders" : "+ Add fader";
       setText("builderCount", `${b.sliders.length} of ${cap} faders`);
+      // New boards: pick how many faders to start with (up to the space you own)
+      const sizeRow = document.getElementById("builderSizeRow");
+      const sizeIn = document.getElementById("builderSize");
+      sizeRow.classList.toggle("hidden-el", builderDraft.mode !== "new");
+      sizeIn.max = String(cap);
+      if (document.activeElement !== sizeIn) sizeIn.value = String(b.sliders.length);
+    }
+
+    function setBuilderSize(n) {
+      if (!builderDraft) return;
+      const b = builderDraft.board;
+      const cap = sliderCapacity(b);
+      n = Math.max(1, Math.min(cap, Math.floor(Number(n) || 0)));
+      if (!n) return;
+      while (b.sliders.length > n) b.sliders.pop();
+      while (b.sliders.length < n) {
+        b.sliders.push({ id: nextSliderId(), label: "Variable " + (b.sliders.length + 1), min: 0, max: 5, step: 1, dir: 0, role: "auto" });
+      }
+      renderBuilder();
     }
 
     function initBuilder() {
+      const sizeIn = document.getElementById("builderSize");
+      sizeIn.addEventListener("change", () => setBuilderSize(sizeIn.value));
+      sizeIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); setBuilderSize(sizeIn.value); } });
       document.getElementById("builderName").addEventListener("input", (e) => {
         if (builderDraft) builderDraft.board.name = e.target.value;
       });
@@ -13064,7 +13136,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     const PAYMENT_SERVER = "https://stateboard-pay.itsbenagain.workers.dev";
     // THE SWITCH: false = free preview (everything in the store is free, no sign-in).
     //             true  = real payments through Stripe, with email sign-in.
-    const PAYMENTS_ON = false;
+    const PAYMENTS_ON = true;
     const SERVER_URL = PAYMENTS_ON ? PAYMENT_SERVER : "";
 
     // ---- Price list (keep identical to PRICING in the payment server) ---------
@@ -13188,9 +13260,12 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
 
     // Take what the server says this account owns
     function setAccountFromServer(acc, token) {
+      const newSignIn = !!token;
       account = { email: acc.email, owner: !!acc.owner, slots: acc.slots || [], token: token || (account && account.token) };
       saveAccount();
       syncEntFromAccount();
+      if (newSignIn && syncState) syncState.pulled = false;
+      syncKick();
     }
 
     async function refreshAccount() {
@@ -13204,13 +13279,348 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       } catch { /* offline: keep what we have */ }
     }
 
-    function signOut() {
+    async function signOut() {
+      if (syncState && syncState.meta.dirty && syncEligible()) await syncUpload(true);
       if (account) api("/auth/logout", { body: {} }).catch(() => {});
+      if (syncState) {
+        syncState.pulled = false;
+        if (syncState.timer) { clearTimeout(syncState.timer); syncState.timer = null; }
+        syncState.meta = {};
+        syncSaveMeta();
+      }
       account = null;
       saveAccount();
       syncEntFromAccount();
       updateBoardChrome();
       if (storeOpen()) renderStore();
+    }
+
+
+    // ---- Cloud backup ---------------------------------------------------------
+    //  Anyone who bought something (and the owner) gets a copy of their boards
+    //  kept on the StateBoard server, so signing in on another device, or after
+    //  the browser cleared its storage, brings everything back.
+    //  Saves a few minutes after changes (and when the page is put away), never
+    //  on every fader move, to stay well inside the server's daily limits.
+    const SYNC_META_KEY = "stateBoardSyncMeta_v1";
+    const SYNC_DEVICE_KEY = "stateBoardDevice_v1";
+    const SYNC_DELAY_MS = 3 * 60 * 1000;
+    var syncState = null;   // set up by initSync()
+
+    // Which saved keys belong in the backup (board data and settings, not this
+    // device's sign-in, purchases list or screen layout)
+    function isSyncKey(k) {
+      if (!k || !/^(sb|stateBoard|fieldBoard)/.test(k)) return false;
+      return ![
+        "stateBoardAccount_v1", "stateBoardPendingOrders_v1", "stateBoardEntitlements_v1",
+        "stateBoardEverSignedIn_v1", "stateBoardTab_v1", "stateBoardFaderSize_v1",
+        "stateBoardSyncMeta_v1", "stateBoardDevice_v1"
+      ].includes(k);
+    }
+
+    function syncLoadMeta() {
+      try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null") || {}; } catch { return {}; }
+    }
+    function syncSaveMeta() {
+      if (!syncState) return;
+      try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncState.meta)); } catch { /* ignore */ }
+    }
+    function syncDeviceId() {
+      let d = null;
+      try { d = localStorage.getItem(SYNC_DEVICE_KEY); } catch { /* ignore */ }
+      if (!d) {
+        d = "d_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        try { localStorage.setItem(SYNC_DEVICE_KEY, d); } catch { /* ignore */ }
+      }
+      return d;
+    }
+
+    function syncEligible() {
+      return !!(SERVER_URL && account && account.token &&
+        (account.owner || (account.slots || []).length));
+    }
+
+    // Called by safeSet / safeRemove whenever something is saved
+    function syncMarkDirty(key) {
+      if (!syncState || syncState.applying || !isSyncKey(key)) return;
+      syncState.seq++;
+      // While the app is starting up and checking the server, hold the mark
+      // (start-up saves aren't real changes; a real one is caught by the content check)
+      if (syncState.holding) { syncState.held = true; return; }
+      if (!syncState.meta.dirty) { syncState.meta.dirty = true; syncSaveMeta(); updateAccountLink(); }
+      if (!syncEligible() || syncState.timer) return;
+      syncState.timer = setTimeout(() => { syncState.timer = null; syncUpload(false); }, SYNC_DELAY_MS);
+    }
+
+    function syncSnapshot() {
+      const out = {};
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isSyncKey(k)) { const v = localStorage.getItem(k); if (v != null) out[k] = v; }
+        }
+      } catch { /* ignore */ }
+      for (const [k, v] of BIG.map) if (isSyncKey(k) && v != null) out[k] = v;
+      return out;
+    }
+
+    // Does this device have real data of its own? (A new device only has the
+    // Classic starting point, one entry.)
+    function syncLocalHasData() {
+      const snap = syncSnapshot();
+      for (const k of Object.keys(snap)) {
+        if (k !== STORAGE_HISTORY_KEY && !/_entries$/.test(k)) continue;
+        let n = 0;
+        try { const v = JSON.parse(snap[k]); n = Array.isArray(v) ? v.length : (v && Array.isArray(v.rows) ? v.rows.length : 2); }
+        catch { n = String(snap[k]).length > 4 ? 2 : 0; }
+        if (n > (k === STORAGE_HISTORY_KEY ? 1 : 0)) return true;
+      }
+      return false;
+    }
+
+    async function syncHash(text) {
+      try {
+        const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(d).slice(0, 12)).map(x => x.toString(16).padStart(2, "0")).join("");
+      } catch { return ""; }
+    }
+
+    function syncRelease() {
+      if (!syncState || !syncState.holding) return;
+      syncState.holding = false;
+      if (!syncState.held) return;
+      syncState.held = false;
+      // Only count start-up saves if the data really differs from the last backup
+      syncHash(JSON.stringify(syncSnapshot())).then(h => {
+        if (h && h === syncState.meta.hash) return;
+        syncMarkDirty("sbStartupChange");
+      });
+    }
+
+    async function syncGzip(text) {
+      if (typeof CompressionStream === "undefined") return { bytes: new TextEncoder().encode(text), enc: "none" };
+      const st = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+      return { bytes: new Uint8Array(await new Response(st).arrayBuffer()), enc: "gzip" };
+    }
+    async function syncGunzip(buf, enc) {
+      if (enc !== "gzip") return new TextDecoder().decode(buf);
+      const st = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+      return await new Response(st).text();
+    }
+
+    function syncUrl(path) { return SERVER_URL.replace(/\/+$/, "") + path; }
+
+    function syncSetStatus(st) {
+      if (!syncState) return;
+      syncState.status = st;
+      updateAccountLink();
+      const line = document.getElementById("storeBackupLine");
+      if (line) line.textContent = syncStatusText();
+    }
+
+    function syncAgo(t) {
+      if (!t) return "";
+      const m = Math.round((Date.now() - t) / 60000);
+      if (m < 1) return "just now";
+      if (m < 60) return m + " min ago";
+      const h = Math.round(m / 60);
+      if (h < 24) return h + " h ago";
+      return new Date(t).toLocaleDateString();
+    }
+
+    // Short words for the top pill
+    function syncPillText() {
+      if (!syncState || !syncEligible()) return "";
+      switch (syncState.status) {
+        case "saving": return "saving…";
+        case "offline": return "backup waiting";
+        case "toobig": return "too big to back up";
+        case "paused": return "backup paused";
+        default: return syncState.meta.dirty ? "changes not backed up yet" : "backed up";
+      }
+    }
+    // Longer sentence for the store
+    function syncStatusText() {
+      if (!SERVER_URL || !account) return "";
+      if (!syncEligible()) return "Cloud backup comes with any purchase: your boards and their data are saved to your email, so they're never lost.";
+      const last = syncState && syncState.meta.lastUpload;
+      switch (syncState && syncState.status) {
+        case "saving": return "Cloud backup: saving now…";
+        case "offline": return "Cloud backup: couldn't reach the server. It will try again.";
+        case "toobig": return "Cloud backup: this data is over 24 MB, too big to back up. Export CSV to keep a copy.";
+        case "paused": return "Cloud backup is paused on this device until you choose which copy to keep. Tap Back up now to choose.";
+      }
+      if (syncState && syncState.meta.dirty) return "Cloud backup: recent changes will be saved in a few minutes." + (last ? ` Last saved ${syncAgo(last)}.` : "");
+      return "Cloud backup: your boards are saved to your account" + (last ? `, last ${syncAgo(last)}.` : ".");
+    }
+
+    async function syncUpload(force) {
+      if (!syncState || !syncEligible() || syncState.busy || syncState.applying) return;
+      if (syncState.status === "paused" && !force) return;
+      if (!force && !syncState.meta.dirty) return;
+      if (syncState.timer) { clearTimeout(syncState.timer); syncState.timer = null; }
+      syncState.busy = true;
+      const seqAtStart = syncState.seq;
+      syncSetStatus("saving");
+      let next = "saved";
+      try {
+        const keysText = JSON.stringify(syncSnapshot());
+        const hash = await syncHash(keysText);
+        if (!force && hash && hash === syncState.meta.hash && syncState.meta.serverUpdated) {
+          // Saved, but nothing actually changed since the last backup
+          syncState.meta.dirty = syncState.seq !== seqAtStart;
+          syncSaveMeta();
+          return;
+        }
+        const { bytes, enc } = await syncGzip('{"v":1,"saved":' + Date.now() + ',"keys":' + keysText + "}");
+        if (bytes.length > 24 * 1024 * 1024) { next = "toobig"; return; }
+        const res = await fetch(syncUrl("/sync"), {
+          method: "PUT",
+          headers: {
+            "Authorization": "Bearer " + account.token,
+            "Content-Type": "application/octet-stream",
+            "X-SB-Base": String(syncState.meta.serverUpdated || 0),
+            "X-SB-Encoding": enc,
+            "X-SB-Device": syncDeviceId()
+          },
+          body: bytes
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 409) {
+          // Another device saved newer data: ask which to keep
+          syncState.busy = false;
+          next = null;
+          syncSetStatus("paused");
+          await syncPull(true);
+          return;
+        }
+        if (res.status === 413) { next = "toobig"; return; }
+        if (!res.ok) throw new Error(data.error || String(res.status));
+        syncState.meta.serverUpdated = data.updated;
+        syncState.meta.lastUpload = Date.now();
+        syncState.meta.hash = hash;
+        syncState.meta.dirty = syncState.seq !== seqAtStart;
+        syncSaveMeta();
+        if (syncState.meta.dirty && !syncState.timer) {
+          syncState.timer = setTimeout(() => { syncState.timer = null; syncUpload(false); }, SYNC_DELAY_MS);
+        }
+      } catch {
+        next = "offline";
+        if (!syncState.timer) syncState.timer = setTimeout(() => { syncState.timer = null; syncUpload(false); }, SYNC_DELAY_MS);
+      } finally {
+        syncState.busy = false;
+        if (next) syncSetStatus(next);
+      }
+    }
+
+    // Check the server for a newer copy (on sign-in, at start-up, and when the app
+    // comes back after a while). askAlways: the server refused an upload as stale.
+    async function syncPull(askAlways) {
+      if (!syncState || !syncEligible() || syncState.busy || syncState.applying) return;
+      syncState.busy = true;
+      syncState.lastPull = Date.now();
+      let res;
+      try {
+        res = await fetch(syncUrl("/sync?have=" + (askAlways ? 0 : (syncState.meta.serverUpdated || 0))), {
+          headers: { "Authorization": "Bearer " + account.token }
+        });
+      } catch {
+        syncState.busy = false;
+        syncSetStatus("offline");
+        return;
+      }
+      syncState.busy = false;
+      if (res.status === 404) {            // nothing on the server yet: send this device's copy
+        syncState.meta.serverUpdated = 0;
+        return syncUpload(true);
+      }
+      if (res.status === 204) {            // server copy is the one we already have
+        if (syncState.status === "offline" || syncState.status === "paused") syncSetStatus("saved");
+        return syncState.meta.dirty ? syncUpload(false) : undefined;
+      }
+      if (!res.ok) { syncSetStatus("offline"); return; }
+
+      const updated = Number(res.headers.get("X-SB-Updated")) || Date.now();
+      const enc = res.headers.get("X-SB-Encoding") || "none";
+      let text;
+      try { text = await syncGunzip(await res.arrayBuffer(), enc); } catch { syncSetStatus("offline"); return; }
+
+      const knownBefore = !!syncState.meta.serverUpdated;
+      // Quiet restore: this device has nothing new to lose. A device that never synced
+      // goes by whether it has real data of its own.
+      const quiet = !askAlways && (knownBefore ? !syncState.meta.dirty : !syncLocalHasData());
+      if (quiet) return syncApply(text, updated, knownBefore);
+
+      const when = new Date(updated).toLocaleString();
+      const useCloud = await sbDialog({
+        title: "Cloud backup found",
+        body: `Your account has a backup from ${when}, made on another device or earlier.\n\n` +
+          `This device has its own boards${syncState.meta.dirty ? ", with changes that aren't in that backup" : ""}.\n\n` +
+          "Which copy do you want to keep?",
+        ok: "Use the cloud copy", cancel: "Keep this device's"
+      });
+      if (useCloud) return syncApply(text, updated, true);
+      const replace = await sbDialog({
+        title: "Replace the cloud backup?",
+        body: "This device's boards will be saved to your account, replacing the backup from " + when +
+          ". Boards that only exist in that backup will be lost.",
+        ok: "Replace cloud copy", cancel: "Not now", danger: true
+      });
+      if (replace) {
+        syncState.meta.serverUpdated = updated;
+        syncState.meta.dirty = true;
+        syncSaveMeta();
+        if (syncState.status === "paused") syncState.status = "saved";
+        return syncUpload(true);
+      }
+      syncSetStatus("paused");
+    }
+
+    // Put the cloud copy on this device, then restart the app with it
+    async function syncApply(text, updated, tell) {
+      let snap;
+      try { snap = JSON.parse(text); } catch { snap = null; }
+      if (!snap || !snap.keys) { syncSetStatus("offline"); return; }
+      syncState.applying = true;
+      showBusy && showBusy("Loading your boards from the cloud…");
+      const cur = syncSnapshot();
+      const jobs = [];
+      for (const k of Object.keys(cur)) if (!(k in snap.keys)) jobs.push(safeRemove(k));
+      for (const [k, v] of Object.entries(snap.keys)) if (isSyncKey(k)) safeSet(k, v);
+      await Promise.all(jobs);
+      try { await BIG.last; } catch { /* ignore */ }
+      syncState.meta = { serverUpdated: updated, dirty: false, lastUpload: updated, hash: await syncHash(JSON.stringify(snap.keys)) };
+      syncSaveMeta();
+      if (tell) { try { localStorage.setItem("sbSyncRestoredNote", "1"); } catch { /* ignore */ } }
+      factoryResetting = true;   // nothing in memory may write the old data back before the reload
+      location.reload();
+    }
+
+    // Start checking once someone is signed in and has backup
+    function syncKick() {
+      if (!syncState) return;
+      updateAccountLink();
+      if (!syncEligible()) { syncRelease(); return; }
+      if (!syncState.pulled) { syncState.pulled = true; syncPull(false).finally(syncRelease); }
+    }
+
+    function initSync() {
+      if (!SERVER_URL) return;
+      syncState = { meta: syncLoadMeta(), seq: 0, timer: null, busy: false, applying: false,
+        status: "saved", pulled: false, lastPull: 0, holding: true, held: false };
+      document.addEventListener("visibilitychange", () => {
+        if (!syncState || !syncEligible()) return;
+        if (document.visibilityState === "hidden") {
+          if (syncState.meta.dirty) syncUpload(false);
+        } else if (Date.now() - syncState.lastPull > 15 * 60 * 1000) {
+          syncPull(false);
+        }
+      });
+      window.addEventListener("pagehide", () => { if (syncState && syncState.meta.dirty) syncUpload(false); });
+      let restored = false;
+      try { restored = localStorage.getItem("sbSyncRestoredNote") === "1"; localStorage.removeItem("sbSyncRestoredNote"); } catch { /* ignore */ }
+      if (restored) setTimeout(() => sbNotice("Boards restored", "Your boards and their data were loaded from your cloud backup."), 600);
+      syncKick();
     }
 
     // Email → 6-digit code → signed in. Draws itself into `box`.
@@ -13432,6 +13842,30 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       renderStore();
       document.getElementById("storeOverlay").classList.remove("hidden");
       if (account) refreshAccount();
+      else if (ctx.signIn) { const b = document.getElementById("storeSignInBtn"); if (b) b.click(); }
+    }
+
+    // Footer link: "Sign in" (straight to the email box) or "Account: you@…"
+    function updateAccountLink() {
+      const a = document.getElementById("accountBtn");
+      if (!a) return;
+      a.classList.toggle("hidden-el", !SERVER_URL);
+      a.textContent = account ? `Account: ${account.email}` : "Sign in";
+      const pill = document.getElementById("accountPill");
+      if (!pill) return;
+      pill.classList.toggle("hidden-el", !SERVER_URL);
+      if (!SERVER_URL) return;
+      const sync = account ? syncPillText() : "";
+      pill.classList.toggle("signed", !!account);
+      pill.classList.toggle("warn", !!account && /waiting|too big|paused/.test(sync));
+      if (!account) {
+        pill.textContent = "Sign in";
+        pill.title = "Sign in with your email to get your boards on any device";
+      } else {
+        const name = account.email.split("@")[0];
+        pill.textContent = sync ? `☁ ${sync}` : `● ${name}`;
+        pill.title = `Signed in as ${account.email}` + (sync ? ` · ${syncStatusText()}` : "");
+      }
     }
 
     function closeStore() {
@@ -13531,6 +13965,24 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         out.textContent = "Sign out";
         out.addEventListener("click", signOut);
         el.append(t, out);
+        const bk = document.createElement("div");
+        bk.className = "store-backup";
+        const line = document.createElement("span");
+        line.id = "storeBackupLine";
+        line.textContent = syncStatusText();
+        bk.append(line);
+        if (syncEligible()) {
+          const now = document.createElement("button");
+          now.type = "button";
+          now.className = "header-btn";
+          now.textContent = "Back up now";
+          now.addEventListener("click", () => {
+            if (syncState && syncState.status === "paused") { syncState.status = "saved"; syncPull(true); }
+            else syncUpload(true);
+          });
+          bk.append(now);
+        }
+        el.append(bk);
       } else {
         const t = document.createElement("span");
         t.textContent = "Bought boards before? Sign in to get them on this device.";
@@ -13538,6 +13990,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         inBtn.type = "button";
         inBtn.className = "header-btn";
         inBtn.textContent = "Sign in";
+        inBtn.id = "storeSignInBtn";
         inBtn.addEventListener("click", () => {
           const box = document.getElementById("storeCheckout");
           renderSignIn(box, "Sign in with the email you use for StateBoard. We'll email you a 6-digit code (no password).", () => {
@@ -14036,6 +14489,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       document.getElementById("storeClose").addEventListener("click", closeStore);
       if (SERVER_URL) {
         loadAccountOnce();
+        initSync();
         refreshAccount();
         // Coming back from the Stripe tab: pick up anything paid there
         document.addEventListener("visibilitychange", () => {
