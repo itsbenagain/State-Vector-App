@@ -597,7 +597,7 @@
       cursor: pointer;
     }
     .logo-view .lv-slides-toggle {
-      position: absolute !important; top: 16px; right: 18px; z-index: 2;
+      margin-top: 2px; z-index: 2;
       background: rgba(10, 13, 28, 0.6); border: 1px solid rgba(169, 188, 240, 0.35); color: #c9d2f2;
       border-radius: 999px; font: inherit; font-size: 0.75rem; padding: 5px 12px; cursor: pointer;
     }
@@ -853,6 +853,15 @@
     }
     @media (max-width: 640px) { .music-menu { bottom: calc(118px + env(safe-area-inset-bottom)); } }
     .music-menu.hidden-el { display: none; }
+    .music-menu .mm-artists { display: flex; flex-direction: column; gap: 3px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(169, 188, 240, 0.2); }
+    .music-menu .mm-artist {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(169, 188, 240, 0.25); color: #c9d2f2;
+      border-radius: 8px; font: inherit; font-size: 0.8rem; text-align: left; padding: 5px 9px; cursor: pointer;
+    }
+    .music-menu .mm-artist:hover:not(:disabled) { border-color: rgba(255, 179, 71, 0.7); color: #fff; }
+    .music-menu .mm-artist.cur { border-color: #ffb347; background: rgba(255, 179, 71, 0.15); color: #ffb347; font-weight: 600; }
+    .music-menu .mm-artist:disabled { opacity: 0.5; cursor: default; }
+    .music-menu .mm-soon { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8a93b5; margin-left: 4px; }
     .music-menu .mm-head { color: #ffb347; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 4px 4px; }
     .music-menu .mm-track {
       text-align: left; background: none; border: 0; color: #dfe6ff; font: inherit; font-size: 0.85rem;
@@ -7019,7 +7028,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 17:16 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 18:10 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -14754,10 +14763,10 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     }
     document.addEventListener("DOMContentLoaded", fillBrandImages);
 
-    // Every track is Medium B. lufs = how loud the master is; the player turns
+    // lufs = how loud the master is; the player turns
     // each one up or down to the same level so the playlist sits evenly.
     // viz = a visualizer video that plays in step with the track.
-    const MUSIC_ARTIST = "Medium B";
+    const MUSIC_ARTIST = "Medium B";   // the opening music's artist
     const TRACKS = {
       beet: { title: "Beet Syrup", file: "beet-syrup.mp3", lufs: -13.0, viz: "beet-syrup-viz-full.mp4", vizShape: "square" },
       reactor: { title: "Blocked Reactor", file: "blocked-reactor.mp3", lufs: -13.4, viz: "blocked-reactor-visualizer.mp4", vizShape: "wide" },
@@ -14768,8 +14777,37 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       lowercase: { title: "Lowercase Punishment", file: "lowercase-punishment.mp3", lufs: -15.4 },
       righthand: { title: "Right Hand Man", file: "right-hand-man.mp3", lufs: -13.3 }
     };
-    // The bottom player's playlist (Beet Syrup first: it's also the opening music)
-    const PLAYLIST = ["beet", "epoch", "experiment", "profits", "theory", "lowercase", "righthand"];
+    // The bottom player: pick an artist, then their playlist plays.
+    // To add songs: put the mp3 in music/, add it to TRACKS above, then add its
+    // id to that artist's list here. An artist with no songs yet shows "soon".
+    const ARTISTS = {
+      mediumb: { name: "Medium B", list: ["beet", "epoch", "experiment", "profits", "theory", "lowercase", "righthand"] },
+      dott: { name: "Dweller on the Threshold", list: [] },
+      bmt: { name: "Ben Miller Trio", list: [] }
+    };
+    const ARTIST_KEY = "sbMusicArtist_v1";
+    function artistOf(id) {
+      for (const k in ARTISTS) if (ARTISTS[k].list.includes(id)) return ARTISTS[k].name;
+      return MUSIC_ARTIST;
+    }
+    let musicArtistKey = (() => {
+      let k = null;
+      try { k = localStorage.getItem(ARTIST_KEY); } catch { /* ignore */ }
+      return (k && ARTISTS[k] && ARTISTS[k].list.length) ? k : "mediumb";
+    })();
+    // The playlist that's playing now (Medium B starts with Beet Syrup: it's also the opening music)
+    let PLAYLIST = ARTISTS[musicArtistKey].list;
+    function musicSetArtist(k) {
+      if (!ARTISTS[k] || !ARTISTS[k].list.length || k === musicArtistKey) return;
+      const was = musicPlaying();
+      musicArtistKey = k;
+      PLAYLIST = ARTISTS[k].list;
+      try { localStorage.setItem(ARTIST_KEY, k); } catch { /* ignore */ }
+      musicEnsure();
+      musicLoad(0);
+      if (was) { musicEl.volume = 0; musicEl.play().catch(() => {}); fadeTo(musicEl, trackVol(musicTrackId()), 600); }
+      renderMusicUI();
+    }
     // The logo screen plays one of the two tracks that have visualizers
     const LOGO_TRACKS = ["reactor", "beet"];
     const MUSIC = { title: TRACKS.beet.title, artist: MUSIC_ARTIST };   // the opening music, credited on the first visit
@@ -14881,7 +14919,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
       try {
         const id = (logoEl && !logoEl.paused) ? logoTrack : musicTrackId();
-        navigator.mediaSession.metadata = new MediaMetadata({ title: TRACKS[id].title, artist: MUSIC_ARTIST, album: "StateBoard" });
+        navigator.mediaSession.metadata = new MediaMetadata({ title: TRACKS[id].title, artist: artistOf(id), album: "StateBoard" });
         navigator.mediaSession.setActionHandler("play", () => { setMusicOff(false); musicPlay(true); });
         navigator.mediaSession.setActionHandler("pause", () => { if (logoEl && !logoEl.paused) logoStop(); else musicStop(); });
         navigator.mediaSession.setActionHandler("nexttrack", () => musicNext());
@@ -14961,7 +14999,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const on = !!(logoEl && !logoEl.paused);
       const t = card.querySelector(".lv-mtext b"); if (t) t.textContent = TRACKS[id].title;
       const sub = card.querySelector("#lvMusicSub");
-      if (sub) { sub.textContent = logoNote || MUSIC_ARTIST; sub.classList.toggle("note", !!logoNote); }
+      if (sub) { sub.textContent = logoNote || artistOf(id); sub.classList.toggle("note", !!logoNote); }
       const btn = card.querySelector("#lvMusicBtn"); if (btn) btn.textContent = on ? "■" : "▶";
       card.querySelectorAll(".lv-pick button").forEach(b => b.classList.toggle("on", b.dataset.id === id));
     }
@@ -14971,7 +15009,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const card = document.createElement("div");
       card.className = "lv-music";
       card.innerHTML = `<video class="lv-vid${TRACKS[id].vizShape === "wide" ? " wide" : ""}" src="${MUSIC_BASE + TRACKS[id].viz}?v=1" muted playsinline preload="auto"></video>
-        <div class="lv-mtext"><b>${TRACKS[id].title}</b><span id="lvMusicSub">${MUSIC_ARTIST}</span>
+        <div class="lv-mtext"><b>${TRACKS[id].title}</b><span id="lvMusicSub">${artistOf(id)}</span>
           <span class="lv-pick">${LOGO_TRACKS.map(t => `<button type="button" data-id="${t}">${TRACKS[t].title}</button>`).join("")}</span></div>
         <button type="button" id="lvMusicBtn" class="lv-mbtn" aria-label="Play or stop the music">▶</button>`;
       card.addEventListener("click", (e) => {
@@ -15016,8 +15054,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const tr = TRACKS[musicTrackId()];
       chip.classList.toggle("playing", !!(on && chipBrief));
       chip.innerHTML = `<span class="mc-note" data-act="menu" title="Playlist">♪</span>` +
-        (on && chipBrief ? ` <span class="mc-title" data-act="menu">${tr.title} <span class="mc-artist">· ${MUSIC_ARTIST}</span></span>` : "") +
-        ` <span class="mc-x" data-act="play" title="${on ? "Pause" : "Play " + MUSIC_ARTIST + " as background music"}">${on ? "❚❚" : "▶"}</span>` +
+        (on && chipBrief ? ` <span class="mc-title" data-act="menu">${tr.title} <span class="mc-artist">· ${artistOf(musicTrackId())}</span></span>` : "") +
+        ` <span class="mc-x" data-act="play" title="${on ? "Pause" : "Play " + ARTISTS[musicArtistKey].name + " as background music"}">${on ? "❚❚" : "▶"}</span>` +
         (on ? ` <span class="mc-x" data-act="next" title="Next song">⏭</span>` : "");
       const lv = document.getElementById("logoView");
       const lvOpen = !!(lv && !lv.classList.contains("hidden-el"));
@@ -15044,6 +15082,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           else if (a === "play") { if (musicPlaying()) { setMusicOff(true); musicStop(); } else { setMusicOff(false); musicPlay(true); } }
           else if (a === "shuffle") { try { localStorage.setItem(SHUFFLE_KEY, shuffleOn() ? "0" : "1"); } catch { /* ignore */ } renderMusicMenu(); }
           else if (a === "track") musicPick(b.dataset.id);
+          else if (a === "artist") musicSetArtist(b.dataset.id);
         });
         document.body.appendChild(m);
         document.addEventListener("click", (e) => {
@@ -15059,7 +15098,12 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       const m = document.getElementById("musicMenu");
       if (!m || m.classList.contains("hidden-el")) return;
       const on = musicPlaying(), cur = musicTrackId();
-      m.innerHTML = `<div class="mm-head">♪ ${MUSIC_ARTIST}</div>` +
+      m.innerHTML = `<div class="mm-artists">` + Object.keys(ARTISTS).map(k => {
+          const a = ARTISTS[k], none = !a.list.length;
+          return `<button type="button" class="mm-artist${k === musicArtistKey ? " cur" : ""}" data-act="artist" data-id="${k}"${none ? " disabled" : ""}>` +
+            `${a.name}${none ? ` <span class="mm-soon">soon</span>` : ""}</button>`;
+        }).join("") + `</div>` +
+        `<div class="mm-head">♪ ${ARTISTS[musicArtistKey].name}</div>` +
         PLAYLIST.map(id => `<button type="button" class="mm-track${id === cur ? " cur" : ""}" data-act="track" data-id="${id}">` +
           `${id === cur && on ? "▶ " : ""}${TRACKS[id].title}</button>`).join("") +
         `<div class="mm-ctrl"><button type="button" data-act="prev" title="Previous">⏮</button>` +
