@@ -720,6 +720,26 @@
       margin-left: 6px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(127, 255, 176, 0.5);
       background: rgba(127, 255, 176, 0.1); color: #bfffd6; font-size: 0.8rem; cursor: pointer;
     }
+    .intro-bg {
+      position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 10052;
+      background: #05060d; transition: opacity 1.4s ease;
+    }
+    .intro-bg.behind { z-index: 9990; }      /* after the first tap: behind the welcome and questions */
+    .intro-bg.leaving { opacity: 0; }
+    .intro-tap { position: fixed; inset: 0; z-index: 10055; cursor: pointer; }
+    .intro-hint {
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(34px + env(safe-area-inset-bottom));
+      color: #dfe6ff; font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); animation: introPulse 2.2s ease-in-out infinite; white-space: nowrap;
+    }
+    @keyframes introPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+    .intro-pause {
+      position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 10070;
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 179, 71, 0.6);
+      background: rgba(10, 13, 28, 0.75); color: #ffb347; font-size: 0.8rem; cursor: pointer;
+    }
+    body.intro-on #aboutOverlay { background: rgba(3, 4, 10, 0.62); }
+    body.intro-on .onboarding-overlay { background: rgba(0, 0, 0, 0.5); }
     .music-chip {
       position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10100;
       background: rgba(10, 13, 28, 0.88); border: 1px solid rgba(255, 179, 71, 0.5); border-radius: 999px;
@@ -729,6 +749,7 @@
     .music-chip .mc-note { color: #ffb347; }
     .music-chip .mc-artist { color: #a9b4d8; }
     .music-chip .mc-x { margin-left: 4px; color: #ffb347; }
+    .music-chip:not(.playing) { padding: 6px 11px; opacity: 0.8; }
     @media (max-width: 640px) { .music-chip { bottom: calc(78px + env(safe-area-inset-bottom)); } }
     .ro-tag {
       display: inline-block; vertical-align: middle; margin-left: 8px;
@@ -5995,7 +6016,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 04:55 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 05:10 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6263,7 +6284,11 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       // First visit: the music carries on through the starting questions and
       // fades out when they're done (or skipped)
       const ob = document.getElementById("onboardingOverlay");
-      if (!(ob && !ob.classList.contains("hidden"))) musicStop();
+      if (!(ob && !ob.classList.contains("hidden"))) endOfWelcome();
+    }
+    function endOfWelcome() {
+      if (document.body.classList.contains("intro-on")) finishFirstRun();
+      else if (!musicBg) musicStop();
     }
 
     function openLogoView() {
@@ -6344,14 +6369,15 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         logoMode = "view";
         musicPlay(false);
         openAbout(true);
-      } else {
+      } else if (!musicBg) {
         musicStop();
       }
+      renderMusicUI();
     }
     function startIntroIfNew() {
-      if (safeGet(INTRO_KEY) === "1") return;
-      logoMode = "start";
-      openLogoView();
+      if (safeGet(INTRO_KEY) === "1") { renderMusicUI(); return; }
+      logoMode = "view";
+      startIntroVideo();
     }
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
@@ -7055,7 +7081,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
       function hideOverlay() {
         overlay.classList.add("hidden");
-        musicStop();
+        if (document.body.classList.contains("intro-on")) finishFirstRun();
         if (dontShowAgainCb && dontShowAgainCb.checked) {
           safeSet(ONBOARDING_FLAG_KEY, "1");
         }
@@ -13534,11 +13560,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     }
     function musicPlay(force) {
       if (!force && musicOff()) return;
+      if (musicPlaying()) { renderMusicUI(true); return; }   // already on: don't restart the fade
       if (!musicEl) {
         musicEl = new Audio(MUSIC.audio);
         musicEl.preload = "auto";
-        musicEl.loop = false;
-        musicEl.addEventListener("ended", () => renderMusicUI());
+        musicEl.loop = true;                                 // background music keeps going
         musicEl.addEventListener("error", () => {
           const c = musicEl.error ? musicEl.error.code : "?";
           musicNote = "couldn't load the music (" + c + ")";
@@ -13546,6 +13572,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         });
         musicEl.addEventListener("waiting", () => { musicNote = "loading…"; renderMusicUI(); });
         musicEl.addEventListener("playing", () => { musicNote = ""; renderMusicUI(true); });
+        musicEl.addEventListener("pause", () => renderMusicUI());
       }
       musicEl.volume = 0;
       musicNote = "loading…";
@@ -13564,6 +13591,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       renderMusicUI(false);
     }
     function musicPlaying() { return !!(musicEl && !musicEl.paused && !musicEl.ended); }
+
+    // Bottom mini player: always there after the first visit. Play turns Beet Syrup
+    // on as background music (it loops); pause stops it. While it's on as
+    // background music, opening and closing the logo screen leaves it playing.
+    let musicBg = false;
     function renderMusicUI(playing) {
       const on = playing ?? musicPlaying();
       let chip = document.getElementById("musicChip");
@@ -13572,21 +13604,102 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         chip.type = "button";
         chip.id = "musicChip";
         chip.className = "music-chip hidden-el";
-        chip.addEventListener("click", (e) => { e.stopPropagation(); setMusicOff(true); musicStop(); });
+        chip.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (musicPlaying()) { musicBg = false; setMusicOff(true); musicStop(); }
+          else { musicBg = true; setMusicOff(false); musicPlay(true); }
+        });
         document.body.appendChild(chip);
       }
-      chip.innerHTML = `<span class="mc-note">♪</span> ${MUSIC.title} <span class="mc-artist">· ${MUSIC.artist}</span> <span class="mc-x">■</span>`;
-      chip.title = "Stop the music";
+      chip.classList.toggle("playing", !!on);
+      chip.innerHTML = on
+        ? `<span class="mc-note">♪</span> ${MUSIC.title} <span class="mc-artist">· ${MUSIC.artist}</span> <span class="mc-x">❚❚</span>`
+        : `<span class="mc-note">♪</span> <span class="mc-x">▶</span>`;
+      chip.title = on ? "Pause the music" : `Play ${MUSIC.title} by ${MUSIC.artist} as background music`;
       const lv = document.getElementById("logoView");
       const lvOpen = !!(lv && !lv.classList.contains("hidden-el"));
-      chip.classList.toggle("hidden-el", !on || lvOpen);
+      chip.classList.toggle("hidden-el", lvOpen || document.body.classList.contains("intro-on"));
       const pb = document.getElementById("lvMusicBtn");
       if (pb) pb.textContent = on ? "■" : "▶";
+      const ip = document.getElementById("introPause");
+      if (ip) ip.textContent = on ? "❚❚" : "▶";
       const sub = document.getElementById("lvMusicSub");
       if (sub) {
         sub.textContent = musicNote || MUSIC.artist;
         sub.classList.toggle("note", !!musicNote);
       }
+    }
+
+    // ---- First visit: the StateBoard video plays right away (silent: browsers
+    //  allow sound only after a tap). The first tap brings in Beet Syrup from the
+    //  top, in step with the visualizer, and the welcome opens over the moving
+    //  slideshow. Music and video carry on through the starting questions, then
+    //  fade out. A small pause button sits in the corner the whole time.
+    let introVid = null;
+    function startIntroVideo() {
+      document.body.classList.add("intro-on");
+      const tall = window.innerWidth / Math.max(1, window.innerHeight) < 1;
+      const v = document.createElement("video");
+      v.id = "introBg";
+      v.className = "intro-bg";
+      v.src = MUSIC_BASE + (tall ? "intro-tall.mp4" : "intro-wide.mp4");
+      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+      document.body.appendChild(v);
+      const pl = v.play(); if (pl && pl.catch) pl.catch(() => {});
+      introVid = v;
+
+      const tap = document.createElement("div");
+      tap.id = "introTap";
+      tap.className = "intro-tap";
+      tap.innerHTML = `<div class="intro-hint">tap anywhere to start</div>`;
+      document.body.appendChild(tap);
+
+      const pause = document.createElement("button");
+      pause.type = "button";
+      pause.id = "introPause";
+      pause.className = "intro-pause";
+      pause.setAttribute("aria-label", "Pause or play");
+      pause.textContent = "▶";
+      pause.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (musicPlaying()) { musicEl.pause(); v.pause(); }
+        else {
+          if (!musicEl || musicEl.currentTime < 0.2) { v.currentTime = 0; }
+          musicPlay(true); v.play().catch(() => {});
+        }
+      });
+      document.body.appendChild(pause);
+
+      // Some browsers do allow sound straight away; try, quietly
+      musicPlay(false);
+
+      tap.addEventListener("click", () => {
+        if (!musicPlaying() && !musicOff()) {
+          v.currentTime = 0;
+          if (musicEl) musicEl.currentTime = 0;
+          musicPlay(false);
+        }
+        tap.remove();
+        v.classList.add("behind");
+        openAbout(true);
+      });
+      renderMusicUI();
+    }
+    // The starting sequence is over: fade the music and the video away
+    function finishFirstRun() {
+      musicStop();
+      const v = document.getElementById("introBg"), p = document.getElementById("introPause");
+      if (p) p.remove();
+      const t = document.getElementById("introTap");
+      if (t) t.remove();
+      if (v) {
+        v.classList.add("leaving");
+        setTimeout(() => { try { v.pause(); } catch { /* ignore */ } v.remove(); }, 1500);
+      }
+      introVid = null;
+      document.body.classList.remove("intro-on");
+      renderMusicUI();
     }
 
     // ---- Speaker button and its little menu
