@@ -715,6 +715,7 @@
     .lv-mtext { display: flex; flex-direction: column; text-align: left; line-height: 1.2; }
     .lv-mtext b { color: #f2f5ff; font-size: 0.9rem; letter-spacing: 0.03em; }
     .lv-mtext span { color: #ffb347; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .lv-mtext span.note { color: #9fefff; text-transform: none; letter-spacing: 0.02em; }
     .lv-mbtn {
       margin-left: 6px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(127, 255, 176, 0.5);
       background: rgba(127, 255, 176, 0.1); color: #bfffd6; font-size: 0.8rem; cursor: pointer;
@@ -5994,7 +5995,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 03:36 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 03:39 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6314,7 +6315,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       const card = document.createElement("div");
       card.className = "lv-music";
       card.innerHTML = `<video class="lv-vid" src="${MUSIC.video}" autoplay muted loop playsinline></video>
-        <div class="lv-mtext"><b>${MUSIC.title}</b><span>${MUSIC.artist}</span></div>
+        <div class="lv-mtext"><b>${MUSIC.title}</b><span id="lvMusicSub">${MUSIC.artist}</span></div>
         <button type="button" id="lvMusicBtn" class="lv-mbtn" aria-label="Play or stop the music">▶</button>`;
       card.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -13509,7 +13510,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       vol: 0.55
     };
     const MUSIC_OFF_KEY = "sbMusicOff_v1";
-    let musicEl = null, musicFade = null;
+    let musicEl = null, musicFade = null, musicNote = "";
     function musicOff() { try { return localStorage.getItem(MUSIC_OFF_KEY) === "1"; } catch { return false; } }
     function setMusicOff(off) { try { localStorage.setItem(MUSIC_OFF_KEY, off ? "1" : "0"); } catch { /* ignore */ } }
     function musicFadeTo(target, ms, then) {
@@ -13529,14 +13530,26 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         musicEl.preload = "auto";
         musicEl.loop = false;
         musicEl.addEventListener("ended", () => renderMusicUI());
+        musicEl.addEventListener("error", () => {
+          const c = musicEl.error ? musicEl.error.code : "?";
+          musicNote = "couldn't load the music (" + c + ")";
+          renderMusicUI(false);
+        });
+        musicEl.addEventListener("waiting", () => { musicNote = "loading…"; renderMusicUI(); });
+        musicEl.addEventListener("playing", () => { musicNote = ""; renderMusicUI(true); });
       }
       musicEl.volume = 0;
+      musicNote = "loading…";
       const p = musicEl.play();
-      if (p && p.catch) p.catch(() => renderMusicUI());
+      if (p && p.catch) p.catch((err) => {
+        musicNote = (err && err.name === "NotAllowedError") ? "tap ▶ to play" : "couldn't play (" + ((err && err.name) || "error") + ")";
+        renderMusicUI(false);
+      });
       musicFadeTo(MUSIC.vol, 1500);
       renderMusicUI(true);
     }
     function musicStop() {
+      musicNote = "";
       if (!musicEl || musicEl.paused) { renderMusicUI(); return; }
       musicFadeTo(0, 1400, () => { musicEl.pause(); renderMusicUI(); });
       renderMusicUI(false);
@@ -13560,6 +13573,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       chip.classList.toggle("hidden-el", !on || lvOpen);
       const pb = document.getElementById("lvMusicBtn");
       if (pb) pb.textContent = on ? "■" : "▶";
+      const sub = document.getElementById("lvMusicSub");
+      if (sub) {
+        sub.textContent = musicNote || MUSIC.artist;
+        sub.classList.toggle("note", !!musicNote);
+      }
     }
 
     // ---- Speaker button and its little menu
