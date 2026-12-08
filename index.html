@@ -687,6 +687,12 @@
     }
     .sample-card:hover, .sample-card:focus-visible { border-color: rgba(127, 255, 176, 0.7); transform: translateY(-2px); }
     .sample-card .sc-emoji { font-size: 1.6rem; }
+    .ro-tag {
+      display: inline-block; vertical-align: middle; margin-left: 8px;
+      font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #9aa3c4; border: 1px solid rgba(154, 163, 196, 0.4); border-radius: 999px; padding: 1px 7px;
+      opacity: 0.85;
+    }
     .sample-card .sc-name { font-weight: 600; font-size: 0.95rem; }
     .sample-card .sc-meta { font-size: 0.7rem; color: #7fffb0; letter-spacing: 0.04em; }
     .sample-card .sc-desc { font-size: 0.76rem; color: #aab2cf; }
@@ -5583,9 +5589,10 @@ Date,Notes,Ad Spend ($),Practice Hours,Gigs,IG Reach,Website Visits,Email Signup
     <div class="onboarding-modal builder-modal samples-modal">
       <div class="onboarding-header">
         <div>
-          <div class="onboarding-title" id="samplesTitle">Try sample data</div>
+          <div class="onboarding-title" id="samplesTitle">Try sample data <span class="ro-tag">read-only</span></div>
           <div class="onboarding-subtitle">Pick one and it opens on its own free Sample board, with years of entries already in,
-            so the forecasts, mirror and relationships have something to work with. Your boards aren't touched.</div>
+            so the forecasts, mirror and relationships have something to work with. Your boards aren't touched.
+            Samples are read-only: explore every reading, but you can't edit or log to them.</div>
         </div>
       </div>
       <div class="onboarding-body"><div id="samplesGrid" class="samples-grid"></div></div>
@@ -5901,7 +5908,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
       <div class="panel-section" data-section="history">
         <div class="history-header-row">
-          <div class="panel-section-title">Field History</div>
+          <div class="panel-section-title">Field History <span id="demoTag" class="ro-tag hidden-el" title="This is a sample board: you can explore it, but not edit or log to it">sample · read-only</span></div>
           <div class="history-window">
             Window:
             <select id="windowSelect">
@@ -5938,7 +5945,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 23:20 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-07 23:27 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -11573,6 +11580,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       toggle("logEntryBtn", !classic && !demo);
       updateEntryModeUI();
       toggle("editBoardBtn", !classic && !demo);
+      toggle("demoTag", !!demo);
       toggle("importBtn", !classic);
       toggle("clearHistoryBtn", !classic);
 
