@@ -5995,7 +5995,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 03:41 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 04:55 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -6260,7 +6260,10 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       const o = document.getElementById("aboutOverlay");
       if (o) o.classList.add("hidden");
       safeSet(INTRO_KEY, "1");
-      musicStop();
+      // First visit: the music carries on through the starting questions and
+      // fades out when they're done (or skipped)
+      const ob = document.getElementById("onboardingOverlay");
+      if (!(ob && !ob.classList.contains("hidden"))) musicStop();
     }
 
     function openLogoView() {
@@ -7052,6 +7055,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
       function hideOverlay() {
         overlay.classList.add("hidden");
+        musicStop();
         if (dontShowAgainCb && dontShowAgainCb.checked) {
           safeSet(ONBOARDING_FLAG_KEY, "1");
         }
