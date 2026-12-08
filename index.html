@@ -727,6 +727,38 @@
     .intro-bg.behind { z-index: 9990; }      /* after the first tap: behind the welcome and questions */
     .intro-bg.leaving { opacity: 0; }
     .intro-tap { position: fixed; inset: 0; z-index: 10055; cursor: pointer; }
+    .intro-credit {
+      position: fixed; right: 3vw; bottom: calc(10vh + env(safe-area-inset-bottom)); z-index: 10054;
+      display: flex; align-items: flex-end; gap: 14px; pointer-events: none;
+      transform: translateX(130vw);               /* hidden until the music starts */
+    }
+    .intro-credit.in { animation: creditIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards; }
+    .intro-credit .ic-vid {
+      width: clamp(92px, 16vmin, 190px); height: clamp(92px, 16vmin, 190px); object-fit: cover; display: block;
+      border-radius: 14px; border: 2px solid rgba(255, 179, 71, 0.75); background: #000;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    .intro-credit .ic-text {
+      display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+    .intro-credit .ic-label { color: #a9b4d8; font-size: clamp(0.7rem, 1.6vmin, 0.95rem); }
+    .intro-credit b { color: #fff; font-size: clamp(1rem, 2.6vmin, 1.6rem); }
+    .intro-credit .ic-artist { color: #ffb347; font-weight: 600; font-size: clamp(0.9rem, 2.2vmin, 1.35rem); }
+    /* scurry: a little wind-up, then off the right edge */
+    .intro-credit.away { animation: creditScurry 0.75s cubic-bezier(0.5, -0.4, 0.9, 0.3) forwards; }
+    @keyframes creditIn { from { transform: translateX(130vw); } to { transform: translateX(0); } }
+    /* Phones: bottom left, above the pause button, clear of the welcome's Start button */
+    @media (max-width: 640px) {
+      .intro-credit { right: auto; left: 14px; bottom: calc(64px + env(safe-area-inset-bottom)); flex-direction: row-reverse; }
+      .intro-credit .ic-text { align-items: flex-start; }
+      .intro-credit .ic-vid { width: 84px; height: 84px; border-radius: 11px; }
+    }
+    @keyframes creditScurry {
+      0% { transform: translateX(0) rotate(0); }
+      25% { transform: translateX(-18px) rotate(-2deg); }
+      100% { transform: translateX(130vw) rotate(4deg); opacity: 0.9; }
+    }
     .intro-hint {
       position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(34px + env(safe-area-inset-bottom));
       color: #dfe6ff; font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase;
@@ -6016,7 +6048,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 05:10 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 05:25 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -13635,7 +13667,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     //  top, in step with the visualizer, and the welcome opens over the moving
     //  slideshow. Music and video carry on through the starting questions, then
     //  fade out. A small pause button sits in the corner the whole time.
-    let introVid = null;
+    let introVid = null, introCreditGo = null;
     function startIntroVideo() {
       document.body.classList.add("intro-on");
       const tall = window.innerWidth / Math.max(1, window.innerHeight) < 1;
@@ -13648,6 +13680,26 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       document.body.appendChild(v);
       const pl = v.play(); if (pl && pl.catch) pl.catch(() => {});
       introVid = v;
+
+      // Music credit with the little Medium B visualizer, bottom right. Once the
+      // music is on, it hangs around for a bit, then scurries off the screen.
+      const cr = document.createElement("div");
+      cr.id = "introCredit";
+      cr.className = "intro-credit";
+      cr.innerHTML = `<div class="ic-text"><span class="ic-label">Music</span><b>${MUSIC.title}</b><span class="ic-artist">${MUSIC.artist}</span></div>
+        <video class="ic-vid" src="${MUSIC_BASE}beet-syrup-visualizer.mp4" muted playsinline preload="auto"></video>`;
+      document.body.appendChild(cr);
+      const icv = cr.querySelector("video");
+      icv.muted = true;
+      let creditTimer = null;
+      const creditGo = () => {            // the music just started from the top: slide in
+        try { icv.currentTime = 0; icv.play().catch(() => {}); } catch { /* ignore */ }
+        cr.classList.remove("away");
+        cr.classList.add("in");
+        clearTimeout(creditTimer);
+        creditTimer = setTimeout(() => cr.classList.add("away"), 7500);
+      };
+      introCreditGo = creditGo;
 
       const tap = document.createElement("div");
       tap.id = "introTap";
@@ -13665,20 +13717,24 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         e.stopPropagation();
         if (musicPlaying()) { musicEl.pause(); v.pause(); }
         else {
-          if (!musicEl || musicEl.currentTime < 0.2) { v.currentTime = 0; }
+          const fresh = !musicEl || musicEl.currentTime < 0.2;
+          if (fresh) v.currentTime = 0;
           musicPlay(true); v.play().catch(() => {});
+          if (fresh && introCreditGo) introCreditGo();
         }
       });
       document.body.appendChild(pause);
 
       // Some browsers do allow sound straight away; try, quietly
       musicPlay(false);
+      setTimeout(() => { if (musicPlaying() && musicEl.currentTime < 3) creditGo(); }, 400);
 
       tap.addEventListener("click", () => {
         if (!musicPlaying() && !musicOff()) {
           v.currentTime = 0;
           if (musicEl) musicEl.currentTime = 0;
           musicPlay(false);
+          creditGo();
         }
         tap.remove();
         v.classList.add("behind");
@@ -13693,6 +13749,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       if (p) p.remove();
       const t = document.getElementById("introTap");
       if (t) t.remove();
+      const cr = document.getElementById("introCredit");
+      if (cr) { cr.classList.add("away"); setTimeout(() => cr.remove(), 1200); }
+      introCreditGo = null;
       if (v) {
         v.classList.add("leaving");
         setTimeout(() => { try { v.pause(); } catch { /* ignore */ } v.remove(); }, 1500);
