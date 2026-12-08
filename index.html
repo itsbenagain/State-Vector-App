@@ -769,6 +769,19 @@
     .screensaver .intro-pause { position: absolute; }      /* after the first tap: behind the welcome and questions */
     .intro-bg.leaving { opacity: 0; }
     .intro-tap { position: fixed; inset: 0; z-index: 10055; cursor: pointer; }
+    .intro-presents {
+      position: fixed; inset: 0; z-index: 10058; pointer-events: none; background: #05060d;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      animation: presentsFade 2.5s ease forwards;
+    }
+    .intro-presents .ip-banner {
+      width: min(92vw, 760px); aspect-ratio: 2.47; overflow: hidden;
+      -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%);
+              mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%);
+    }
+    .intro-presents .ip-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .intro-presents .ip-word { color: #9fe3f0; letter-spacing: 0.4em; text-transform: uppercase; font-size: clamp(0.8rem, 2.2vw, 1.05rem); }
+    @keyframes presentsFade { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
     .intro-credit {
       position: fixed; right: 3vw; bottom: calc(10vh + env(safe-area-inset-bottom)); z-index: 10054;
       display: flex; align-items: flex-end; gap: 14px; pointer-events: none;
@@ -828,6 +841,8 @@
     .music-chip .mc-note { color: #ffb347; }
     .music-chip .mc-artist { color: #a9b4d8; }
     .music-chip .mc-x { margin-left: 4px; color: #ffb347; }
+    /* Keep the little player out of the way while a full screen (About, store…) is open */
+    body:has(.onboarding-overlay:not(.hidden)) #musicChip, body:has(.onboarding-overlay:not(.hidden)) #musicMenu { display: none; }
     .music-chip:not(.playing) { padding: 6px 11px; opacity: 0.85; }
     .music-chip { display: inline-flex; align-items: center; gap: 2px; }
     .music-chip [data-act] { cursor: pointer; padding: 0 3px; }
@@ -883,6 +898,31 @@
       padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; white-space: nowrap; pointer-events: none;
     }
     .preview-btn { display: block; margin: 0 0 8px; }
+    /* Third Motion Media palette: sage #64988B, navy #001725 */
+    :root { --tmm-sage: #64988b; --tmm-navy: #001725; }
+    .ouro-banner {
+      display: block; border-radius: 12px; overflow: hidden; text-decoration: none;
+      border: 1px solid rgba(100, 152, 139, 0.45); background: var(--tmm-navy); margin: 4px 0 6px;
+    }
+    .ouro-banner img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 349; object-fit: cover; }
+    .ouro-banner span { display: block; padding: 7px 12px; font-size: 0.8rem; color: #9fd3c5; }
+    @media (min-width: 641px) { .ouro-banner { max-width: 420px; } }
+    .ouro-banner:hover { border-color: var(--tmm-sage); }
+    .ouro-banner:hover span { color: #c6efe4; }
+    .tmm-credit { display: inline-flex; align-items: center; gap: 7px; }
+    .tmm-credit img { height: 22px; width: auto; }
+    .tmm-foot {
+      display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin-top: 6px;
+      font-size: 0.72rem; letter-spacing: 0.06em; color: var(--tmm-sage);
+    }
+    .tmm-foot img { height: 20px; width: auto; }
+    @media (max-width: 640px) { .tmm-foot { justify-content: center; } }
+    .logo-view .lv-brand {
+      display: flex; align-items: center; gap: 6px; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--tmm-sage); opacity: 0.85; margin-top: -8px;
+    }
+    .logo-view .lv-brand img { height: 16px; width: auto; }
+    .logo-view .lv-bg ~ .lv-brand { text-shadow: 0 1px 8px #000; }
     .ro-tag {
       display: inline-block; vertical-align: middle; margin-left: 8px;
       font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
@@ -3611,14 +3651,17 @@
           Benjamin Miller, built on the shape of the equations physics uses for waves: a pull back toward your pattern,
           momentum, memory, spread, and a mirror term. StateBoard learns each part from your own data and then tests
           itself on entries it hid from itself, so it tells you honestly how well it knows you.</p>
-        <p><strong>Your data stays yours.</strong> Everything you log is kept in this browser on this device.</p>
+        <p><strong>Your data stays yours.</strong> Everything you log is kept in this browser on this device, and after any
+          purchase it's also backed up to your account, private to you.</p>
         <div class="about-links">
-          <a href="https://www.benjaminmillermusic.com/ouroboreality#featuredpost" target="_blank" rel="noopener">Read about the equation: the featured post on Ouroboreality ↗</a>
+          <a class="ouro-banner" href="https://www.benjaminmillermusic.com/ouroboreality#featuredpost" target="_blank" rel="noopener">
+            <img data-brand="ouroboreality-banner.jpg" alt="Ouroboreality" loading="lazy" />
+            <span>Read about the equation: the featured post on Ouroboreality ↗</span></a>
           <a href="https://www.benjaminmillermusic.com/ouroboreality#stateboard" target="_blank" rel="noopener">StateBoard on benjaminmillermusic.com ↗</a>
         </div>
       </div>
       <div class="onboarding-footer">
-        <div class="onboarding-footer-left import-note">© Benjamin N. Miller / Third Motion Studios</div>
+        <div class="onboarding-footer-left import-note tmm-credit"><img data-brand="tmm-mark-sage-128.png" alt="" /> © Benjamin N. Miller · Third Motion Media</div>
         <div class="onboarding-footer-right">
           <button type="button" id="aboutGo" class="btn-primary">Start</button>
         </div>
@@ -3742,7 +3785,9 @@
         </details>
 
         <div class="about-links">
-          <a href="https://www.benjaminmillermusic.com/ouroboreality#featuredpost" target="_blank" rel="noopener">The equation behind it: the featured post on Ouroboreality ↗</a>
+          <a class="ouro-banner" href="https://www.benjaminmillermusic.com/ouroboreality#featuredpost" target="_blank" rel="noopener">
+            <img data-brand="ouroboreality-banner.jpg" alt="Ouroboreality" loading="lazy" />
+            <span>The equation behind it: the featured post on Ouroboreality ↗</span></a>
         </div>
       </div>
       <div class="onboarding-footer">
@@ -6974,10 +7019,11 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 15:39 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 17:16 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
+      <div class="tmm-foot"><img data-brand="tmm-mark-sage-128.png" alt="" /> A Third Motion Media production</div>
     </div>
   </div>
 
@@ -7338,6 +7384,10 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       hint.textContent = logoMode === "start" ? "tap anywhere to start"
         : ((document.getElementById("buildStamp") || {}).textContent || "") + " · tap anywhere to close";
       v.appendChild(hint);
+      const brand = document.createElement("div");
+      brand.className = "lv-brand";
+      brand.innerHTML = `<img src="${BRAND_BASE}tmm-mark-sage-128.png" alt="" /> Third Motion Media`;
+      v.appendChild(brand);
       v.classList.remove("hidden-el");
       renderMusicUI();
     }
@@ -14695,6 +14745,15 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     const MUSIC_BASE = /^https?:/.test(location.protocol)
       ? new URL("music/", location.href).href
       : "https://itsbenagain.github.io/state-vector-app/music/";
+    // Brand images (Third Motion Media mark, Ouroboreality banner) sit in brand/ next to the app
+    const BRAND_BASE = MUSIC_BASE.replace(/music\/$/, "brand/");
+    function fillBrandImages() {
+      document.querySelectorAll("img[data-brand]").forEach(im => {
+        if (!im.getAttribute("src")) im.src = BRAND_BASE + im.dataset.brand + "?v=1";
+      });
+    }
+    document.addEventListener("DOMContentLoaded", fillBrandImages);
+
     // Every track is Medium B. lufs = how loud the master is; the player turns
     // each one up or down to the same level so the playlist sits evenly.
     // viz = a visualizer video that plays in step with the track.
@@ -15050,6 +15109,13 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
         creditTimer = setTimeout(() => cr.classList.add("away"), stay);
       };
       introCreditGo = creditGo;
+
+      // "Ouroboreality presents" for the first couple of seconds, then the video
+      const pres = document.createElement("div");
+      pres.className = "intro-presents";
+      pres.innerHTML = `<div class="ip-banner"><img src="${BRAND_BASE}ouroboreality-banner.jpg?v=1" alt="Ouroboreality" /></div><div class="ip-word">presents</div>`;
+      document.body.appendChild(pres);
+      setTimeout(() => pres.remove(), 2600);
 
       const tap = document.createElement("div");
       tap.id = "introTap";
