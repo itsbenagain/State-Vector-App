@@ -480,6 +480,16 @@
     body[data-board="classic"] .sb-tag {
       display: inline-flex;
     }
+    /* Classic: the word sits on a black plate, like the website buttons */
+    body[data-board="classic"] .sb-brand .sb-word {
+      background: #000;
+      color: #fff;
+      padding: 0.12em 0.42em 0.1em;
+      border-radius: 3px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 3px 10px rgba(0, 0, 0, 0.6);
+      text-shadow: none;
+      line-height: 1.15;
+    }
 
     .sb-ramp {
       width: 1.9em;
@@ -7082,7 +7092,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 20:25 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 21:05 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
