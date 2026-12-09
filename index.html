@@ -190,6 +190,10 @@
       margin-top: -2px;
     }
 
+    .lock-btn.on { border-color: #ffb347; color: #ffb347; background: rgba(255, 179, 71, 0.14); }
+    body.faders-locked #board .slider-wrapper,
+    body.faders-locked #board .value-input { opacity: 0.6; cursor: not-allowed; }
+    body.faders-locked #board .slider-wrapper * { cursor: not-allowed; }
     .skin-pick {
       display: inline-flex;
       align-items: center;
@@ -6853,6 +6857,7 @@ Date,CO2 at Mauna Loa (ppm),"Pacific sea temp, El Nino region (C)",Sunspot activ
         <button type="button" id="storeBtn" class="header-btn store-btn">Get more</button>
       </div>
       <div class="look-bar">
+        <button type="button" id="faderLockBtn" class="header-btn lock-btn" aria-pressed="false" title="Lock the faders so you can look around without moving one by accident">🔓 Lock faders</button>
         <label class="skin-pick">Fader cards
           <select id="skinPick" aria-label="Fader card finish">
             <option value="griptape">Griptape</option>
@@ -7035,7 +7040,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 19:30 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 19:40 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -7962,7 +7967,42 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       });
       boardEl.appendChild(buildAddFaderCard());
       refreshEmptyBanner();
+      applyFaderLock();
     }
+
+    // ---- Lock faders: look without moving anything ---------------------------
+    //  Turns off every fader, +/− button and typed value until unlocked
+    //  (remembered on this device). Only undoes what it turned off itself.
+    const FADER_LOCK_KEY = "sbFaderLock_v1";
+    function fadersLocked() { try { return localStorage.getItem(FADER_LOCK_KEY) === "1"; } catch { return false; } }
+    function applyFaderLock() {
+      const on = fadersLocked();
+      document.body.classList.toggle("faders-locked", on);
+      const b = document.getElementById("faderLockBtn");
+      if (b) {
+        b.textContent = on ? "🔒 Faders locked" : "🔓 Lock faders";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.classList.toggle("on", on);
+        b.title = on ? "Faders are locked. Tap to unlock them." : "Lock the faders so you can look around without moving one by accident";
+      }
+      if (!boardEl) return;
+      boardEl.querySelectorAll(".slider-vertical, .slider-btn, .value-input").forEach(el => {
+        if (on) {
+          if (el.dataset.fl) return;
+          const prop = el.classList.contains("value-input") ? "readOnly" : "disabled";
+          if (el[prop]) return;   // already off for another reason (e.g. a read-only sample)
+          el[prop] = true; el.dataset.fl = prop;
+        } else if (el.dataset.fl) {
+          el[el.dataset.fl] = false; delete el.dataset.fl;
+        }
+      });
+    }
+    document.addEventListener("click", (e) => {
+      if (!(e.target.closest && e.target.closest("#faderLockBtn"))) return;
+      try { localStorage.setItem(FADER_LOCK_KEY, fadersLocked() ? "0" : "1"); } catch { /* ignore */ }
+      applyFaderLock();
+    });
+    document.addEventListener("DOMContentLoaded", applyFaderLock);
 
     // Empty custom board: point at sample data and import
     function refreshEmptyBanner() {
