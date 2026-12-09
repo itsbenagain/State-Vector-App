@@ -940,6 +940,18 @@
     .music-menu .mm-ctrl button.on { border-color: #ffb347; background: rgba(255, 179, 71, 0.15); }
     @media (max-width: 640px) { .music-chip { bottom: calc(78px + env(safe-area-inset-bottom)); } }
     .backup-hint { font-size: 0.75rem; color: #9aa3c4; margin: 4px 0 8px; }
+    /* In the Field History title row, the note gets its own full-width line
+       (on phones it was squeezed into a narrow column) */
+    .history-header-row { flex-wrap: wrap; }
+    .history-header-row .backup-hint { flex: 1 1 100%; order: 10; margin: 2px 0 4px; line-height: 1.4; }
+    /* Narrow phones: keep the name plate and "classic mode" inside the panel */
+    @media (max-width: 420px) {
+      body[data-board="classic"] .panel-header h1 { font-size: 1.08rem; }
+      body[data-board="classic"] .sb-brand { gap: 6px; }
+      body[data-board="classic"] .sb-brand .sb-word { padding: 0.1em 0.3em 0.08em; letter-spacing: 0.04em; }
+      body[data-board="classic"] .sb-tag { margin-left: 0; gap: 3px; }
+      body[data-board="classic"] .sb-mode { letter-spacing: 0.1em; }
+    }
     .link-btn { background: none; border: 0; padding: 0; font: inherit; color: #9fefff; text-decoration: underline; cursor: pointer; }
     .store-cloud { margin-top: 8px; color: #bfffd6; font-size: 0.85rem; }
     .samples-more { display: block; margin: 12px auto 0; font-size: 0.85rem; }
@@ -7104,7 +7116,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 21:20 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-09 00:55 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -14966,7 +14978,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       q1: "q1", q2: "q2", q3: "q3", q4: "larcomar", q5: "q5", q6: "q6",
       frs1: "frs1", frs2: "frs2", frs3: "frs3", frs4: "frs4", frs5: "frs5"
     };
-    function coverUrl(id) { return COVER_BASE + (COVERS[id] || "mediumb") + ".jpg?v=2"; }
+    function coverUrl(id) { return COVER_BASE + (COVERS[id] || "mediumb") + ".jpg?v=3"; }
     function fillBrandImages() {
       document.querySelectorAll("img[data-brand]").forEach(im => {
         if (!im.getAttribute("src")) im.src = BRAND_BASE + im.dataset.brand + "?v=1";
@@ -15016,7 +15028,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     // To add songs: put the mp3 in music/, add it to TRACKS above, then add its
     // id to that artist's list here. An artist with no songs yet shows "soon".
     const ARTISTS = {
-      mediumb: { name: "Medium B", list: ["beet", "epoch", "experiment", "profits", "theory", "lowercase", "righthand"] },
+      mediumb: { name: "Medium B", list: ["beet", "reactor", "epoch", "experiment", "profits", "theory", "lowercase", "righthand"] },
       dott: { name: "Dweller on the Threshold", list: ["q1", "q2", "q3", "q4", "q5", "q6", "frs1", "frs2", "frs3", "frs4", "frs5"] },
       bmt: { name: "Ben Miller Trio", list: ["wisepath", "azoth", "internaleyes", "seahorse", "zeptepi", "ennead", "lubicz", "risetide", "unjaded", "bk3", "bk2", "bk1"] }
     };
