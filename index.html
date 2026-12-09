@@ -490,6 +490,7 @@
     }
 
     .sb-slogan {
+      cursor: pointer;
       font-size: 0.6rem;
       font-style: italic;
       font-weight: 400;
@@ -870,6 +871,9 @@
       text-align: left; background: none; border: 0; color: #dfe6ff; font: inherit; font-size: 0.85rem;
       padding: 6px 8px; border-radius: 8px; cursor: pointer;
     }
+    .music-menu .mm-track { display: flex; align-items: center; gap: 8px; }
+    .music-menu .mm-cover { width: 28px; height: 28px; border-radius: 4px; object-fit: cover; flex: none; background: #1a1f33; }
+    .music-chip .mc-cover { width: 20px; height: 20px; border-radius: 4px; object-fit: cover; padding: 0; margin-right: 3px; display: block; background: #1a1f33; }
     .music-menu .mm-track:hover { background: rgba(255, 255, 255, 0.06); }
     .music-menu .mm-track.cur { color: #ffb347; font-weight: 600; }
     .music-menu .mm-ctrl { display: flex; justify-content: space-around; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(169, 188, 240, 0.2); }
@@ -6977,7 +6981,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       </div>
 
       <div class="panel-section" data-lock="1" data-section="analysis">
-        <div class="panel-section-title">Field Analysis <button type="button" class="scope-badge hidden-el" title="The analysis is using only the variables checked under the graph. Tap to change it."></button> <button type="button" id="statesBtn" class="states-btn" title="See every reading this section can give, and what each one means">All readings</button> <button type="button" id="analysisRefresh" class="states-btn" title="Learn this board again from all its history and rewrite the analysis">↻ Refresh</button></div>
+        <div class="panel-section-title">Field Analysis <button type="button" class="scope-badge hidden-el" title="The analysis is using only the variables checked under the graph. Tap to change it."></button> <button type="button" id="statesBtn" class="states-btn" title="See every reading this section can give, and what each one means">All readings</button> <button type="button" id="analysisRefresh" class="states-btn" title="Learn this board again from all its history and rewrite the analysis">↻ Refresh</button> <button type="button" id="shareReading" class="states-btn share-btn" title="Copy today's reading with #rideyourlife to post anywhere">↗ Share my reading</button></div>
         <div id="ai-analysis" class="ai-analysis"></div>
       </div>
 
@@ -7031,7 +7035,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 18:45 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 19:15 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -9135,6 +9139,57 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     const nextPaint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
     // Refresh: forget the saved learning for this board and learn it again from
     // its whole history (same data gives the same answer; this clears anything stale)
+    // ---- Share my reading ----------------------------------------------------
+    //  Shares the equation's result (the field state and what it means), never
+    //  the fader values. Phones get the share sheet; computers copy it.
+    const SHARE_URL = "https://itsbenagain.github.io/State-Vector-App/";
+    function readingShareText() {
+      const sig = ((document.getElementById("anSig") || {}).textContent || "").trim();
+      if (!sig) return null;
+      const plain = ((document.getElementById("anPlain") || {}).textContent || "").trim();
+      return "My field today: " + sig + (plain ? "\n\u201C" + plain + "\u201D" : "") +
+        "\n\nWhat's yours? #rideyourlife\n" + SHARE_URL;
+    }
+    function copyText(t) {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+      return new Promise((ok, no) => {
+        const ta = document.createElement("textarea");
+        ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(e); } finally { ta.remove(); }
+      });
+    }
+    async function shareReading(feedback) {
+      const text = readingShareText();
+      if (!text) { feedback("check in first"); return; }
+      const phone = window.matchMedia("(pointer: coarse)").matches;
+      if (phone && navigator.share) {
+        try { await navigator.share({ text }); feedback("shared ✓"); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      try { await copyText(text); feedback("copied ✓ paste it anywhere"); }
+      catch { feedback("couldn't copy"); }
+    }
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest && e.target.closest("#shareReading");
+      if (btn) {
+        shareReading((msg) => {
+          btn.textContent = "✓ " + msg.replace(/ ✓.*$/, "").replace(/^./, c => c.toUpperCase());
+          if (/copied/.test(msg)) btn.textContent = "✓ Copied: paste anywhere";
+          setTimeout(() => { btn.textContent = "↗ Share my reading"; }, 2200);
+        });
+        return;
+      }
+      const slo = e.target.closest && e.target.closest(".sb-brand .sb-slogan");
+      if (slo) {
+        e.stopPropagation();
+        shareReading((msg) => {
+          slo.textContent = msg.replace(/ paste it anywhere$/, "");
+          setTimeout(() => { slo.textContent = "ride your life"; }, 2000);
+        });
+      }
+    }, true);
+
     async function refreshAnalysis() {
       const btn = document.getElementById("analysisRefresh");
       if (btn) btn.disabled = true;
@@ -14759,6 +14814,19 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       : "https://itsbenagain.github.io/state-vector-app/music/";
     // Brand images (Third Motion Media mark, Ouroboreality banner) sit in brand/ next to the app
     const BRAND_BASE = MUSIC_BASE.replace(/music\/$/, "brand/");
+    // Cover art for every song (covers/<name>.jpg). Songs not on their own
+    // release share their album's cover; unreleased ones use the artist's.
+    const COVER_BASE = MUSIC_BASE.replace(/music\/$/, "covers/");
+    const COVERS = {
+      beet: "beet", reactor: "reactor", epoch: "epoch", experiment: "mediumb", profits: "profits",
+      theory: "theory", lowercase: "lowercase", righthand: "righthand",
+      azoth: "feathers", ennead: "feathers", internaleyes: "feathers", lubicz: "feathers", risetide: "feathers",
+      seahorse: "feathers", unjaded: "feathers", wisepath: "feathers", zeptepi: "feathers",
+      bk1: "basils", bk2: "basils", bk3: "basils",
+      q1: "q1", q2: "q2", q3: "q3", q4: "q5", q5: "q5", q6: "q6",
+      frs1: "frs1", frs2: "frs2", frs3: "frs3", frs4: "frs4", frs5: "frs5"
+    };
+    function coverUrl(id) { return COVER_BASE + (COVERS[id] || "mediumb") + ".jpg?v=1"; }
     function fillBrandImages() {
       document.querySelectorAll("img[data-brand]").forEach(im => {
         if (!im.getAttribute("src")) im.src = BRAND_BASE + im.dataset.brand + "?v=1";
@@ -14798,11 +14866,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       q4: { title: "Larcomar", file: "larcomar.mp3", lufs: -16.6, album: "Quintessence" },
       q5: { title: "Quintessence", file: "quintessence.mp3", lufs: -12.4, album: "Quintessence" },
       q6: { title: "Valley of the Visible Viceroy", file: "valley-of-the-visible-viceroy.mp3", lufs: -16.5, album: "Quintessence" },
-      frs1: { title: "I. Intro", file: "frs-1-intro.mp3", lufs: -15.6, album: "Fragmented Reality Suite" },
+      frs1: { title: "I. Intro: Aratta", file: "frs-1-intro.mp3", lufs: -15.6, album: "Fragmented Reality Suite" },
       frs2: { title: "II. Nobody", file: "frs-2-nobody.mp3", lufs: -12.7, album: "Fragmented Reality Suite" },
       frs3: { title: "III. Grandiose", file: "frs-3-grandiose.mp3", lufs: -16.6, album: "Fragmented Reality Suite" },
       frs4: { title: "IV. Mind Gears", file: "frs-4-mind-gears.mp3", lufs: -14.9, album: "Fragmented Reality Suite" },
-      frs5: { title: "V. Outro", file: "frs-5-outro.mp3", lufs: -14.9, album: "Fragmented Reality Suite" }
+      frs5: { title: "V. Outro: Nomads and Monads", file: "frs-5-outro.mp3", lufs: -14.9, album: "Fragmented Reality Suite" }
     };
     // The bottom player: pick an artist, then their playlist plays.
     // To add songs: put the mp3 in music/, add it to TRACKS above, then add its
@@ -14810,7 +14878,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     const ARTISTS = {
       mediumb: { name: "Medium B", list: ["beet", "epoch", "experiment", "profits", "theory", "lowercase", "righthand"] },
       dott: { name: "Dweller on the Threshold", list: ["q1", "q2", "q3", "q4", "q5", "q6", "frs1", "frs2", "frs3", "frs4", "frs5"] },
-      bmt: { name: "Ben Miller Trio", list: ["azoth", "ennead", "internaleyes", "lubicz", "risetide", "seahorse", "unjaded", "wisepath", "zeptepi", "bk1", "bk2", "bk3"] }
+      bmt: { name: "Ben Miller Trio", list: ["wisepath", "azoth", "internaleyes", "seahorse", "zeptepi", "ennead", "lubicz", "risetide", "unjaded", "bk3", "bk2", "bk1"] }
     };
     const ARTIST_KEY = "sbMusicArtist_v1";
     function artistOf(id) {
@@ -14946,7 +15014,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
       try {
         const id = (logoEl && !logoEl.paused) ? logoTrack : musicTrackId();
-        navigator.mediaSession.metadata = new MediaMetadata({ title: TRACKS[id].title, artist: artistOf(id), album: "StateBoard" });
+        navigator.mediaSession.metadata = new MediaMetadata({ title: TRACKS[id].title, artist: artistOf(id), album: TRACKS[id].album || "StateBoard",
+          artwork: [{ src: coverUrl(id), sizes: "240x240", type: "image/jpeg" }] });
         navigator.mediaSession.setActionHandler("play", () => { setMusicOff(false); musicPlay(true); });
         navigator.mediaSession.setActionHandler("pause", () => { if (logoEl && !logoEl.paused) logoStop(); else musicStop(); });
         navigator.mediaSession.setActionHandler("nexttrack", () => musicNext());
@@ -15080,7 +15149,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       }
       const tr = TRACKS[musicTrackId()];
       chip.classList.toggle("playing", !!(on && chipBrief));
-      chip.innerHTML = `<span class="mc-note" data-act="menu" title="Playlist">♪</span>` +
+      chip.innerHTML = `<img class="mc-cover" data-act="menu" src="${coverUrl(musicTrackId())}" alt="" title="Playlist" />` +
         (on && chipBrief ? ` <span class="mc-title" data-act="menu">${tr.title} <span class="mc-artist">· ${artistOf(musicTrackId())}</span></span>` : "") +
         ` <span class="mc-x" data-act="play" title="${on ? "Pause" : "Play " + ARTISTS[musicArtistKey].name + " as background music"}">${on ? "❚❚" : "▶"}</span>` +
         (on ? ` <span class="mc-x" data-act="next" title="Next song">⏭</span>` : "");
@@ -15135,7 +15204,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           const al = TRACKS[id].album, prev = i ? TRACKS[PLAYLIST[i - 1]].album : null;
           return (al && al !== prev ? `<div class="mm-album">${al}</div>` : "") +
             `<button type="button" class="mm-track${id === cur ? " cur" : ""}" data-act="track" data-id="${id}">` +
-            `${id === cur && on ? "▶ " : ""}${TRACKS[id].title}</button>`;
+            `<img class="mm-cover" src="${coverUrl(id)}" alt="" loading="lazy" /><span>${id === cur && on ? "▶ " : ""}${TRACKS[id].title}</span></button>`;
         }).join("") + `</div>` +
         `<div class="mm-ctrl"><button type="button" data-act="prev" title="Previous">⏮</button>` +
         `<button type="button" data-act="play" title="${on ? "Pause" : "Play"}">${on ? "❚❚" : "▶"}</button>` +
