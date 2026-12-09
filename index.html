@@ -311,6 +311,18 @@
         var(--griptape, #101116);
       background-color: var(--card-base, #101116);
     }
+    body:not([data-skin="smooth"]) .panel-top {
+      padding-left: 24px; padding-right: 24px;
+      background:
+        var(--bolt) left 8px top 8px / 11px no-repeat,
+        var(--bolt) right 8px top 8px / 11px no-repeat,
+        var(--bolt) left 8px bottom 8px / 11px no-repeat,
+        var(--bolt) right 8px bottom 8px / 11px no-repeat,
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.12) 60%, rgba(0, 0, 0, 0.5) 100%),
+        linear-gradient(var(--card-tint, rgba(16, 17, 22, 0)), var(--card-tint, rgba(16, 17, 22, 0))),
+        var(--griptape, #101116);
+      background-color: var(--card-base, #101116);
+    }
     body[data-fsize="s"] { --bolt-size: 8px; --bolt-in: 6px; }
     body[data-fsize="l"] { --bolt-size: 13px; --bolt-in: 10px; }
 
@@ -536,9 +548,35 @@
       width: min(70vw, 520px);
       height: auto;
       filter: drop-shadow(0 0 28px rgba(69, 224, 255, 0.35));
-      animation: logoGrow 0.45s cubic-bezier(.2, 1.3, .4, 1);
+      animation: rideIn 0.62s cubic-bezier(.18, .9, .3, 1.08);
     }
+    /* Opening: the board rolls in fast from the right, leans, and settles */
+    @keyframes rideIn {
+      0%   { transform: translateX(115vw) rotate(4deg); }
+      62%  { transform: translateX(-3vw) rotate(-2.5deg); }
+      80%  { transform: translateX(1vw) rotate(1.2deg); }
+      100% { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .logo-view .lv-logo { animation: logoFade 0.3s; } }
 
+    /* Closing: the board kickflips away (pop, flip on its long side, fly off) */
+    .logo-view.lv-closing { perspective: 900px; animation: lvOut 0.94s ease-in forwards; pointer-events: none; }
+    .logo-view.lv-closing .lv-logo { animation: kickflip 0.9s linear forwards; transform-origin: 50% 50%; }
+    .logo-view.lv-closing > :not(.lv-logo):not(.lv-bg) { transition: opacity 0.25s; opacity: 0; }
+    /* Seen from above: crouch, pop up toward you, flip on the long side while
+       hopping a little further left (the way it rolled in), land with a wobble,
+       then fade */
+    @keyframes kickflip {
+      0%   { transform: none; opacity: 1; }
+      12%  { transform: scale(0.95); }
+      30%  { transform: translateX(-4%) rotateZ(5deg) rotateX(0deg) scale(1.16); }
+      60%  { transform: translateX(-12%) rotateZ(2deg) rotateX(360deg) scale(1.24); }
+      74%  { transform: translateX(-16%) rotateZ(-4deg) rotateX(360deg) scale(1.02); }
+      84%  { transform: translateX(-17%) rotateZ(3deg) rotateX(360deg) scale(0.98); opacity: 1; }
+      92%  { transform: translateX(-18%) rotateZ(-1.5deg) rotateX(360deg) scale(1); opacity: 0.6; }
+      100% { transform: translateX(-18%) rotateZ(0deg) rotateX(360deg) scale(1); opacity: 0; }
+    }
+    @keyframes lvOut { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
     .logo-view .lv-logo rect[fill="#45e0ff"] { animation: capA 3.2s ease-in-out infinite; }
     .logo-view .lv-logo rect[fill="#7fffb0"] { animation: capB 2.7s ease-in-out infinite; }
     .logo-view .lv-logo rect[fill="#8f7bff"] { animation: capA 3.6s ease-in-out infinite reverse; }
@@ -601,8 +639,10 @@
       padding: 3px 12px;
       cursor: pointer;
     }
+    .logo-view .lv-toprow { width: min(70vw, 520px); display: flex; justify-content: flex-end; margin-bottom: -6px; z-index: 2; }
+    .logo-view .lv-toprow:empty { display: none; }
     .logo-view .lv-slides-toggle {
-      margin-top: 2px; z-index: 2;
+      z-index: 2;
       background: rgba(10, 13, 28, 0.6); border: 1px solid rgba(169, 188, 240, 0.35); color: #c9d2f2;
       border-radius: 999px; font: inherit; font-size: 0.75rem; padding: 5px 12px; cursor: pointer;
     }
@@ -880,6 +920,8 @@
     .music-chip .mc-cover { width: 20px; height: 20px; border-radius: 4px; object-fit: cover; padding: 0; margin-right: 3px; display: block; background: #1a1f33; }
     .music-menu .mm-track:hover { background: rgba(255, 255, 255, 0.06); }
     .music-menu .mm-track.cur { color: #ffb347; font-weight: 600; }
+    .music-menu .mm-seek { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.68rem; color: #9aa3c4; font-variant-numeric: tabular-nums; }
+    .music-menu .mm-seek input { flex: 1; min-width: 0; accent-color: #ffb347; height: 18px; cursor: pointer; }
     .music-menu .mm-ctrl { display: flex; justify-content: space-around; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(169, 188, 240, 0.2); }
     .music-menu .mm-ctrl button {
       background: none; border: 1px solid rgba(169, 188, 240, 0.3); color: #dfe6ff; border-radius: 999px;
@@ -7040,7 +7082,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 19:40 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 20:25 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -7330,7 +7372,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
     function openLogoView() {
       // Opened by tapping the logo: that tap allows sound
-      if (logoMode === "view") logoPlay(false);
+      if (logoMode === "view") { playWhir(); logoPlay(false); }
       let v = document.getElementById("logoView");
       const logo = document.querySelector(".sb-brand .sb-logo");
       const ramp = document.querySelector(".sb-brand .sb-ramp");
@@ -7362,6 +7404,10 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       // screens it's a switch on this screen (remembered)
       const phone = window.matchMedia("(max-width: 640px)").matches;
       if (phone || logoSlidesOn()) addLogoSlides(v, phone);
+      // On bigger screens the slideshow switch sits just above the logo, at its right
+      const topRow = document.createElement("div");
+      topRow.className = "lv-toprow";
+      v.appendChild(topRow);
       v.appendChild(big);
       const name = document.createElement("div");
       name.className = "lv-name";
@@ -7395,7 +7441,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
           if (!on && old) { try { old.pause(); } catch { /* ignore */ } old.remove(); }
           label();
         });
-        v.appendChild(sw);
+        topRow.appendChild(sw);
       }
       // Now playing: Blocked Reactor or Beet Syrup, with its visualizer in step
       buildLogoCard(v);
@@ -7412,14 +7458,46 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       v.classList.remove("hidden-el");
       renderMusicUI();
     }
+    // The board whirring in as the logo rides onto the screen
+    let whirEl = null;
+    function playWhir() {
+      if (musicOff()) return;
+      try {
+        if (!whirEl) { whirEl = new Audio(BRAND_BASE + "whir.mp3?v=1"); whirEl.preload = "auto"; }
+        whirEl.currentTime = 0; whirEl.volume = 0.75;
+        const pr = whirEl.play(); if (pr && pr.catch) pr.catch(() => {});
+      } catch { /* ignore */ }
+    }
+    // The kickflip sound (plays with the flip, unless the music is switched off)
+    let kickEl = null;
+    function playKickflip() {
+      if (musicOff()) return;
+      try {
+        if (!kickEl) { kickEl = new Audio(BRAND_BASE + "kickflip.mp3?v=1"); kickEl.preload = "auto"; }
+        kickEl.currentTime = 0; kickEl.volume = 0.8;
+        const pr = kickEl.play(); if (pr && pr.catch) pr.catch(() => {});
+      } catch { /* ignore */ }
+    }
+    // Closing the big logo: the board kickflips off the screen, then it closes
+    let logoClosing = false;
     function closeLogoView() {
       const v = document.getElementById("logoView");
-      if (!v || v.classList.contains("hidden-el")) return;
+      if (!v || v.classList.contains("hidden-el") || logoClosing) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const first = logoMode === "start";
+      if (first) { logoMode = "view"; musicPlay(false); }   // in the tap itself, so the browser allows sound
+      if (reduce) { finishCloseLogoView(v, first); return; }
+      logoClosing = true;
+      // the sound's pop lands ~0.4s in, so the flip starts a beat after it
+      const lead = musicOff() ? 0 : 120;
+      playKickflip();
+      setTimeout(() => v.classList.add("lv-closing"), lead);
+      setTimeout(() => { logoClosing = false; v.classList.remove("lv-closing"); finishCloseLogoView(v, first); }, lead + 940);
+    }
+    function finishCloseLogoView(v, first) {
       v.classList.add("hidden-el");
-      if (logoMode === "start") {
+      if (first) {
         // The first tap of a new visitor: the music carries on into the welcome
-        logoMode = "view";
-        musicPlay(false);
         openAbout(true);
       } else {
         logoStop();
@@ -14920,9 +14998,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       dott: { name: "Dweller on the Threshold", list: ["q1", "q2", "q3", "q4", "q5", "q6", "frs1", "frs2", "frs3", "frs4", "frs5"] },
       bmt: { name: "Ben Miller Trio", list: ["wisepath", "azoth", "internaleyes", "seahorse", "zeptepi", "ennead", "lubicz", "risetide", "unjaded", "bk3", "bk2", "bk1"] }
     };
+    // "Everything": every song from every artist, shuffled
+    ARTISTS.all = { name: "Everything", list: Object.keys(ARTISTS).flatMap(k => ARTISTS[k].list) };
     const ARTIST_KEY = "sbMusicArtist_v1";
     function artistOf(id) {
-      for (const k in ARTISTS) if (ARTISTS[k].list.includes(id)) return ARTISTS[k].name;
+      for (const k in ARTISTS) if (k !== "all" && ARTISTS[k].list.includes(id)) return ARTISTS[k].name;
       return MUSIC_ARTIST;
     }
     let musicArtistKey = (() => {
@@ -14939,8 +15019,10 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       PLAYLIST = ARTISTS[k].list;
       try { localStorage.setItem(ARTIST_KEY, k); } catch { /* ignore */ }
       musicEnsure();
-      musicLoad(0);
-      if (was) { musicEl.volume = 0; musicEl.play().catch(() => {}); fadeTo(musicEl, trackVol(musicTrackId()), 600); }
+      // Everything starts on a random song with shuffle on
+      if (k === "all") { try { localStorage.setItem(SHUFFLE_KEY, "1"); } catch { /* ignore */ } }
+      musicLoad(k === "all" ? Math.floor(Math.random() * PLAYLIST.length) : 0);
+      if (was || k === "all") { setMusicOff(false); musicEl.volume = 0; musicEl.play().catch(() => {}); fadeTo(musicEl, trackVol(musicTrackId()), 600); }
       renderMusicUI();
     }
     // The logo screen plays one of the two tracks that have visualizers
@@ -14949,6 +15031,8 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     const MUSIC_VOL = 0.55;
     const MUSIC_OFF_KEY = "sbMusicOff_v1";
     const SHUFFLE_KEY = "sbMusicShuffle_v1";
+    const LOOP_KEY = "sbMusicLoop_v1";
+    function loopOn() { try { return localStorage.getItem(LOOP_KEY) === "1"; } catch { return false; } }
     const LOGO_PICK_KEY = "sbLogoTrack_v1";
     function trackUrl(id) { return MUSIC_BASE + TRACKS[id].file + "?v=1"; }
     function trackVol(id) {
@@ -14987,6 +15071,9 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       musicEl.addEventListener("playing", () => { musicNote = ""; renderMusicUI(true); });
       musicEl.addEventListener("pause", () => renderMusicUI());
       musicEl.addEventListener("ended", () => musicNext(true));
+      musicEl.addEventListener("timeupdate", updateSeek);
+      musicEl.addEventListener("loadedmetadata", updateSeek);
+      musicEl.loop = loopOn();
       musicLoad(musicIdx);
       return musicEl;
     }
@@ -15216,6 +15303,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           if (a === "prev") musicPrev();
           else if (a === "next") musicNext();
           else if (a === "play") { if (musicPlaying()) { setMusicOff(true); musicStop(); } else { setMusicOff(false); musicPlay(true); } }
+          else if (a === "loop") { try { localStorage.setItem(LOOP_KEY, loopOn() ? "0" : "1"); } catch { /* ignore */ } if (musicEl) musicEl.loop = loopOn(); renderMusicMenu(); }
           else if (a === "shuffle") { try { localStorage.setItem(SHUFFLE_KEY, shuffleOn() ? "0" : "1"); } catch { /* ignore */ } renderMusicMenu(); }
           else if (a === "track") musicPick(b.dataset.id);
           else if (a === "artist") musicSetArtist(b.dataset.id);
@@ -15230,26 +15318,63 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       m.classList.toggle("hidden-el", !show);
       renderMusicMenu();
     }
+    // ---- Scrubbing: drag the bar to move through the song ---------------------
+    let mmScrubbing = false;
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+      return m + ":" + String(s).padStart(2, "0");
+    }
+    function updateSeek() {
+      const bar = document.getElementById("mmSeek");
+      if (!bar || !musicEl) return;
+      const d = musicEl.duration, c = musicEl.currentTime;
+      if (!mmScrubbing) bar.value = String(Number.isFinite(d) && d > 0 ? Math.round(c / d * 1000) : 0);
+      const cur = document.getElementById("mmCur"), dur = document.getElementById("mmDur");
+      if (cur) cur.textContent = fmtTime(mmScrubbing && Number.isFinite(d) ? Number(bar.value) / 1000 * d : c);
+      if (dur) dur.textContent = fmtTime(d);
+    }
+    function wireSeek(m) {
+      const bar = m.querySelector("#mmSeek");
+      if (!bar) return;
+      const seekTo = () => {
+        musicEnsure();
+        const d = musicEl.duration;
+        if (Number.isFinite(d) && d > 0) musicEl.currentTime = Number(bar.value) / 1000 * d;
+      };
+      bar.addEventListener("pointerdown", () => { mmScrubbing = true; });
+      bar.addEventListener("input", () => { mmScrubbing = true; updateSeek(); });
+      bar.addEventListener("change", () => { seekTo(); mmScrubbing = false; updateSeek(); });
+      bar.addEventListener("pointerup", () => { if (mmScrubbing) { seekTo(); mmScrubbing = false; } });
+      updateSeek();
+    }
     function renderMusicMenu() {
       const m = document.getElementById("musicMenu");
       if (!m || m.classList.contains("hidden-el")) return;
       const on = musicPlaying(), cur = musicTrackId();
-      m.innerHTML = `<div class="mm-artists">` + Object.keys(ARTISTS).map(k => {
+      m.innerHTML = `<div class="mm-artists">` +
+        `<button type="button" class="mm-artist mm-all${musicArtistKey === "all" ? " cur" : ""}" data-act="artist" data-id="all">🔀 Shuffle everything <span class="mm-soon">${ARTISTS.all.list.length} songs</span></button>` +
+        Object.keys(ARTISTS).filter(k => k !== "all").map(k => {
           const a = ARTISTS[k], none = !a.list.length;
           return `<button type="button" class="mm-artist${k === musicArtistKey ? " cur" : ""}" data-act="artist" data-id="${k}"${none ? " disabled" : ""}>` +
             `${a.name}${none ? ` <span class="mm-soon">soon</span>` : ""}</button>`;
         }).join("") + `</div>` +
-        `<div class="mm-head">♪ ${ARTISTS[musicArtistKey].name}</div>` +
+        `<div class="mm-head">♪ ${musicArtistKey === "all" ? "Everything · shuffled" : ARTISTS[musicArtistKey].name}</div>` +
         `<div class="mm-list">` + PLAYLIST.map((id, i) => {
           const al = TRACKS[id].album, prev = i ? TRACKS[PLAYLIST[i - 1]].album : null;
           return (al && al !== prev ? `<div class="mm-album">${al}</div>` : "") +
             `<button type="button" class="mm-track${id === cur ? " cur" : ""}" data-act="track" data-id="${id}">` +
             `<img class="mm-cover" src="${coverUrl(id)}" alt="" loading="lazy" /><span>${id === cur && on ? "▶ " : ""}${TRACKS[id].title}</span></button>`;
         }).join("") + `</div>` +
+        `<div class="mm-seek"><span id="mmCur">0:00</span>` +
+        `<input type="range" id="mmSeek" min="0" max="1000" step="1" value="0" aria-label="Scrub through the song" />` +
+        `<span id="mmDur">0:00</span></div>` +
         `<div class="mm-ctrl"><button type="button" data-act="prev" title="Previous">⏮</button>` +
         `<button type="button" data-act="play" title="${on ? "Pause" : "Play"}">${on ? "❚❚" : "▶"}</button>` +
         `<button type="button" data-act="next" title="Next">⏭</button>` +
+        `<button type="button" data-act="loop" class="${loopOn() ? "on" : ""}" title="${loopOn() ? "Looping this song (tap to stop)" : "Loop this song"}">🔂</button>` +
         `<button type="button" data-act="shuffle" class="${shuffleOn() ? "on" : ""}" title="Shuffle">🔀</button></div>`;
+      wireSeek(m);
     }
 
     // ---- First visit: the StateBoard video plays right away (silent: browsers
