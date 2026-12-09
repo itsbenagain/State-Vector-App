@@ -2620,6 +2620,14 @@
     .streak-btn .sk-short { display: none; }
     body.tools-hidden .streak-btn .sk-long { display: none; }
     body.tools-hidden .streak-btn .sk-short { display: inline; }
+    /* Wider screens: the brand gets its own row and the header buttons run in one
+       line under it, instead of a tall narrow stack beside it */
+    @media (min-width: 641px) {
+      body:not(.tools-hidden) .panel-header { flex-wrap: wrap; row-gap: 8px; }
+      body:not(.tools-hidden) .panel-header-left { flex: 1 1 100%; }
+      body:not(.tools-hidden) .panel-header-right { flex: 1 1 100%; justify-content: flex-start; }
+      body:not(.tools-hidden) .panel-header-right #timestamp { margin-right: auto; }
+    }
     body.tools-hidden .panel-header { flex-wrap: wrap; row-gap: 6px; }
     body.tools-hidden .panel-header-left { flex: none; }
     body.tools-hidden .panel-header-right { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; gap: 5px; }
@@ -7092,7 +7100,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 21:05 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-08 21:10 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
