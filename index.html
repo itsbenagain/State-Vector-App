@@ -940,6 +940,34 @@
     .music-menu .mm-ctrl button.on { border-color: #ffb347; background: rgba(255, 179, 71, 0.15); }
     @media (max-width: 640px) { .music-chip { bottom: calc(78px + env(safe-area-inset-bottom)); } }
     .backup-hint { font-size: 0.75rem; color: #9aa3c4; margin: 4px 0 8px; }
+    /* Landscape: snapshot beside the long-term basin view */
+    .ls-title-note { font-size: 0.62rem; letter-spacing: 0.06em; color: #8a93b5; text-transform: none; margin-left: 6px; }
+    .ls-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px; }
+    @media (max-width: 760px) { .ls-grid { grid-template-columns: 1fr; } }
+    .ls-card { background: rgba(8, 10, 22, 0.55); border: 1px solid rgba(169, 188, 240, 0.18); border-radius: 12px; padding: 12px 14px; font-size: 0.8rem; color: #c9d2f2; min-width: 0; }
+    .ls-h { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: #e9edff; margin-bottom: 8px; font-weight: 600; }
+    .ls-h span { color: #8a93b5; font-weight: 400; letter-spacing: 0.06em; text-transform: none; margin-left: 4px; }
+    .ls-sig { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .ls-plain { line-height: 1.45; margin-bottom: 6px; }
+    .ls-metrics { font-size: 0.72rem; color: #9aa3c4; margin-bottom: 6px; }
+    .ls-here { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(169, 188, 240, 0.15); line-height: 1.45; }
+    .ls-basin { padding: 7px 8px; border-radius: 8px; margin-bottom: 4px; border: 1px solid transparent; }
+    .ls-basin.here { border-color: rgba(255, 179, 71, 0.55); background: rgba(255, 179, 71, 0.07); }
+    .ls-bname { font-weight: 600; color: #fff; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .ls-bname i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+    .ls-bname em { font-style: normal; font-size: 0.66rem; color: #ffb347; border: 1px solid rgba(255, 179, 71, 0.6); border-radius: 999px; padding: 0 6px; }
+    .ls-bar { height: 6px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; margin: 5px 0 4px; overflow: hidden; }
+    .ls-bar span { display: block; height: 100%; border-radius: 999px; opacity: 0.85; }
+    .ls-bmeta { font-size: 0.7rem; color: #9aa3c4; }
+    .ls-traits { font-size: 0.7rem; color: #b9c2e4; margin-top: 2px; }
+    .ls-sub { font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: #8a93b5; margin: 10px 0 5px; }
+    .ls-ribbon { display: flex; height: 16px; border-radius: 6px; overflow: hidden; gap: 1px; background: rgba(0, 0, 0, 0.3); }
+    .ls-ribbon span { min-width: 2px; opacity: 0.85; }
+    .ls-ribbon-ends { display: flex; justify-content: space-between; font-size: 0.66rem; color: #8a93b5; margin-top: 3px; }
+    .ls-route { font-size: 0.74rem; margin: 2px 0; }
+    .ls-route span { color: #8a93b5; margin: 0 3px; }
+    .ls-route em { font-style: normal; color: #8a93b5; margin-left: 4px; }
+    .ls-next { margin-top: 8px; font-size: 0.78rem; line-height: 1.45; }
     /* In the Field History title row, the note gets its own full-width line
        (on phones it was squeezed into a narrow column) */
     .history-header-row { flex-wrap: wrap; }
@@ -7066,6 +7094,11 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <div id="ai-analysis" class="ai-analysis"></div>
       </div>
 
+      <div class="panel-section" data-lock="1" data-section="analysis">
+        <div class="panel-section-title">Landscape <span class="ls-title-note">right now beside the long run</span></div>
+        <div id="landscapeBody" class="landscape"></div>
+      </div>
+
       <div class="panel-section hidden-el" data-section="analysis">
         <div class="panel-section-title tp-title-row">Target</div>
         <div id="targetPlan" class="target-plan"></div>
@@ -7116,7 +7149,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-09 00:55 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-09 05:35 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -8657,6 +8690,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       updateAIAnalysis(smoothedState, params);
       renderTargetPlan(params);
       renderRelations();
+      renderLandscape();
       applyClamps();
       renderTimestamp();
       renderHistory();
@@ -9978,15 +10012,77 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     const clamp05 = (v) => Math.max(0, Math.min(5, v));
 
     // ---- The series the engine sees: one row per time step, 0–5 scale ---------
+    // Classic: every check-in is a data point. Each day's value is the plain
+    // average of that day's check-ins (equal weight: the empty time between
+    // check-ins counts for nothing), and each check-in is first read against
+    // your own normal for that hour, so a low at bedtime that's usual for you
+    // doesn't drag the day down. Time only ages points (the memory kernel).
+    let classicSeriesCache = { key: null, series: null, hourly: null };
+    function classicHourNormals(pts) {
+      // Per variable: your usual value at each hour, from your own history.
+      // Neighbouring hours are blended in, and thin hours lean toward your
+      // overall average, so a few check-ins at an odd hour don't set the rule.
+      const out = {};
+      DIM_IDS.forEach(id => {
+        const S = new Float64Array(24), N = new Float64Array(24);
+        let tot = 0, n = 0;
+        pts.forEach(p => {
+          const v = Number(p.state[id]);
+          if (!Number.isFinite(v)) return;
+          const h = new Date(p.t).getHours();
+          S[h] += v; N[h] += 1; tot += v; n++;
+        });
+        const mean = n ? tot / n : 0;
+        const hours = new Float64Array(24);
+        for (let h = 0; h < 24; h++) {
+          let ss = 0, nn = 0;
+          for (const [dh, w] of [[-1, 0.5], [0, 1], [1, 0.5]]) {
+            const k = (h + dh + 24) % 24;
+            ss += w * S[k]; nn += w * N[k];
+          }
+          const SHRINK = 6;
+          hours[h] = (ss + SHRINK * mean) / (nn + SHRINK);
+        }
+        out[id] = { mean, hours, n };
+      });
+      return out;
+    }
+    function classicDailySeries() {
+      const pts = stateHistory;
+      const last = pts[pts.length - 1];
+      const key = pts.length + ":" + (last ? last.t : 0) + ":" + (last ? JSON.stringify(last.state) : "");
+      if (classicSeriesCache.key === key) return classicSeriesCache.series;
+      // Hour-of-day normals only once there's enough to learn them from
+      const distinctHours = new Set(pts.map(p => new Date(p.t).getHours())).size;
+      const useHours = pts.length >= 30 && distinctHours >= 6;
+      const norms = useHours ? classicHourNormals(pts) : null;
+      const byDay = new Map();
+      pts.forEach(p => {
+        const k = dayKey(p.t);
+        let d = byDay.get(k);
+        if (!d) { d = { sum: {}, n: 0 }; byDay.set(k, d); }
+        const h = new Date(p.t).getHours();
+        DIM_IDS.forEach(id => {
+          let v = Number(p.state[id]);
+          if (!Number.isFinite(v)) return;
+          if (norms && norms[id].n) v -= norms[id].hours[h] - norms[id].mean;   // read against your normal for this hour
+          d.sum[id] = (d.sum[id] || 0) + v;
+        });
+        d.n++;
+      });
+      const series = [...byDay.entries()]
+        .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+        .map(([k, d]) => {
+          const state = {};
+          DIM_IDS.forEach(id => { state[id] = Math.max(0, Math.min(5, (d.sum[id] || 0) / Math.max(1, d.n))); });
+          return { key: k, t: keyToDate(k).getTime() + 12 * 3600000, state, checkins: d.n };
+        });
+      classicSeriesCache = { key, series, hourly: norms };
+      return series;
+    }
+
     function buildSeries() {
-      if (isClassic()) {
-        // Classic: one observation per day, the last state you set that day
-        const byDay = new Map();
-        stateHistory.forEach(p => byDay.set(dayKey(p.t), p.state));
-        return [...byDay.entries()]
-          .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-          .map(([key, state]) => ({ key, t: keyToDate(key).getTime() + 12 * 3600000, state }));
-      }
+      if (isClassic()) return classicDailySeries();
       // Custom boards: every entry is a step. Δt = 1 per entry (sequence) or real
       // clock time in the board's unit. (Internally one unit = DAY_MS.)
       const unitMs = TIME_UNITS[boardTimeUnit()];
@@ -17154,6 +17250,253 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
     //  RELATIONSHIPS PANEL: everything the engine learned about how the
     //  variables connect, in plain language
     // =========================================================================
+    // ---- LANDSCAPE: basins in the whole history, side by side with right now --
+    //  The long-term view treats the board's history as a path through its full
+    //  state space. It finds the few "basins" (modes) the path keeps settling into,
+    //  how much time is spent in each, how long a stay usually lasts, the order
+    //  they come in, and the usual routes from one to the next.
+    //    1. each step is a point in the board's space (all variables at once,
+    //       each scaled by its own spread so no single variable dominates)
+    //    2. k-means (k = 2..5, best separation by silhouette) finds the basins
+    //    3. very short visits are folded into their neighbours (so a one-off
+    //       wobble doesn't count as a trip to another basin)
+    //    4. runs of the same basin become stays; stays give time shares, usual
+    //       stay length and the routes between basins
+    const LAND = { MIN_STEPS: 12, MAX_K: 5, MIN_SIL: 0.17, SIL_SAMPLE: 500 };
+    const LAND_COLORS = ["#45e0ff", "#ff5fa8", "#7fffb0", "#ffb347", "#8f7bff"];
+    let landCache = { key: null, res: null };
+
+    function landRng(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
+
+    function landKmeans(P, k, seed) {
+      const T = P.length, D = P[0].length, rnd = landRng(seed);
+      const d2 = (a, b) => { let s = 0; for (let j = 0; j < D; j++) { const e = a[j] - b[j]; s += e * e; } return s; };
+      // k-means++ start
+      const C = [P[Math.floor(rnd() * T)].slice()];
+      const md = new Float64Array(T).fill(Infinity);
+      while (C.length < k) {
+        let tot = 0;
+        for (let i = 0; i < T; i++) { md[i] = Math.min(md[i], d2(P[i], C[C.length - 1])); tot += md[i]; }
+        let r = rnd() * tot, pick = T - 1;
+        for (let i = 0; i < T; i++) { r -= md[i]; if (r <= 0) { pick = i; break; } }
+        C.push(P[pick].slice());
+      }
+      const lab = new Int32Array(T);
+      for (let it = 0; it < 40; it++) {
+        let moved = 0;
+        for (let i = 0; i < T; i++) {
+          let best = 0, bd = Infinity;
+          for (let c = 0; c < k; c++) { const v = d2(P[i], C[c]); if (v < bd) { bd = v; best = c; } }
+          if (lab[i] !== best) { lab[i] = best; moved++; }
+        }
+        const S = Array.from({ length: k }, () => new Float64Array(D)), cnt = new Int32Array(k);
+        for (let i = 0; i < T; i++) { cnt[lab[i]]++; for (let j = 0; j < D; j++) S[lab[i]][j] += P[i][j]; }
+        for (let c = 0; c < k; c++) if (cnt[c]) for (let j = 0; j < D; j++) C[c][j] = S[c][j] / cnt[c];
+        if (!moved && it > 0) break;
+      }
+      let sse = 0; for (let i = 0; i < T; i++) sse += d2(P[i], C[lab[i]]);
+      return { lab, C, sse };
+    }
+
+    function landSilhouette(P, lab, k) {
+      const T = P.length, D = P[0].length;
+      const idx = [];
+      const step = Math.max(1, Math.floor(T / LAND.SIL_SAMPLE));
+      for (let i = 0; i < T; i += step) idx.push(i);
+      const d = (a, b) => { let s = 0; for (let j = 0; j < D; j++) { const e = a[j] - b[j]; s += e * e; } return Math.sqrt(s); };
+      let tot = 0, n = 0;
+      for (const i of idx) {
+        const sum = new Float64Array(k), cnt = new Int32Array(k);
+        for (const j of idx) { if (i === j) continue; sum[lab[j]] += d(P[i], P[j]); cnt[lab[j]]++; }
+        const own = lab[i];
+        if (!cnt[own]) continue;
+        const a = sum[own] / cnt[own];
+        let b = Infinity;
+        for (let c = 0; c < k; c++) if (c !== own && cnt[c]) b = Math.min(b, sum[c] / cnt[c]);
+        if (!Number.isFinite(b)) continue;
+        tot += (b - a) / Math.max(a, b, 1e-9); n++;
+      }
+      return n ? tot / n : 0;
+    }
+
+    function computeLandscape() {
+      const series = buildSeries();
+      const T = series.length;
+      const ids = FIELD_IDS.slice();
+      const key = [activeBoard && activeBoard.id, boardRev, fieldScopeKey(), T, T ? series[T - 1].t : 0, T ? JSON.stringify(series[T - 1].state) : ""].join("|");
+      if (landCache.key === key) return landCache.res;
+      let res;
+      if (T < LAND.MIN_STEPS || !ids.length) {
+        res = { ready: false, T, need: LAND.MIN_STEPS - T };
+      } else {
+        // Light smoothing (custom boards are noisier: every entry is a step)
+        const a = isClassic() ? 0.7 : 0.45;
+        const raw = ids.map(id => series.map(p => Number(p.state[id]) || 0));
+        const sm = raw.map(col => { const o = new Float64Array(T); let m = col[0]; for (let i = 0; i < T; i++) { m = a * col[i] + (1 - a) * m; o[i] = m; } return o; });
+        const mean = sm.map(c => c.reduce((s, v) => s + v, 0) / T);
+        const sd = sm.map((c, j) => Math.sqrt(c.reduce((s, v) => s + (v - mean[j]) ** 2, 0) / T));
+        const use = ids.map((_, j) => sd[j] > 0.12);
+        const uj = use.map((u, j) => u ? j : -1).filter(j => j >= 0);
+        if (!uj.length) {
+          res = { ready: true, T, single: true, flat: true };
+        } else {
+          const P = Array.from({ length: T }, (_, i) => uj.map(j => (sm[j][i] - mean[j]) / sd[j]));
+          // Choose the number of basins
+          let best = null;
+          const maxK = Math.min(LAND.MAX_K, Math.floor(T / 6));
+          for (let k = 2; k <= maxK; k++) {
+            let km = null;
+            for (let s = 1; s <= 4; s++) { const r = landKmeans(P, k, 7919 * s + k); if (!km || r.sse < km.sse) km = r; }
+            const cnt = new Int32Array(k); for (let i = 0; i < T; i++) cnt[km.lab[i]]++;
+            if (Math.min(...cnt) < Math.max(3, T * 0.04)) continue;   // a "basin" visited once or twice isn't one
+            const sil = landSilhouette(P, km.lab, k);
+            if (!best || sil > best.sil + 0.02) best = { k, km, sil };
+          }
+          if (!best || best.sil < LAND.MIN_SIL) {
+            res = { ready: true, T, single: true, sil: best ? best.sil : 0 };
+          } else {
+            const k = best.k;
+            const lab = Array.from(best.km.lab);
+            // Fold very short visits into their neighbours
+            const minRun = 2;
+            for (let pass = 0; pass < 3; pass++) {
+              let i = 0;
+              while (i < T) {
+                let j = i; while (j + 1 < T && lab[j + 1] === lab[i]) j++;
+                const len = j - i + 1;
+                if (len < minRun && T > 4) {
+                  const prev = i > 0 ? lab[i - 1] : null, next = j + 1 < T ? lab[j + 1] : null;
+                  const to = prev != null ? prev : next;
+                  if (to != null && j + 1 < T) for (let q = i; q <= j; q++) lab[q] = to;   // the newest step stays as it is
+                }
+                i = j + 1;
+              }
+            }
+            // Time each step stands for (until the next step)
+            const gaps = []; for (let i = 1; i < T; i++) gaps.push(Math.max(0, series[i].t - series[i - 1].t));
+            const medGap = gaps.length ? gaps.slice().sort((x, y) => x - y)[Math.floor(gaps.length / 2)] : DAY_MS;
+            const dur = series.map((p, i) => i + 1 < T ? Math.min(series[i + 1].t - p.t, medGap * 6) : medGap);
+            // Stays (episodes)
+            const eps = [];
+            for (let i = 0; i < T; i++) {
+              const last = eps[eps.length - 1];
+              if (last && last.b === lab[i]) { last.end = i; last.ms += dur[i]; }
+              else eps.push({ b: lab[i], start: i, end: i, ms: dur[i] });
+            }
+            const totalMs = dur.reduce((s, v) => s + v, 0);
+            // Describe each basin by what stands out in it, in the board's own units
+            const basins = [];
+            for (let c = 0; c < k; c++) {
+              const members = []; for (let i = 0; i < T; i++) if (lab[i] === c) members.push(i);
+              if (!members.length) continue;
+              const cen = ids.map((id, j) => members.reduce((s, i) => s + sm[j][i], 0) / members.length);
+              const z = ids.map((id, j) => sd[j] > 0.12 ? (cen[j] - mean[j]) / sd[j] : 0);
+              const order = ids.map((id, j) => j).filter(j => Math.abs(z[j]) >= 0.45).sort((x, y) => Math.abs(z[y]) - Math.abs(z[x]));
+              const lbl = (j) => { const d = dimensions.find(dd => dd.id === ids[j]); return d ? d.label : ids[j]; };
+              const parts = order.slice(0, 2).map(j => `${z[j] > 0 ? "High" : "Low"} ${lbl(j)}`);
+              const name = parts.length ? parts.join(" · ") : "Middle ground";
+              const myEps = eps.filter(e => e.b === c);
+              const ms = myEps.reduce((s, e) => s + e.ms, 0);
+              const traits = order.slice(0, 4).map(j => ({ label: lbl(j), up: z[j] > 0, avg: cen[j] }));
+              basins.push({ c, name, share: ms / totalMs, visits: myEps.length, avgStay: myEps.length ? ms / myEps.length : 0, steps: members.length, traits });
+            }
+            // Order basins by time spent; colours follow that order
+            basins.sort((x, y) => y.share - x.share);
+            basins.forEach((b, i) => { b.color = LAND_COLORS[i % LAND_COLORS.length]; b.rank = i; });
+            const byC = new Map(basins.map(b => [b.c, b]));
+            // Routes between basins
+            const routes = new Map();
+            for (let i = 1; i < eps.length; i++) {
+              const kk = eps[i - 1].b + ">" + eps[i].b;
+              routes.set(kk, (routes.get(kk) || 0) + 1);
+            }
+            const routeList = [...routes.entries()].map(([kk, n]) => { const [f, t] = kk.split(">").map(Number); return { from: byC.get(f), to: byC.get(t), n }; })
+              .filter(r => r.from && r.to).sort((x, y) => y.n - x.n);
+            const cur = eps[eps.length - 1];
+            const curB = byC.get(cur.b);
+            const outs = routeList.filter(r => r.from === curB);
+            const outTot = outs.reduce((s, r) => s + r.n, 0);
+            const next = outs[0] ? { to: outs[0].to, p: outs[0].n / outTot, n: outTot } : null;
+            res = {
+              ready: true, T, k, sil: best.sil, basins, routes: routeList.slice(0, 4),
+              ribbon: eps.map(e => ({ b: byC.get(e.b), ms: e.ms, t0: series[e.start].t, t1: series[e.end].t })),
+              totalMs, cur: { b: curB, ms: cur.ms, steps: cur.end - cur.start + 1 }, next,
+              span: [series[0].t, series[T - 1].t], switches: eps.length - 1
+            };
+          }
+        }
+      }
+      landCache = { key, res };
+      return res;
+    }
+
+    function landDur(ms) {
+      if (!isClassic()) {
+        // Custom boards: the series runs in the board's own time unit
+        const u = boardTimeUnit(), n = ms / DAY_MS, name = TIME_UNIT_NAMES[u] || "step";
+        const r = n >= 10 ? Math.round(n) : Math.round(n * 10) / 10;
+        return `${r} ${name}${r === 1 ? "" : "s"}`;
+      }
+      const h = ms / 3600000, d = h / 24;
+      if (d >= 14) return `${Math.round(d / 7)} weeks`;
+      if (d >= 1.5) return `${Math.round(d)} days`;
+      if (h >= 1.5) return `${Math.round(h)} hours`;
+      return `${Math.max(1, Math.round(h * 60))} min`;
+    }
+    function landDate(t) {
+      if (!isClassic()) return "";
+      try { return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "2-digit" }); } catch { return ""; }
+    }
+
+    function renderLandscape() {
+      const el = document.getElementById("landscapeBody");
+      if (!el) return;
+      let L;
+      try { L = computeLandscape(); } catch (e) { L = { ready: false, T: 0, need: LAND.MIN_STEPS, err: true }; }
+      const unit = isClassic() ? "days" : "entries";
+      // Snapshot: the current reading, shown again here so the two sit side by side
+      const sig = (document.getElementById("anSig") || {}).textContent || "";
+      const plain = (document.getElementById("anPlain") || {}).textContent || "";
+      const metrics = (document.getElementById("anMetrics") || {}).textContent || "";
+      const snap = `<div class="ls-card ls-snap"><div class="ls-h">Right now <span>snapshot</span></div>` +
+        `<div class="ls-sig">${escapeHtml(sig || "—")}</div>` +
+        (plain ? `<div class="ls-plain">${escapeHtml(plain)}</div>` : "") +
+        (metrics ? `<div class="ls-metrics">${escapeHtml(metrics)}</div>` : "") +
+        (L.ready && !L.single && L.cur.b ? `<div class="ls-here">In basin <b style="color:${L.cur.b.color}">● ${escapeHtml(L.cur.b.name)}</b> for ${landDur(L.cur.ms)}` +
+          (L.cur.b.visits > 1 ? `; a usual stay is ${landDur(L.cur.b.avgStay)}` +
+            (L.cur.ms > L.cur.b.avgStay * 1.5 ? ` (this one is running long)` : L.cur.ms < L.cur.b.avgStay * 0.5 ? ` (still early)` : "") : "") + `.</div>` : "") +
+        `</div>`;
+      let long;
+      if (!L.ready) {
+        long = `<div class="ls-card ls-long"><div class="ls-h">Long term <span>landscape</span></div>` +
+          `<div class="rel-empty">The landscape appears after ${LAND.MIN_STEPS} ${unit} of history (${Math.max(1, L.need)} more to go). ` +
+          `It needs enough of your path to see which modes you keep settling into.</div></div>`;
+      } else if (L.single) {
+        long = `<div class="ls-card ls-long"><div class="ls-h">Long term <span>landscape</span></div>` +
+          `<div class="ls-plain">${L.flat ? "Your values have barely moved, so there's one steady basin so far." :
+            "One basin so far: your history moves around a single centre, without separate modes you switch between. As more history builds up, distinct basins may appear."}</div></div>`;
+      } else {
+        const rows = L.basins.map(b => {
+          const here = L.cur.b === b;
+          const traits = b.traits.length ? b.traits.map(t => `${t.up ? "↑" : "↓"} ${escapeHtml(t.label)}`).join(" · ") : "close to your averages";
+          return `<div class="ls-basin${here ? " here" : ""}">` +
+            `<div class="ls-bname"><i style="background:${b.color}"></i>${escapeHtml(b.name)}${here ? ` <em>you are here</em>` : ""}</div>` +
+            `<div class="ls-bar"><span style="width:${Math.max(2, Math.round(b.share * 100))}%;background:${b.color}"></span></div>` +
+            `<div class="ls-bmeta">${Math.round(b.share * 100)}% of the time · ${b.visits} ${b.visits === 1 ? "stay" : "stays"} · usual stay ${landDur(b.avgStay)}</div>` +
+            `<div class="ls-traits">${traits}</div></div>`;
+        }).join("");
+        const ribbon = `<div class="ls-ribbon">` + L.ribbon.map(r => `<span style="flex:${Math.max(0.0001, r.ms)};background:${r.b.color}" title="${escapeHtml(r.b.name)} · ${landDur(r.ms)}${landDate(r.t0) ? " · from " + landDate(r.t0) : ""}"></span>`).join("") + `</div>` +
+          `<div class="ls-ribbon-ends"><span>${landDate(L.span[0]) || "start"}</span><span>${L.switches} ${L.switches === 1 ? "switch" : "switches"}</span><span>now</span></div>`;
+        const routes = L.routes.length && L.k > 2 ? `<div class="ls-sub">Usual routes</div>` + L.routes.map(r =>
+          `<div class="ls-route"><b style="color:${r.from.color}">●</b> ${escapeHtml(r.from.name)} <span>→</span> <b style="color:${r.to.color}">●</b> ${escapeHtml(r.to.name)} <em>${r.n}×</em></div>`).join("") : "";
+        const next = L.next && L.next.n >= 2 ? `<div class="ls-next">From here you've usually gone to <b style="color:${L.next.to.color}">${escapeHtml(L.next.to.name)}</b> (${Math.round(L.next.p * 100)}% of ${L.next.n} times).</div>` : "";
+        long = `<div class="ls-card ls-long"><div class="ls-h">Long term <span>landscape · ${L.k} basins</span></div>` +
+          rows + `<div class="ls-sub">Your path through them</div>` + ribbon + routes + next + `</div>`;
+      }
+      const html = `<div class="ls-grid">${snap}${long}</div>`;
+      if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+    }
+
     function renderRelations() {
       const el = document.getElementById("relationsBody");
       if (!el) return;
