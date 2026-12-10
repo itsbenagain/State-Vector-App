@@ -1952,6 +1952,9 @@
       color: #c8cde2;
       font-size: 0.88rem;
     }
+    /* Field Analysis shows just the symbol; the name and line live in Landscape */
+    #ai-analysis .sig-word, #ai-analysis .sig-plain { display: none; }
+    #ai-analysis .sig-emo { font-size: 1.6rem; letter-spacing: 0; }
 
     .an-grid {
       display: flex;
@@ -3859,7 +3862,7 @@
           <ul>
             <li><b>Classic</b> turns your twelve areas into a reading: one of 13 states, like <i>The Directed Beam</i> or
               <i>Quiet Battery</i>, from how high and how evenly your areas sit (coherence) and how much is pulling the wrong
-              way (tension). Tap <i>All readings</i> in Field Analysis to see every one and when it shows up.</li>
+              way (tension). Tap <i>All readings</i> in Landscape to see every one and when it shows up.</li>
             <li><b>Your own boards</b> are read by which part of the equation is leading right now: spread, pull, momentum
               or the mirror.</li>
             <li><b>The Field section</b> shows the learned equation itself: each term, its strength, and what it learned
@@ -7090,12 +7093,12 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       </div>
 
       <div class="panel-section" data-lock="1" data-section="analysis">
-        <div class="panel-section-title">Field Analysis <button type="button" class="scope-badge hidden-el" title="The analysis is using only the variables checked under the graph. Tap to change it."></button> <button type="button" id="statesBtn" class="states-btn" title="See every reading this section can give, and what each one means">All readings</button> <button type="button" id="analysisRefresh" class="states-btn" title="Learn this board again from all its history and rewrite the analysis">↻ Refresh</button> <button type="button" id="shareReading" class="states-btn share-btn" title="Copy today's reading with #rideyourlife to post anywhere">↗ Share my reading</button></div>
+        <div class="panel-section-title">Field Analysis <button type="button" class="scope-badge hidden-el" title="The analysis is using only the variables checked under the graph. Tap to change it."></button> <button type="button" id="analysisRefresh" class="states-btn" title="Learn this board again from all its history and rewrite the analysis">↻ Refresh</button> <button type="button" id="shareReading" class="states-btn share-btn" title="Copy today's reading with #rideyourlife to post anywhere">↗ Share my reading</button></div>
         <div id="ai-analysis" class="ai-analysis"></div>
       </div>
 
       <div class="panel-section" data-lock="1" data-section="analysis">
-        <div class="panel-section-title">Landscape <span class="ls-title-note">right now beside the long run</span></div>
+        <div class="panel-section-title">Landscape <span class="ls-title-note">right now beside the long run</span> <button type="button" id="statesBtn" class="states-btn" title="See every reading the board can give, and what each one means">All readings</button></div>
         <div id="landscapeBody" class="landscape"></div>
       </div>
 
@@ -9415,6 +9418,19 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       return !(fp && loadLearned(fp));
     }
 
+    // Field Analysis heading: only the symbol shows (Landscape already shows the
+    // name and its meaning), but the full name stays in the text so Landscape,
+    // sharing, downloads and All readings can still read it.
+    function setSig(name) {
+      const el = document.getElementById("anSig");
+      if (!el) return;
+      const emo = SIG_EMOJI[name];
+      const html = emo
+        ? `<span class="sig-emo">${emo}</span><span class="sig-word"> ${escapeHtml(name)}</span>`
+        : `<span>${escapeHtml(name)}</span>`;
+      if (el.dataset.sig !== name) { el.innerHTML = html; el.dataset.sig = name; }
+    }
+
     function setText(id, text) {
       const el = document.getElementById(id);
       if (el && el.textContent !== text) el.textContent = text;
@@ -9594,7 +9610,7 @@ S=${S.toFixed(2)}   γ=${u.gammaMem.toFixed(2)}   |v_A|=${u.vA.toFixed(2)}   Γ=
         tryText = TRY_THIS[need];
       }
 
-      setText("anSig", withSigEmoji(signature));
+      setSig(signature);
       setText("anPlain", SIG_PLAIN[signature] || "");
       setText("anGood", goodText);
       setText("anWeigh", weighText);
@@ -12903,7 +12919,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const show = (id) => `${labelOf(id)} ${fmtVal(id, raw[id])} (${pct(id)}% of range)`;
 
       // Which term of the learned equation leads right now
-      setText("anSig", withSigEmoji(FIELD_NAMES[lead][0]));
+      setSig(FIELD_NAMES[lead][0]);
       setText("anPlain", FIELD_NAMES[lead][1]);
 
       // Strongest / weakest (judged faders) or furthest / closest to what was expected (pure data)
