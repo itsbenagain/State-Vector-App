@@ -3751,6 +3751,32 @@
     }
     .eq-sym { cursor: help; border-radius: 3px; transition: background .12s, color .12s; }
     .eq-sym:hover { background: rgba(143, 123, 255, 0.28); color: #fff; }
+    /* Guided tour: a spotlight on one thing at a time, with a card beside it */
+    .tour-ring {
+      position: fixed; z-index: 100001; pointer-events: none; border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(3, 4, 12, 0.72), 0 0 0 2px #8f7bff, 0 0 22px 4px rgba(143, 123, 255, 0.55);
+      transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease;
+    }
+    .tour-ring.center { width: 0 !important; height: 0 !important; left: 50% !important; top: 50% !important; box-shadow: 0 0 0 9999px rgba(3, 4, 12, 0.72); }
+    .tour-block { position: fixed; inset: 0; z-index: 100000; }
+    .tour-card {
+      position: fixed; z-index: 100002; width: min(320px, calc(100vw - 24px)); box-sizing: border-box;
+      background: linear-gradient(180deg, #161a2e, #0d1020); color: #e8ecf8;
+      border: 1px solid rgba(143, 123, 255, 0.5); border-radius: 14px;
+      padding: 16px 16px 12px; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+      font-size: 14px; line-height: 1.5; transition: left .3s ease, top .3s ease;
+    }
+    .tour-card .tc-step { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8f9bd0; }
+    .tour-card .tc-title { font-size: 17px; font-weight: 700; margin: 4px 0 6px; color: #fff; }
+    .tour-card .tc-text { color: #cfd5ea; }
+    .tour-card .tc-bar { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+    .tour-card .tc-skip { margin-right: auto; background: none; border: 0; color: #8f9bd0; font: inherit; font-size: 13px; cursor: pointer; padding: 6px 2px; }
+    .tour-card .tc-btn { border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: #e8ecf8; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+    .tour-card .tc-btn.go { background: linear-gradient(90deg, #45e0ff, #8f7bff 55%, #ff5fa8); border: 0; color: #0b0d18; font-weight: 700; }
+    .tour-card .tc-dots { display: flex; gap: 4px; margin-top: 10px; justify-content: center; }
+    .tour-card .tc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
+    .tour-card .tc-dots i.on { background: #8f7bff; }
+    @media (prefers-reduced-motion: reduce) { .tour-ring, .tour-card { transition: none; } }
     /* Hover tips: show at once, styled, wherever something has a title */
     .sb-tip {
       position: fixed; z-index: 100000; pointer-events: none;
@@ -7168,11 +7194,12 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       <div class="layout-reset-row">
         <button type="button" id="aboutBtn" class="lock-link">About</button>
         <button type="button" id="howBtn" class="lock-link">How it works</button>
+        <button type="button" id="tourBtn" class="lock-link">Tour</button>
         <button type="button" id="accountBtn" class="lock-link hidden-el">Sign in</button>
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-11 01:56 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-11 02:03 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -7548,6 +7575,134 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       v.classList.remove("hidden-el");
       renderMusicUI();
     }
+    // ---- Guided tour ---------------------------------------------------------
+    // Shows once, right after the welcome questions on a first visit, and any
+    // time from "Tour" at the bottom. A spotlight on one thing at a time; steps
+    // whose thing isn't on screen (phones hide some) are skipped, or point at
+    // the tab that holds it.
+    const TOUR_KEY = "stateBoardTourSeen_v1";
+    const TOUR_STEPS = [
+      { title: "Welcome aboard", text: "A quick look around. It takes about a minute, and you can skip any time." },
+      { sel: ["#board .card", ".board .card"], title: "Your faders",
+        text: "Each one is an area of your life. Slide it to how you feel right now, 0 to 5." +
+          (window.matchMedia && window.matchMedia("(hover: hover)").matches ? " Hover a name, or any symbol in the equations, to see what it means." : "") },
+      { sel: ["#faderLockBtn"], title: "Lock the faders",
+        text: "Lock them when you just want to look around, so nothing moves by accident." },
+      { sel: ["#soundBtn"], title: "Sound on or off",
+        text: "Fader ticks, chimes and the screensaver live here. Tap to turn them on or off and set the volume." },
+      { sel: ["#musicChip"], title: "Music",
+        text: "Background music from Ben's labels. Play or pause it, skip a song, or tap the cover to choose an artist or shuffle everything." },
+      { sel: ["#ai-analysis", '.tabbar [data-tab="analysis"]'], title: "Your reading",
+        text: "What's going well, what's weighing on you, and where you're heading. It gets sharper the more you check in." },
+      { sel: ["#landscapeBody", '.tabbar [data-tab="analysis"]'], title: "Landscape",
+        text: "Today beside the long run: the moods you keep settling into, how long you stay, and which way you're drifting." },
+      { sel: ['[data-section="history"] .panel-section-title', '.tabbar [data-tab="history"]'], title: "History",
+        text: "Every check-in, graphed. Pick a window from 5 minutes to all time." },
+      { sel: ["#boardSelect"], title: "More boards",
+        text: "Switch boards here. Build your own with any faders you like, import a spreadsheet, or try sample data." },
+      { sel: [".sb-brand .sb-logo"], title: "The logo",
+        text: "Tap it any time for the big view and a little skate session." },
+      { title: "Ride your life", text: "Check in whenever something shifts. You can replay this tour from “Tour” at the bottom of the page." }
+    ];
+    let tourEls = null, tourIdx = 0, tourList = [];
+    function tourVisible(el) {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) return false;
+      const cs = getComputedStyle(el);
+      return cs.visibility !== "hidden" && cs.display !== "none" && !el.closest(".hidden-el");
+    }
+    function tourTarget(step) {
+      if (!step.sel) return null;
+      for (const q of step.sel) { const el = document.querySelector(q); if (tourVisible(el)) return el; }
+      return null;
+    }
+    function startTour() {
+      if (tourEls) return;
+      // only the steps that have something to point at (plus the two plain cards)
+      tourList = TOUR_STEPS.filter(st => !st.sel || tourTarget(st));
+      if (!tourList.length) return;
+      const block = document.createElement("div"); block.className = "tour-block";
+      const ring = document.createElement("div"); ring.className = "tour-ring";
+      const card = document.createElement("div"); card.className = "tour-card";
+      card.setAttribute("role", "dialog"); card.setAttribute("aria-live", "polite");
+      document.body.append(block, ring, card);
+      tourEls = { block, ring, card };
+      card.addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.t === "next") tourGo(tourIdx + 1);
+        else if (b.dataset.t === "back") tourGo(tourIdx - 1);
+        else endTour();
+      });
+      block.addEventListener("click", () => tourGo(tourIdx + 1));
+      window.addEventListener("resize", tourPlace);
+      window.addEventListener("scroll", tourPlace, true);
+      document.addEventListener("keydown", tourKey, true);
+      tourGo(0);
+    }
+    function tourKey(e) {
+      if (!tourEls) return;
+      if (e.key === "Escape") { e.stopImmediatePropagation(); endTour(); }
+      else if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); tourGo(tourIdx + 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); tourGo(tourIdx - 1); }
+    }
+    function tourGo(i) {
+      if (!tourEls) return;
+      if (i >= tourList.length) { endTour(); return; }
+      tourIdx = Math.max(0, i);
+      const st = tourList[tourIdx], last = tourIdx === tourList.length - 1;
+      const el = tourTarget(st);
+      if (el) el.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      tourEls.card.innerHTML =
+        `<div class="tc-step">${tourIdx + 1} of ${tourList.length}</div>` +
+        `<div class="tc-title">${escapeHtml(st.title)}</div><div class="tc-text">${escapeHtml(st.text)}</div>` +
+        `<div class="tc-bar">${last ? "" : `<button type="button" class="tc-skip" data-t="skip">Skip tour</button>`}` +
+        (tourIdx > 0 ? `<button type="button" class="tc-btn" data-t="back">Back</button>` : (last ? "" : "")) +
+        `<button type="button" class="tc-btn go" data-t="next">${last ? "Let's go" : (tourIdx === 0 ? "Show me" : "Next")}</button></div>` +
+        `<div class="tc-dots">${tourList.map((_, k) => `<i class="${k === tourIdx ? "on" : ""}"></i>`).join("")}</div>`;
+      tourPlace();
+      setTimeout(tourPlace, 380);   // after the smooth scroll settles
+      const go = tourEls.card.querySelector(".go"); if (go) go.focus({ preventScroll: true });
+    }
+    function tourPlace() {
+      if (!tourEls) return;
+      const { ring, card } = tourEls;
+      const el = tourTarget(tourList[tourIdx]);
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const cw = card.offsetWidth, ch = card.offsetHeight;
+      if (!el) {
+        ring.classList.add("center");
+        card.style.left = Math.round((vw - cw) / 2) + "px";
+        card.style.top = Math.round((vh - ch) / 2) + "px";
+        return;
+      }
+      ring.classList.remove("center");
+      const r = el.getBoundingClientRect(), pad = 6;
+      ring.style.left = (r.left - pad) + "px"; ring.style.top = (r.top - pad) + "px";
+      ring.style.width = (r.width + pad * 2) + "px"; ring.style.height = (r.height + pad * 2) + "px";
+      // the card goes below the spotlight if it fits, else above, else beside
+      let top = r.bottom + 14, left = r.left + r.width / 2 - cw / 2;
+      if (top + ch > vh - 10) top = r.top - ch - 14;
+      if (top < 10) {
+        top = Math.min(Math.max(10, r.top), vh - ch - 10);
+        left = r.right + 14 + cw < vw ? r.right + 14 : r.left - cw - 14;
+      }
+      left = Math.min(Math.max(10, left), vw - cw - 10);
+      card.style.left = Math.round(left) + "px"; card.style.top = Math.round(top) + "px";
+    }
+    function endTour() {
+      if (!tourEls) return;
+      Object.values(tourEls).forEach(n => n.remove());
+      tourEls = null;
+      safeSet(TOUR_KEY, "1");
+      window.removeEventListener("resize", tourPlace);
+      window.removeEventListener("scroll", tourPlace, true);
+      document.removeEventListener("keydown", tourKey, true);
+    }
+    document.addEventListener("click", (e) => {
+      if (e.target && e.target.id === "tourBtn") { window.scrollTo({ top: 0 }); setTimeout(startTour, 150); }
+    });
+
     // ---- Hover any symbol in the equations to see what it is -----------------
     const EQ_SYMS = [
       ["∂Ψ/∂t", "∂Ψ/∂t: how the field is changing right now"],
@@ -8484,6 +8639,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       function hideOverlay() {
         overlay.classList.add("hidden");
         if (document.body.classList.contains("intro-on")) finishFirstRun();
+        if (safeGet(TOUR_KEY) !== "1") setTimeout(() => startTour(), 900);
         if (dontShowAgainCb && dontShowAgainCb.checked) {
           safeSet(ONBOARDING_FLAG_KEY, "1");
         }
