@@ -7172,7 +7172,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-11 01:50 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-11 01:56 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -7689,16 +7689,14 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     }
     ["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, sfxPrime, { once: true, passive: true, capture: true }));
     function playWhir() {
-      if (musicOff()) return;
       try {
         if (!whirEl) { whirEl = new Audio(BRAND_BASE + "whir.mp3?v=1"); whirEl.preload = "auto"; }
         whirEl.currentTime = 0; whirEl.volume = 0.75;
         const pr = whirEl.play(); if (pr && pr.catch) pr.catch(() => {});
       } catch { /* ignore */ }
     }
-    // The kickflip sound (plays with the flip, unless the music is switched off)
+    // The kickflip sound (plays with the flip, music on or off)
     function playKickflip() {
-      if (musicOff()) return;
       try {
         if (!kickEl) { kickEl = new Audio(BRAND_BASE + "kickflip.mp3?v=1"); kickEl.preload = "auto"; }
         kickEl.currentTime = 0; kickEl.volume = 0.8;
@@ -7716,7 +7714,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       if (reduce) { finishCloseLogoView(v, first); return; }
       logoClosing = true;
       // the sound's pop lands ~0.4s in, so the flip starts a beat after it
-      const lead = musicOff() ? 0 : 120;
+      const lead = 120;
       playKickflip();
       setTimeout(() => v.classList.add("lv-closing"), lead);
       setTimeout(() => { logoClosing = false; v.classList.remove("lv-closing"); finishCloseLogoView(v, first); }, lead + 940);
