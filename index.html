@@ -3895,6 +3895,11 @@
             <li>It's built for <b>exploring</b>: spotting rhythms, leads and shifts worth a closer look. It doesn't replace
               a specialist tool or a properly designed study when one is called for.</li>
             <li>The next-entry guesses are <b>a prompt to think</b>, "here's where things seem to be heading", not a promise.</li>
+            <li><b>Faders you forget to move</b> (Classic): a fader you didn't touch isn't taken as proof it stayed put. When you
+              do update it, the stretch before is read as moving from the old value to the new one, and untouched values count
+              for less while it learns. The faders and today's reading always show exactly what you set.</li>
+            <li>Each variable gets its <b>own zero point</b>, starting from its units and adjusted if the data fits a different
+              one better (see <i>Where zero sits</i> under Learned relationships).</li>
           </ul>
         </details>
 
@@ -9456,6 +9461,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     }
 
     const HELP = {
+      zeros: "The ratio parts of the equation (the mirror, and pull measured as a ratio) need to know where each variable's real zero is. Each starts from its units, then tries other zero points; a new one is kept only if it predicts that variable better in two separate checks. Recent history counts more and it's re-chosen as history grows, so it can drift. Variables not listed kept the zero from their units.",
       leads: "One variable moving first and another following some steps later. Each one was checked on data the app hid from itself, so it isn't just a coincidence in the history. It can point toward a cause, but it can't prove one.",
       together: "Pairs that rise and fall at the same step. <b>Same direction</b>: they go up and down together. <b>Opposite</b>: one rises as the other falls.",
       events: "Notes in your data (like a holiday or a gig) and which variables tend to run high or low on those entries.",
@@ -10046,7 +10052,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           const v = Number(p.state[id]);
           if (!Number.isFinite(v)) return;
           const h = new Date(p.t).getHours();
-          S[h] += v; N[h] += 1; tot += v; n++;
+          const w = p.w && p.w[id] != null ? p.w[id] : 1;
+          S[h] += w * v; N[h] += w; tot += w * v; n += w;
         });
         const mean = n ? tot / n : 0;
         const hours = new Float64Array(24);
@@ -10063,35 +10070,85 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       });
       return out;
     }
+    // ---- Faders you didn't touch ------------------------------------------------
+    // Classic saves the whole board whenever any fader moves, so a fader you left
+    // alone gets its old value written in again. That isn't proof it stayed there
+    // (you might have got tired and not moved Energy), so the engine doesn't treat it
+    // as proof:
+    //  • a value counts as confirmed when you set it, and for a few hours after
+    //  • between two settings, the unconfirmed stretch is read as moving from the old
+    //    value toward the new one (the change could have happened any time in between),
+    //    and it counts for less while the engine learns
+    //  • after your latest setting, the held value counts for less and less as it ages
+    // Only the learning uses this. The faders and the live reading show what you set.
+    const CONFIRM = { GRACE_MS: 4 * 3600000, FADE_MS: 24 * 3600000, GAP_W: 0.5, MIN_W: 0.2 };
+    function confirmedHistory(pts) {
+      const val = (p, id) => { const v = Number(p.state[id]); return Number.isFinite(v) ? v : null; };
+      // Real changes only (older history also saved "hold" copies for the graph)
+      const rows = pts.filter((p, i) => i === 0 || !statesEqual(p.state, pts[i - 1].state));
+      const out = rows.map(p => ({ t: p.t, state: { ...p.state }, w: {} }));
+      DIM_IDS.forEach(id => {
+        const sets = [];
+        rows.forEach((p, i) => { if (i === 0 || val(p, id) !== val(rows[i - 1], id)) sets.push(i); });
+        for (let k = 0; k < sets.length; k++) {
+          const i1 = sets[k], i2 = k + 1 < sets.length ? sets[k + 1] : -1;
+          const t1 = rows[i1].t, a = val(rows[i1], id);
+          out[i1].w[id] = 1;
+          const end = i2 < 0 ? rows.length : i2;
+          for (let i = i1 + 1; i < end; i++) {
+            const dt = rows[i].t - t1;
+            if (dt <= CONFIRM.GRACE_MS || a == null) { out[i].w[id] = 1; continue; }
+            if (i2 >= 0) {
+              const b = val(rows[i2], id);
+              const span = rows[i2].t - t1 - CONFIRM.GRACE_MS;
+              const g = span > 0 ? Math.min(1, (dt - CONFIRM.GRACE_MS) / span) : 1;
+              if (b != null) out[i].state[id] = a + (b - a) * g;
+              out[i].w[id] = CONFIRM.GAP_W;
+            } else {
+              out[i].w[id] = Math.max(CONFIRM.MIN_W, Math.exp(-(dt - CONFIRM.GRACE_MS) / CONFIRM.FADE_MS));
+            }
+          }
+        }
+      });
+      return out;
+    }
+
     function classicDailySeries() {
       const pts = stateHistory;
       const last = pts[pts.length - 1];
       const key = pts.length + ":" + (last ? last.t : 0) + ":" + (last ? JSON.stringify(last.state) : "");
       if (classicSeriesCache.key === key) return classicSeriesCache.series;
+      const rows = confirmedHistory(pts);
       // Hour-of-day normals only once there's enough to learn them from
-      const distinctHours = new Set(pts.map(p => new Date(p.t).getHours())).size;
-      const useHours = pts.length >= 30 && distinctHours >= 6;
-      const norms = useHours ? classicHourNormals(pts) : null;
+      const distinctHours = new Set(rows.map(p => new Date(p.t).getHours())).size;
+      const useHours = rows.length >= 30 && distinctHours >= 6;
+      const norms = useHours ? classicHourNormals(rows) : null;
       const byDay = new Map();
-      pts.forEach(p => {
+      rows.forEach(p => {
         const k = dayKey(p.t);
         let d = byDay.get(k);
-        if (!d) { d = { sum: {}, n: 0 }; byDay.set(k, d); }
+        if (!d) { d = { sum: {}, wsum: {}, conf: {}, n: 0 }; byDay.set(k, d); }
         const h = new Date(p.t).getHours();
         DIM_IDS.forEach(id => {
           let v = Number(p.state[id]);
           if (!Number.isFinite(v)) return;
           if (norms && norms[id].n) v -= norms[id].hours[h] - norms[id].mean;   // read against your normal for this hour
-          d.sum[id] = (d.sum[id] || 0) + v;
+          const w = p.w[id] != null ? p.w[id] : 1;
+          d.sum[id] = (d.sum[id] || 0) + w * v;
+          d.wsum[id] = (d.wsum[id] || 0) + w;
+          d.conf[id] = Math.max(d.conf[id] || 0, w);
         });
         d.n++;
       });
       const series = [...byDay.entries()]
         .sort((a, b) => (a[0] < b[0] ? -1 : 1))
         .map(([k, d]) => {
-          const state = {};
-          DIM_IDS.forEach(id => { state[id] = Math.max(0, Math.min(5, (d.sum[id] || 0) / Math.max(1, d.n))); });
-          return { key: k, t: keyToDate(k).getTime() + 12 * 3600000, state, checkins: d.n };
+          const state = {}, conf = {};
+          DIM_IDS.forEach(id => {
+            state[id] = Math.max(0, Math.min(5, (d.sum[id] || 0) / Math.max(1e-9, d.wsum[id] || 0)));
+            conf[id] = d.conf[id] != null ? d.conf[id] : 1;
+          });
+          return { key: k, t: keyToDate(k).getTime() + 12 * 3600000, state, conf, checkins: d.n };
         });
       classicSeriesCache = { key, series, hourly: norms };
       return series;
@@ -10124,8 +10181,16 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       for (let i = 1; i < T; i++) dt[i] = Math.max(minDt, (series[i].t - series[i - 1].t) / DAY_MS);
       dt[0] = 1;
       const shift = FIELD_IDS.map(id => mirrorShift(id));
-      return { X, dt, T, N, shift };
+      // How sure each value is (1 = you set it; less for faders left untouched)
+      const W = T && series[0].conf ? FIELD_IDS.map(id => {
+        const a = new Float64Array(T);
+        for (let i = 0; i < T; i++) { const c = series[i].conf; a[i] = c && c[id] != null ? c[id] : 1; }
+        return a;
+      }) : null;
+      return { X, dt, T, N, shift, W };
     }
+    // Weight of the step i → i+1 while learning: as sure as its less certain end
+    const stepW = (A, n, i) => A.W ? Math.min(A.W[n][i], A.W[n][i + 1]) : 1;
 
     // ---- Memory: M = ∫K(t−τ)Ψ(τ)dτ / ∫K, computed exactly by recursion -------
     // K(Δt) = κ₀e^(−αΔt) + κ₁cos(ωΔt)e^(−βΔt). The oscillating part is the real
@@ -10304,9 +10369,10 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           const t = termsAt(A, M, n, i);
           const f = useMirror ? [t.pull, t.drift, t.asym, 1] : [t.pull, t.drift, 1];
           const y = A.X[n][i + 1] - t.x;
+          const wt = stepW(A, n, i);
           for (let r = 0; r < k; r++) {
-            b[r] += f[r] * y;
-            for (let c = 0; c < k; c++) G[r][c] += f[r] * f[c];
+            b[r] += wt * f[r] * y;
+            for (let c = 0; c < k; c++) G[r][c] += wt * f[r] * f[c];
           }
           rows++;
         }
@@ -10344,7 +10410,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       for (let i = Math.max(1, from); i < Math.min(to, A.T - 1); i++) {
         for (let n = 0; n < A.N; n++) {
           const e = A.X[n][i + 1] - (p ? freshForecast(p, termsAt(A, M, n, i)) : A.X[n][i]);
-          se += e * e; cnt++;
+          const wt = stepW(A, n, i);
+          se += wt * e * e; cnt += wt;
           if (abs.length < 200000) abs.push(Math.abs(e));
         }
       }
@@ -10531,6 +10598,64 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       ];
     }
 
+    // ---- True zero, learned for each variable ---------------------------------
+    // The ratio terms (the mirror, and ratio-mode pull) measure each variable against
+    // its zero. The starting zero comes from the variable's units (mirrorShift: real
+    // zero, absolute zero for temperatures, and so on). Each variable then tries other
+    // zero points, and a new one is kept only if it predicts that variable's next step
+    // 2%+ better in two separate checks. Recent entries count more, and it's chosen
+    // again as history grows, so a variable's zero can drift over time.
+    // s = how far below the bottom of the 0–5 scale zero sits.
+    const ZERO_TRY = [0.05, 0.15, 0.35, 0.7, 1.5, 3, 6, 12];
+    function learnShifts(A, M) {
+      const T = A.T, N = A.N;
+      const base = Array.from(A.shift);
+      if (T < UCF.MIN_LEARN) return base;
+      const off = Math.max(0, T - LINKS.MAX_STEPS);
+      const c1 = off + Math.floor((T - off) * 0.5);
+      const c2 = off + Math.floor((T - off) * 0.7);
+      const mid = off + Math.floor((c1 - off) / 2);
+      const H = Math.max(30, (T - off) / 3);
+      const err = (n, s, from, to, sFrom, sTo) => {
+        const G = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0];
+        const feat = (i) => {
+          const x = A.X[n][i], m = M[n][i];
+          return [(x + s) * clampLog(Math.log((m + s) / (x + s))), x - M[n][i - 1], 1];
+        };
+        let rows = 0;
+        for (let i = Math.max(1, from); i < Math.min(to, T - 1); i++) {
+          const f = feat(i), y = A.X[n][i + 1] - A.X[n][i];
+          const wt = stepW(A, n, i) * Math.pow(0.5, (T - 1 - i) / H);
+          for (let r = 0; r < 3; r++) { b[r] += wt * f[r] * y; for (let c = 0; c < 3; c++) G[r][c] += wt * f[r] * f[c]; }
+          rows++;
+        }
+        if (rows < 8) return NaN;
+        for (let r = 0; r < 3; r++) G[r][r] += UCF.RIDGE;
+        const sol = solveSmall(G, b, 3);
+        if (!sol) return NaN;
+        let se = 0;
+        for (let i = Math.max(1, sFrom); i < Math.min(sTo, T - 1); i++) {
+          const f = feat(i);
+          const e = A.X[n][i + 1] - clamp05(A.X[n][i] + sol[0] * f[0] + sol[1] * f[1] + sol[2]);
+          se += stepW(A, n, i) * e * e;
+        }
+        return se;
+      };
+      return base.map((s0, n) => {
+        if (isTwoValued(A, n) || !(s0 > 0)) return s0;
+        const e1 = err(n, s0, off, mid, mid, c1), e2 = err(n, s0, off, c1, c1, c2);
+        if (!(e1 > 0) || !(e2 > 0)) return s0;
+        let best = s0, bestE = e1 + e2;
+        ZERO_TRY.forEach(s => {
+          if (Math.abs(s - s0) < 1e-9) return;
+          const f1 = err(n, s, off, mid, mid, c1), f2 = err(n, s, off, c1, c1, c2);
+          if (!(f1 <= e1 * 0.98) || !(f2 <= e2 * 0.98)) return;
+          if (f1 + f2 < bestE) { best = s; bestE = f1 + f2; }
+        });
+        return best;
+      });
+    }
+
     // Fit one variable's own coefficients on [from, to), shrunk toward `prior`
     // A variable the model can't beat with "no change" is held at its last value
     const HOLD_COEFS = Object.freeze({ lam: 0, v: 0, mu: 0, seas: 0, c0: 0, P: 0, hold: true });
@@ -10557,13 +10682,14 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       for (let i = Math.max(1, from); i < Math.min(to, A.T - 1); i++) {
         const f = ownFeat(A, M, n, i, P);
         const y = A.X[n][i + 1] - A.X[n][i];
+        const wt = stepW(A, n, i);
         for (let a = 0; a < nOn; a++) {
-          const r = on[a], fr = f[r];
+          const r = on[a], fr = wt * f[r];
           b[r] += fr * y;
           const Gr = G[r];
           for (let c2 = a; c2 < nOn; c2++) Gr[on[c2]] += fr * f[on[c2]];
         }
-        rows++;
+        rows += wt;
       }
       for (let a = 0; a < nOn; a++) for (let c2 = a + 1; c2 < nOn; c2++) G[on[c2]][on[a]] = G[on[a]][on[c2]];
       const pr = [prior.lam, prior.v, useMirror ? prior.mu : 0, 0, prior.c0 || 0, 0, 0, 0, 0, 0, 0, 0];
@@ -10739,7 +10865,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
         if (links) links.forEach(L => { p += L.b * (A.X[L.m][i - L.lag] - M[L.m][i - L.lag]); });
         p = clamp05(p);
         const e = A.X[n][i + 1] - p;
-        s += e * e; cnt++;
+        const wt = stepW(A, n, i);
+        s += wt * e * e; cnt += wt;
       }
       return { s, cnt };
     }
@@ -11048,7 +11175,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           // the variable is held at its last value instead of being pulled around.
           const naive = (a, b) => {
             let sN = 0;
-            for (let i = Math.max(3, a); i < Math.min(b, A.T - 1); i++) sN += (A.X[n][i + 1] - A.X[n][i]) ** 2;
+            for (let i = Math.max(3, a); i < Math.min(b, A.T - 1); i++) sN += stepW(A, n, i) * (A.X[n][i + 1] - A.X[n][i]) ** 2;
             return sN;
           };
           const h1 = sseVar(A, M, n, mid, c1, fitOwnW(A, M, n, off, mid, pick.P, w, priorSel)).s;
@@ -11102,7 +11229,7 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
     // version, the faders and their ranges, which variables are in the field, and every
     // entry. Reopening the board with the same fingerprint loads it instantly; any change
     // to the data or setup makes the fingerprint differ, so it's learned fresh.
-    const ENGINE_VERSION = "ucf-2026-12-07x";
+    const ENGINE_VERSION = "ucf-2026-12-10z";
     const LEARN_SAVE_MS = 1500;      // only save results that took at least this long
     function learnedKey(b) { return "sbBoard_" + b.id + "_learned"; }
     function learnFingerprint() {
@@ -11167,9 +11294,11 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
       const memo = fitMemo.get(tuneKey);
       const cfg = memo ? memo.cfg : tuneConfig(A);
       const M = kernelMemory(A, cfg.alpha, cfg.omega);
+      const zeroStart = Array.from(A.shift);
+      A.shift = memo && memo.shifts ? memo.shifts.slice() : learnShifts(A, M);
       const model = memo ? memo.model : buildModel(A, M, cfg);
       fitMemo.delete(tuneKey);
-      fitMemo.set(tuneKey, { cfg, model });
+      fitMemo.set(tuneKey, { cfg, model, shifts: A.shift.slice() });
       while (fitMemo.size > 8) fitMemo.delete(fitMemo.keys().next().value);
       A.mode = model.modes ? Int8Array.from(model.modes) : new Int8Array(N);
       A.rstep = model.rsteps ? Int8Array.from(model.rsteps) : new Int8Array(N);
@@ -11474,6 +11603,8 @@ Gravity well: ${gravityWell.toFixed(2)}   Phase spin: ${phaseSpin.toFixed(2)}`);
           events,
           contrib,
           compLog,
+          zeros: FIELD_IDS.map((id, k) => ({ id, s: A.shift[k], s0: zeroStart[k] }))
+            .filter(z => Math.abs(z.s - z.s0) > 1e-9),
           test
         }
       };
@@ -17577,6 +17708,20 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
             (seen.length ? `<div class="tp-note" style="margin-top:6px">Also seen, but not used in the forecast (it didn't make the next one better, usually because the swing is slow next to the step-to-step change):</div>` +
               `<div class="rel-list">` + moreList(seen, 5) + `</div>` : ""),
             { peek: [rh.length ? `${rh.length} variable${rh.length === 1 ? " repeats" : "s repeat"}` : "", sc.length ? `${sc.length} slow cycle${sc.length === 1 ? "" : "s"} seen` : ""].filter(Boolean).join(" · ") }));
+        }
+        // Learned zero points
+        if (L.zeros && L.zeros.length) {
+          const zeroAt = (id, s) => {
+            const d = DIM_MAP[id];
+            if (isClassic() || !d || !(d.max > d.min)) return `${s.toFixed(2)} below the bottom of the fader`;
+            const v = d.min - (s / 5) * (d.max - d.min);
+            const r = Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 100) / 100;
+            return `about ${r.toLocaleString()} in its own units`;
+          };
+          const zl = L.zeros.map(z => `${escapeHtml(labelOf(z.id))}: acts as if zero is ${zeroAt(z.id, z.s)} (started at ${zeroAt(z.id, z.s0)})`);
+          parts.push(foldHtml("relZeros", "Where zero sits", infoTip(HELP.zeros) +
+            `<div class="rel-list">` + moreList(zl, 6) + `</div>`,
+            { peek: `learned for ${L.zeros.length} variable${L.zeros.length === 1 ? "" : "s"}` }));
         }
         // Mirror
         const mir = Object.entries(L.perVar || {}).filter(([, c]) => c.mirror).map(([id]) => id);
