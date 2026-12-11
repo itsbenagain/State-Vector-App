@@ -3749,6 +3749,21 @@
         flex-wrap: wrap;
       }
     }
+    .eq-sym { cursor: help; border-radius: 3px; transition: background .12s, color .12s; }
+    .eq-sym:hover { background: rgba(143, 123, 255, 0.28); color: #fff; }
+    /* Hover tips: show at once, styled, wherever something has a title */
+    .sb-tip {
+      position: fixed; z-index: 100000; pointer-events: none;
+      max-width: min(320px, 86vw); padding: 8px 11px; border-radius: 8px;
+      background: rgba(10, 12, 22, 0.96); color: #e8ecf8;
+      border: 1px solid rgba(143, 123, 255, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      font-size: 12.5px; line-height: 1.45; white-space: pre-line;
+      opacity: 0; transform: translateY(3px); transition: opacity .12s, transform .12s;
+    }
+    .sb-tip.on { opacity: 1; transform: none; }
+    .sb-tip b { color: #fff; }
+    .card h3[title], .card .mood-emoji[title], #ai-analysis .sig-emo[title] { cursor: help; }
   </style>
 </head>
 <body data-tab="board">
@@ -7157,7 +7172,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-09 05:03 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-11 01:50 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -7255,18 +7270,18 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     // -------------------------------------------------------------------------
     // The Classic board's 12 areas (its hand-tuned engine is built around these).
     const CLASSIC_DIMS = [
-      { id: "energy", label: "Energy" },
-      { id: "focus", label: "Focus" },
-      { id: "money", label: "Money" },
-      { id: "relationships", label: "Relationships" },
-      { id: "creativeOutput", label: "Creative Output" },
-      { id: "skillGrowth", label: "Skill Growth" },
-      { id: "health", label: "Health" },
-      { id: "environment", label: "Environment" },
-      { id: "socialPresence", label: "Social Presence" },
-      { id: "opportunities", label: "Opportunities" },
-      { id: "chaosLoad", label: "Chaos Load", dir: -1 },
-      { id: "longTermTrajectory", label: "Long-term Trajectory" }
+      { id: "energy", label: "Energy", desc: "How charged is your system right now?" },
+      { id: "focus", label: "Focus", desc: "Actual focus, not intention." },
+      { id: "money", label: "Money", desc: "Resourced vs. squeezed, right now." },
+      { id: "relationships", label: "Relationships", desc: "Support, connection, and friction level." },
+      { id: "creativeOutput", label: "Creative Output", desc: "How actively are you actually creating?" },
+      { id: "skillGrowth", label: "Skill Growth", desc: "Training, learning, sharpening." },
+      { id: "health", label: "Health", desc: "Body system stability + resilience." },
+      { id: "environment", label: "Environment", desc: "Space, noise, logistics friction." },
+      { id: "socialPresence", label: "Social Presence", desc: "Signals, visibility, conversations live right now." },
+      { id: "opportunities", label: "Opportunities", desc: "Doors open in your field at this moment." },
+      { id: "chaosLoad", label: "Chaos Load", dir: -1, desc: "Spinning plates, uncertainty, inbox weight. Higher is heavier." },
+      { id: "longTermTrajectory", label: "Long-term Trajectory", desc: "How “on track” does the bigger arc feel?" }
     ].map(d => ({ min: 0, max: 5, step: 1, dir: 1, role: "auto", ...d }));
 
     // These change whenever you switch boards.
@@ -7533,8 +7548,146 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       v.classList.remove("hidden-el");
       renderMusicUI();
     }
+    // ---- Hover any symbol in the equations to see what it is -----------------
+    const EQ_SYMS = [
+      ["∂Ψ/∂t", "∂Ψ/∂t: how the field is changing right now"],
+      ["Ψ*", "Ψ*: the mirror image of the field, its reflection through z → 1/z"],
+      ["Ψ", "Ψ (psi): the field, your whole state as the engine reads it"],
+      ["∇", "∇: how fast the field changes from one point to the next"],
+      ["∂", "∂: a rate of change"],
+      ["∫", "∫: adds up over time (or over the whole field)"],
+      ["Σ", "Σ: adds up over every variable"],
+      ["λ", "λ (lambda), pull: how strongly things are drawn back to your center"],
+      ["μ", "μ (mu), mirror: how strongly the mirror image pushes back on the field"],
+      ["γ", "γ (gamma), memory strength: how much your past counts right now"],
+      ["κ", "κ (kappa), predictability: how much each variable counts, by how well it can be forecast"],
+      ["Γ", "Γ (gamma), leak: how fast the field is shifting into its mirror"],
+      ["η", "η (eta), noise: everything the equation can't explain"],
+      ["α", "α (alpha): how much the old forecast still counts when blended with the new one (in K: how fast memory fades)"],
+      ["β", "β (beta): how fast things fade with time"],
+      ["ω", "ω (omega): the speed of your rhythm, how often a cycle comes round"],
+      ["τ", "τ (tau): a moment in the past (beside Ṁ: how much your center's own drift carries forward)"],
+      ["ρ", "ρ (rho), ratio pull: the pull read on a log scale"],
+      ["φ", "φ (phi): the weights on the last two moments, the sharpest part of memory"],
+      ["Ṁ", "Ṁ: how your center itself is moving (your trend)"],
+      ["D", "D, spread: how scattered things are, which sets the width of the forecast cone"],
+      ["K", "K, the memory kernel: how much each past moment counts, fading with time and with a rhythm"],
+      ["M", "M, your center: a weighted average of your history (where you tend to sit)"],
+      ["S", "S: how well the last forecast landed (1 = spot on)"],
+      ["R", "R, rhythm: last cycle's level and step at this point"],
+      ["C", "C, couplings: how one variable moves another, after a lag"],
+      ["O", "O: a single variable (one fader)"],
+      ["A", "A: the connections between variables, which steer the field (A[·] reads the mirror through them)"],
+      ["x", "x: the current value of each variable (the faders)"],
+      ["v", "v, momentum: how much of the last move carries into the next"],
+      ["z", "z: a point in the field (a spot in the space of your variables)"],
+      ["t", "t: time"],
+      ["s", "s: how much the rhythm counts for this variable"],
+      ["ℓ", "ℓ: the lag, how many steps before one variable moves another"],
+      ["P", "P: the length of a cycle"],
+      ["c", "c: how fast the spread widens after a surprise"],
+      ["r", "r: how fast each variable's predictability is relearned"]
+    ];
+    const EQ_LATIN = /[A-Za-z]/;
+    function linkEqSymbols(root) {
+      if (!root || root.querySelector(".eq-sym")) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = []; let n; while ((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach(node => {
+        const text = node.nodeValue;
+        const inScript = !!(node.parentElement && node.parentElement.closest("sub, sup"));
+        const frag = document.createDocumentFragment();
+        let buf = "", i = 0, hit = false;
+        while (i < text.length) {
+          let m = null;
+          for (const [sym, tip] of EQ_SYMS) {
+            if (!text.startsWith(sym, i)) continue;
+            if (sym.length === 1 && EQ_LATIN.test(sym)) {
+              // a lone letter only, never part of a word, and not as a subscript
+              if (inScript) continue;
+              if (EQ_LATIN.test(text[i - 1] || "") || EQ_LATIN.test(text[i + 1] || "")) continue;
+            }
+            m = [sym, tip]; break;
+          }
+          if (m) {
+            if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ""; }
+            const sp = document.createElement("span");
+            sp.className = "eq-sym"; sp.title = m[1]; sp.textContent = m[0];
+            frag.appendChild(sp); i += m[0].length; hit = true;
+          } else { buf += text[i]; i++; }
+        }
+        if (!hit) return;
+        if (buf) frag.appendChild(document.createTextNode(buf));
+        node.parentNode.replaceChild(frag, node);
+      });
+    }
+    function initEqSymbols() {
+      document.querySelectorAll("pre.eq-full").forEach(linkEqSymbols);
+      const live = document.getElementById("parameters");
+      if (live) {
+        linkEqSymbols(live);
+        new MutationObserver(() => linkEqSymbols(live)).observe(live, { childList: true });
+      }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initEqSymbols);
+    else initEqSymbols();
+
+    // ---- Hover tips ---------------------------------------------------------
+    // Anything with a title shows its explanation at once in a styled box,
+    // instead of the browser's slow little tooltip. Only on screens with a mouse.
+    (function hoverTips() {
+      if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      const tip = document.createElement("div");
+      tip.className = "sb-tip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+      let cur = null;
+      const place = (x, y) => {
+        const w = tip.offsetWidth, h = tip.offsetHeight;
+        let left = x + 14, top = y + 18;
+        if (left + w > window.innerWidth - 8) left = Math.max(8, x - w - 14);
+        if (top + h > window.innerHeight - 8) top = Math.max(8, y - h - 14);
+        tip.style.left = left + "px"; tip.style.top = top + "px";
+      };
+      const hide = () => {
+        if (cur && cur.dataset.sbTip != null && !cur.getAttribute("title")) cur.setAttribute("title", cur.dataset.sbTip);
+        cur = null; tip.classList.remove("on");
+      };
+      const onMove = (e) => {
+        const el = e.target && e.target.closest ? e.target.closest("[title], [data-sb-tip]") : null;
+        if (el === cur) { if (cur) place(e.clientX, e.clientY); return; }
+        hide();
+        if (!el) return;
+        const text = el.getAttribute("title") || el.dataset.sbTip || "";
+        if (!text.trim()) return;
+        // keep the text, but stop the browser's own tooltip from doubling it
+        el.dataset.sbTip = text; el.removeAttribute("title");
+        cur = el;
+        const ix = text.indexOf(":");
+        tip.innerHTML = ix > 0 && ix < 40
+          ? `<b>${escapeHtml(text.slice(0, ix))}</b>${escapeHtml(text.slice(ix))}`
+          : escapeHtml(text);
+        tip.classList.add("on");
+        place(e.clientX, e.clientY);
+      };
+      document.addEventListener("mouseover", onMove);
+      document.addEventListener("mousemove", onMove, { passive: true });
+      document.addEventListener("mousedown", hide, true);
+      document.addEventListener("scroll", hide, true);
+      window.addEventListener("blur", hide);
+    })();
+
     // The board whirring in as the logo rides onto the screen
-    let whirEl = null;
+    let whirEl = null, kickEl = null;
+    // Load both skate sounds on the first touch or click, so they fire the
+    // moment they're needed instead of waiting on a download
+    function sfxPrime() {
+      try {
+        if (!whirEl) { whirEl = new Audio(BRAND_BASE + "whir.mp3?v=1"); whirEl.preload = "auto"; whirEl.load(); }
+        if (!kickEl) { kickEl = new Audio(BRAND_BASE + "kickflip.mp3?v=1"); kickEl.preload = "auto"; kickEl.load(); }
+      } catch { /* ignore */ }
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, sfxPrime, { once: true, passive: true, capture: true }));
     function playWhir() {
       if (musicOff()) return;
       try {
@@ -7544,7 +7697,6 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       } catch { /* ignore */ }
     }
     // The kickflip sound (plays with the flip, unless the music is switched off)
-    let kickEl = null;
     function playKickflip() {
       if (musicOff()) return;
       try {
@@ -7997,6 +8149,14 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     //  BUILD UI
     // -------------------------------------------------------------------------
 
+    // What a variable is, for its hover tip
+    function varTip(dim) {
+      const range = isClassic() ? "0–5" : `${fmtShort(dim.min)} to ${fmtShort(dim.max)}`;
+      const dirTxt = dim.dir === 1 ? "higher is better" : dim.dir === -1 ? "higher is worse" : "";
+      const desc = dim.desc ? dim.desc + "\n" : "";
+      return `${dim.label}: ${desc}Range ${range}${dirTxt ? " · " + dirTxt : ""}`;
+    }
+
     function buildSliderCards() {
       if (!boardEl) return;
       boardEl.innerHTML = "";
@@ -8007,6 +8167,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
 
         const title = document.createElement("h3");
         title.textContent = dim.label;
+        title.title = varTip(dim);
         card.appendChild(title);
 
         // Classic: a little face for each area that changes with its level
@@ -8015,6 +8176,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
           mood.className = "mood-emoji";
           mood.id = dim.id + "-emoji";
           mood.setAttribute("aria-hidden", "true");
+          mood.title = varTip(dim);
           card.appendChild(mood);
         }
 
@@ -9431,7 +9593,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       if (!el) return;
       const emo = SIG_EMOJI[name];
       const html = emo
-        ? `<span class="sig-emo">${emo}</span><span class="sig-word"> ${escapeHtml(name)}</span>`
+        ? `<span class="sig-emo" title="${escapeHtml(name + (SIG_PLAIN[name] ? ": " + SIG_PLAIN[name] : ""))}">${emo}</span><span class="sig-word"> ${escapeHtml(name)}</span>`
         : `<span>${escapeHtml(name)}</span>`;
       if (el.dataset.sig !== name) { el.innerHTML = html; el.dataset.sig = name; }
     }
@@ -15733,9 +15895,11 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       if (musicIdx !== 0) musicLoad(0);
       // Some browsers do allow sound straight away; try, quietly
       musicPlay(false);
+      playWhir();
       setTimeout(() => { if (musicPlaying() && musicEl.currentTime < 3) creditGo(); }, 400);
 
       tap.addEventListener("click", () => {
+        playKickflip();
         if (!musicPlaying() && !musicOff()) {
           v.currentTime = 0;
           if (musicEl) musicEl.currentTime = 0;
@@ -15829,14 +15993,16 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       document.body.appendChild(wrap);
       const p = v.play(); if (p && p.catch) p.catch(() => {});
       requestAnimationFrame(() => wrap.classList.add("on"));
+      playWhir();
       saverEl = wrap;
       saverPt = null;
       renderMusicUI();
     }
-    function saverHide() {
+    function saverHide(quiet) {
       const v = saverEl;
       if (!v) return;
       saverEl = null;
+      if (!quiet) playKickflip();
       v.classList.remove("on");
       setTimeout(() => { try { v.querySelector("video").pause(); } catch { /* ignore */ } v.remove(); renderMusicUI(); }, 700);
       saverArm();
@@ -15864,7 +16030,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
       };
       ["pointerdown", "click", "keydown", "wheel", "scroll", "touchstart", "mousemove", "input"].forEach(t =>
         window.addEventListener(t, wake, { capture: true, passive: false }));
-      document.addEventListener("visibilitychange", () => { if (document.hidden) saverHide(); else saverArm(); });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) saverHide(true); else saverArm(); });
       const cb = document.getElementById("sndSaver");
       if (cb) {
         cb.checked = !saverOff();
