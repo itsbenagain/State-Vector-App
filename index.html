@@ -3791,6 +3791,31 @@
     }
     @keyframes sbWobble { 0%, 100% { rotate: -0.6deg; } 50% { rotate: 0.6deg; } }
     @media (prefers-reduced-motion: reduce) { body.faders-reorder #board .card[data-dim] { animation: none; } }
+    /* Desktop tabs for the right-hand panel (phones use the bottom tab bar) */
+    .dtabs { display: none; }
+    @media (min-width: 769px) {
+      .dtabs {
+        display: flex; gap: 4px; position: sticky; top: -10px; z-index: 6;
+        margin: 0 -14px; padding: 8px 14px;
+        background: linear-gradient(180deg, rgba(10, 12, 20, 0.97), rgba(10, 12, 20, 0.92));
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      }
+      .dtabs button {
+        flex: 1; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.03);
+        color: #a9b4d8; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em;
+        padding: 7px 10px; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s;
+      }
+      .dtabs button:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+      .dtabs button.active {
+        color: #0b0d18; border-color: transparent;
+        background: linear-gradient(90deg, #45e0ff, #8f7bff 55%, #ff5fa8);
+      }
+      .dtabs button[data-dtab="all"] { flex: 0 0 auto; padding: 7px 14px; }
+      body[data-dtab="analysis"] .panel > .panel-section[data-section]:not([data-section="analysis"]),
+      body[data-dtab="field"] .panel > .panel-section[data-section]:not([data-section="field"]),
+      body[data-dtab="history"] .panel > .panel-section[data-section]:not([data-section="history"]) { display: none; }
+    }
     /* Hover tips: show at once, styled, wherever something has a title */
     .sb-tip {
       position: fixed; z-index: 100000; pointer-events: none;
@@ -7045,6 +7070,13 @@ Date,CO2 at Mauna Loa (ppm),"Pacific sea temp, El Nino region (C)",Sunspot activ
       </div>
 
 
+      <nav id="dtabs" class="dtabs" aria-label="Panel sections">
+        <button type="button" data-dtab="analysis">Reading</button>
+        <button type="button" data-dtab="field">Field</button>
+        <button type="button" data-dtab="history">History</button>
+        <button type="button" data-dtab="all" title="Everything in one long scroll">All</button>
+      </nav>
+
       <div class="panel-section" data-section="field">
         <div class="state-header">
           <div class="panel-section-title">State Vector <button type="button" class="scope-badge hidden-el" title="The analysis is using only the variables checked under the graph. Tap to change it."></button></div>
@@ -7215,7 +7247,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-12 01:09 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-12 01:19 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -7591,6 +7623,44 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       v.classList.remove("hidden-el");
       renderMusicUI();
     }
+    // ---- Desktop tabs: Reading · Field · History · All -------------------------
+    //  On wider screens the right-hand panel shows one group at a time, so
+    //  nothing important hides below the fold. Phones keep their bottom tab bar.
+    const DTAB_KEY = "sbDeskTab_v1";
+    const DTAB_NAMES = ["analysis", "field", "history", "all"];
+    function deskTabs() { return !!(window.matchMedia && window.matchMedia("(min-width: 769px)").matches); }
+    function setDTab(name, opts = {}) {
+      if (!DTAB_NAMES.includes(name)) name = "analysis";
+      const changed = document.body.dataset.dtab !== name;
+      document.body.dataset.dtab = name;
+      document.querySelectorAll("#dtabs [data-dtab]").forEach(b => {
+        const on = b.dataset.dtab === name;
+        b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      if (!opts.noSave) safeSet(DTAB_KEY, name);
+      if (changed) {
+        const panel = document.querySelector(".panel");
+        const tabs = document.getElementById("dtabs");
+        if (panel && tabs && !opts.keepScroll && deskTabs() && panel.scrollTop > tabs.offsetTop) panel.scrollTop = tabs.offsetTop;
+        requestAnimationFrame(() => { try { resizeCanvas(); renderHistory(); } catch { /* not ready yet */ } });
+      }
+    }
+    // Make sure whatever is inside `el` is on the open tab (desktop only)
+    function showPanelEl(el) {
+      if (!el || !deskTabs()) return;
+      const sec = el.closest(".panel > .panel-section[data-section]");
+      const want = sec && sec.dataset.section;
+      const cur = document.body.dataset.dtab;
+      if (want && cur !== "all" && cur !== want) setDTab(want, { keepScroll: true });
+    }
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest("#dtabs [data-dtab]");
+      if (b) setDTab(b.dataset.dtab);
+    });
+    function initDTabs() { setDTab(safeGet(DTAB_KEY) || "analysis", { noSave: true, keepScroll: true }); }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initDTabs);
+    else initDTabs();
+
     // ---- Guided tour ---------------------------------------------------------
     // Shows once, right after the welcome questions on a first visit, and any
     // time from "Tour" at the bottom. A spotlight on one thing at a time; steps
@@ -7608,11 +7678,13 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         text: "Fader ticks, chimes and the screensaver live here. Tap to turn them on or off and set the volume." },
       { sel: ["#musicChip"], title: "Music",
         text: "Background music from Ben's labels. Play or pause it, skip a song, or tap the cover to choose an artist or shuffle everything." },
-      { sel: ["#ai-analysis", '.tabbar [data-tab="analysis"]'], title: "Your reading",
+      { sel: ["#dtabs"], title: "Reading, Field, History",
+        text: "The panel is split into tabs so nothing hides below the fold. Reading is your daily read-out, Field is the engine room, History is the graph. All shows everything in one scroll." },
+      { sel: ["#ai-analysis", '.tabbar [data-tab="analysis"]'], dtab: "analysis", title: "Your reading",
         text: "What's going well, what's weighing on you, and where you're heading. It gets sharper the more you check in." },
-      { sel: ["#landscapeBody", '.tabbar [data-tab="analysis"]'], title: "Landscape",
+      { sel: ["#landscapeBody", '.tabbar [data-tab="analysis"]'], dtab: "analysis", title: "Landscape",
         text: "Today beside the long run: the moods you keep settling into, how long you stay, and which way you're drifting." },
-      { sel: ['[data-section="history"] .panel-section-title', '.tabbar [data-tab="history"]'], title: "History",
+      { sel: ['[data-section="history"] .panel-section-title', '.tabbar [data-tab="history"]'], dtab: "history", title: "History",
         text: "Every check-in, graphed. Pick a window from 5 minutes to all time." },
       { sel: ["#boardSelect"], title: "More boards",
         text: "Switch boards here. Build your own with any faders you like, import a spreadsheet, or try sample data." },
@@ -7628,15 +7700,20 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       const cs = getComputedStyle(el);
       return cs.visibility !== "hidden" && cs.display !== "none" && !el.closest(".hidden-el");
     }
-    function tourTarget(step) {
+    function tourTarget(step, probe) {
       if (!step.sel) return null;
+      if (step.dtab && deskTabs()) {
+        const el = document.querySelector(step.sel[0]);
+        if (probe) return el;
+        if (el) showPanelEl(el);
+      }
       for (const q of step.sel) { const el = document.querySelector(q); if (tourVisible(el)) return el; }
       return null;
     }
     function startTour() {
       if (tourEls) return;
       // only the steps that have something to point at (plus the two plain cards)
-      tourList = TOUR_STEPS.filter(st => !st.sel || tourTarget(st));
+      tourList = TOUR_STEPS.filter(st => !st.sel || tourTarget(st, true));
       if (!tourList.length) return;
       const block = document.createElement("div"); block.className = "tour-block";
       const ring = document.createElement("div"); ring.className = "tour-ring";
@@ -15172,6 +15249,7 @@ Learned: D̂=${D.toFixed(3)}   λ̂=${lambda.toFixed(3)}   v̂=${v.toFixed(3)}  
           const tab = document.querySelector('[data-tab-btn="history"], .tabbar [data-tab="history"]');
           if (tab) tab.click();
         }
+        showPanelEl(box);
         box.scrollIntoView({ behavior: "smooth", block: "center" });
         box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
       }));
