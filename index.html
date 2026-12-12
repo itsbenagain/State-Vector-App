@@ -3777,6 +3777,20 @@
     .tour-card .tc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
     .tour-card .tc-dots i.on { background: #8f7bff; }
     @media (prefers-reduced-motion: reduce) { .tour-ring, .tour-card { transition: none; } }
+    /* Reorder mode: cards wobble a little and can be dragged */
+    body.faders-reorder #board .card[data-dim] {
+      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+      outline: 1.5px dashed rgba(143, 123, 255, 0.7); outline-offset: -4px;
+      animation: sbWobble 0.9s ease-in-out infinite;
+    }
+    body.faders-reorder #board .card[data-dim]:nth-child(even) { animation-delay: -0.45s; }
+    body.faders-reorder #board .card[data-dim] * { pointer-events: none; }
+    body.faders-reorder #board .card.dragging {
+      cursor: grabbing; animation: none; z-index: 50; position: relative;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 0 2px #8f7bff; transition: none;
+    }
+    @keyframes sbWobble { 0%, 100% { rotate: -0.6deg; } 50% { rotate: 0.6deg; } }
+    @media (prefers-reduced-motion: reduce) { body.faders-reorder #board .card[data-dim] { animation: none; } }
     /* Hover tips: show at once, styled, wherever something has a title */
     .sb-tip {
       position: fixed; z-index: 100000; pointer-events: none;
@@ -7011,6 +7025,8 @@ Date,CO2 at Mauna Loa (ppm),"Pacific sea temp, El Nino region (C)",Sunspot activ
       </div>
       <div class="look-bar">
         <button type="button" id="faderLockBtn" class="header-btn lock-btn" aria-pressed="false" title="Lock the faders so you can look around without moving one by accident">🔓 Lock faders</button>
+        <button type="button" id="faderOrderBtn" class="header-btn lock-btn" aria-pressed="false" title="Drag the faders into any order you like">↕ Reorder</button>
+        <button type="button" id="faderOrderReset" class="header-btn hidden-el" title="Put the faders back in their original order">Reset order</button>
         <label class="skin-pick">Fader cards
           <select id="skinPick" aria-label="Fader card finish">
             <option value="griptape">Griptape</option>
@@ -7199,7 +7215,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
         <button type="button" id="layoutReset" class="lock-link">Reset layout</button>
         <button type="button" id="factoryResetBtn" class="lock-link">Factory reset</button>
       </div>
-      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-11 02:03 ET</div>
+      <div class="footer-note" id="buildStamp" style="opacity:.6">Version 2026-12-12 01:09 ET</div>
       <div class="footer-note" id="footerNote">
         Move the faders. The 12-dimensional state vector drives (D, λ, μ), which tune the current cut of your unified consciousness field.
       </div>
@@ -7586,8 +7602,8 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       { sel: ["#board .card", ".board .card"], title: "Your faders",
         text: "Each one is an area of your life. Slide it to how you feel right now, 0 to 5." +
           (window.matchMedia && window.matchMedia("(hover: hover)").matches ? " Hover a name, or any symbol in the equations, to see what it means." : "") },
-      { sel: ["#faderLockBtn"], title: "Lock the faders",
-        text: "Lock them when you just want to look around, so nothing moves by accident." },
+      { sel: ["#faderLockBtn"], title: "Lock or reorder",
+        text: "Lock the faders when you just want to look around, so nothing moves by accident. Reorder lets you drag them into any order." },
       { sel: ["#soundBtn"], title: "Sound on or off",
         text: "Fader ticks, chimes and the screensaver live here. Tap to turn them on or off and set the volume." },
       { sel: ["#musicChip"], title: "Music",
@@ -8317,6 +8333,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       dimensions.forEach((dim) => {
         const card = document.createElement("div");
         card.className = "card";
+        card.dataset.dim = dim.id;
 
         const title = document.createElement("h3");
         title.textContent = dim.label;
@@ -8435,6 +8452,7 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       });
       boardEl.appendChild(buildAddFaderCard());
       refreshEmptyBanner();
+      applyFaderOrder();
       applyFaderLock();
     }
 
@@ -8444,14 +8462,15 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
     const FADER_LOCK_KEY = "sbFaderLock_v1";
     function fadersLocked() { try { return localStorage.getItem(FADER_LOCK_KEY) === "1"; } catch { return false; } }
     function applyFaderLock() {
-      const on = fadersLocked();
-      document.body.classList.toggle("faders-locked", on);
+      const locked = fadersLocked();
+      const on = locked || faderReordering;
+      document.body.classList.toggle("faders-locked", locked);
       const b = document.getElementById("faderLockBtn");
       if (b) {
-        b.textContent = on ? "🔒 Faders locked" : "🔓 Lock faders";
-        b.setAttribute("aria-pressed", on ? "true" : "false");
-        b.classList.toggle("on", on);
-        b.title = on ? "Faders are locked. Tap to unlock them." : "Lock the faders so you can look around without moving one by accident";
+        b.textContent = locked ? "🔒 Faders locked" : "🔓 Lock faders";
+        b.setAttribute("aria-pressed", locked ? "true" : "false");
+        b.classList.toggle("on", locked);
+        b.title = locked ? "Faders are locked. Tap to unlock them." : "Lock the faders so you can look around without moving one by accident";
       }
       if (!boardEl) return;
       boardEl.querySelectorAll(".slider-vertical, .slider-btn, .value-input").forEach(el => {
@@ -8471,6 +8490,99 @@ M = ∫K(t−τ)Ψ(τ)dτ / ∫K;  λ, v, μ, τ, ρ, φ, rhythms, couplings C<s
       applyFaderLock();
     });
     document.addEventListener("DOMContentLoaded", applyFaderLock);
+
+    // ---- Reorder faders --------------------------------------------------------
+    //  Tap Reorder, then drag cards (mouse or finger) into any order. Each board
+    //  remembers its own order on this device. Only the layout changes: the
+    //  data, the maths and the readings never depend on it.
+    var FADER_ORDER_PREFIX = "sbFaderOrder_v1_";
+    var faderReordering = false;
+    function faderOrderKey() { return FADER_ORDER_PREFIX + ((activeBoard && activeBoard.id) || "classic"); }
+    function savedFaderOrder() {
+      try { const a = JSON.parse(localStorage.getItem(faderOrderKey()) || "null"); return Array.isArray(a) ? a : null; } catch { return null; }
+    }
+    function currentFaderOrder() {
+      const ids = dimensions.map(d => d.id);
+      const saved = (savedFaderOrder() || []).filter(id => ids.includes(id));
+      return saved.concat(ids.filter(id => !saved.includes(id)));
+    }
+    function applyFaderOrder(order) {
+      if (!boardEl) return;
+      const o = order || currentFaderOrder();
+      boardEl.querySelectorAll(".card[data-dim]").forEach(c => { c.style.order = String(o.indexOf(c.dataset.dim)); });
+      boardEl.querySelectorAll(".card:not([data-dim])").forEach(c => { c.style.order = "9999"; });
+      const reset = document.getElementById("faderOrderReset");
+      if (reset) reset.classList.toggle("hidden-el", !faderReordering || !savedFaderOrder());
+    }
+    function setFaderReorder(on) {
+      faderReordering = !!on;
+      document.body.classList.toggle("faders-reorder", faderReordering);
+      const b = document.getElementById("faderOrderBtn");
+      if (b) {
+        b.textContent = faderReordering ? "✓ Done" : "↕ Reorder";
+        b.classList.toggle("on", faderReordering);
+        b.setAttribute("aria-pressed", faderReordering ? "true" : "false");
+        b.title = faderReordering ? "Finish reordering" : "Drag the faders into any order you like";
+      }
+      applyFaderOrder();
+      applyFaderLock();
+    }
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest && e.target.closest("#faderOrderBtn, #faderOrderReset");
+      if (!t) return;
+      if (t.id === "faderOrderBtn") setFaderReorder(!faderReordering);
+      else { try { localStorage.removeItem(faderOrderKey()); } catch { /* ignore */ } applyFaderOrder(); }
+    });
+    document.addEventListener("keydown", (e) => { if (faderReordering && e.key === "Escape") setFaderReorder(false); });
+    // Dragging
+    (function faderDrag() {
+      let drag = null;
+      document.addEventListener("pointerdown", (e) => {
+        if (!faderReordering || !boardEl) return;
+        const card = e.target.closest && e.target.closest("#board .card[data-dim]");
+        if (!card) return;
+        e.preventDefault();
+        const r = card.getBoundingClientRect();
+        drag = { card, id: card.dataset.dim, order: currentFaderOrder(), x0: e.clientX, y0: e.clientY, pid: e.pointerId };
+        card.classList.add("dragging");
+        try { card.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      });
+      document.addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.pid) return;
+        e.preventDefault();
+        drag.card.style.transform = `translate(${e.clientX - drag.x0}px, ${e.clientY - drag.y0}px) scale(1.04)`;
+        // which card is under the finger?
+        drag.card.style.pointerEvents = "none";
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        drag.card.style.pointerEvents = "";
+        const over = under && under.closest && under.closest("#board .card[data-dim]");
+        if (!over || over === drag.card) return;
+        const before = drag.card.getBoundingClientRect();
+        const o = drag.order.filter(id => id !== drag.id);
+        const r = over.getBoundingClientRect();
+        let at = o.indexOf(over.dataset.dim);
+        const sameRow = Math.abs(r.top - before.top) < r.height / 2;
+        if (sameRow ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2) at += 1;
+        o.splice(at, 0, drag.id);
+        if (o.join() === drag.order.join()) return;
+        drag.order = o;
+        applyFaderOrder(o);
+        // keep the card under the finger after it jumps to its new spot
+        const after = drag.card.getBoundingClientRect();
+        drag.x0 += after.left - before.left - 0; drag.y0 += after.top - before.top - 0;
+        drag.card.style.transform = `translate(${e.clientX - drag.x0}px, ${e.clientY - drag.y0}px) scale(1.04)`;
+      }, { passive: false });
+      const end = (e) => {
+        if (!drag || (e && e.pointerId !== drag.pid)) return;
+        drag.card.classList.remove("dragging");
+        drag.card.style.transform = "";
+        try { localStorage.setItem(faderOrderKey(), JSON.stringify(drag.order)); } catch { /* ignore */ }
+        drag = null;
+        applyFaderOrder();
+      };
+      document.addEventListener("pointerup", end);
+      document.addEventListener("pointercancel", end);
+    })();
 
     // Empty custom board: point at sample data and import
     function refreshEmptyBanner() {
